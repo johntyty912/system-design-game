@@ -23,9 +23,103 @@ import { logCases, logReport, logStep, startLog } from '../game/core/log-relay.m
 import { alarmDefaults, alarmReport, alarmStep, alertCases, startAlarm } from '../game/core/alarm-board.mjs';
 import { shelfCases, shelfReport, shelfStep, startShelf } from '../game/core/cache-shelf.mjs';
 import { evaluateGateway, gatewayCases, gatewayDefaults } from '../game/core/gateway-map.mjs';
+import { deskCases, deskEvidence, gradeDesk } from '../game/core/design-desk.mjs';
+import { inboxCases, inboxReport, inboxStep, startInbox } from '../game/core/message-station.mjs';
+import { sharedCases, sharedReport, sharedStep, startSharedBoard } from '../game/core/shared-board.mjs';
+import { clusterCases, evaluateCluster } from '../game/core/data-cluster.mjs';
+import { scheduleCases, scheduleReport, scheduleStep, startSchedule } from '../game/core/work-schedule.mjs';
 import { createRun, evaluate, stepRun, summarize, workloadAt } from '../game/core/simulation.mjs';
 import { missionUnlocked, newSave, parseSave } from '../game/core/save.mjs';
 import { build } from './designs.mjs';
+
+test('data cluster exposes partition heat, quorum, stale replicas and client isolation', () => {
+  const safe = { key: 'record', read: 'safe', query: 'index', bulk: 12, isolate: false };
+  const wide = clusterCases.wide;
+  assert.equal(evaluateCluster(wide, { ...safe, read: 'quorum' }).passed, true);
+  assert.ok(evaluateCluster(wide, { ...safe, read: 'primary' }).dropped > 0);
+  for (const id of ['burst', 'history', 'replicas']) {
+    assert.ok(evaluateCluster(clusterCases[id], safe).passed);
+    assert.ok(evaluateCluster(clusterCases[id], { ...safe, key: 'tenant' }).dropped > 0);
+    assert.ok(evaluateCluster(clusterCases[id], { ...safe, read: 'nearest' }).stale > 0);
+  }
+  assert.ok(evaluateCluster(clusterCases.replicas, safe).replica > 0);
+  assert.equal(evaluateCluster(clusterCases.replicas, { ...safe, query: 'scan' }).passed, false);
+  const unprotected = { ...safe, read: 'primary' };
+  const closed = evaluateCluster(clusterCases.fleet, { ...unprotected, isolate: true });
+  assert.equal(evaluateCluster(clusterCases.fleet, unprotected).passed, false);
+  assert.equal(closed.passed, true);
+  assert.ok(closed.gated > 0);
+});
+
+test('dispatch board enforces deadlines, worker isolation and build dependencies', () => {
+  const replay = (scenario, settings) => {
+    const state = startSchedule(scenario, settings);
+    for (let turn = 0; turn < scenario.turns; turn += 1) assert.ok(scheduleStep(state));
+    return state;
+  };
+  const delivery = scheduleCases.delivery;
+  assert.ok(scheduleReport(replay(delivery, { slots: 2, policy: 'deadline', isolated: false })).passed);
+  assert.ok(scheduleReport(replay(delivery, { slots: 2, policy: 'fifo', isolated: false })).late > 0);
+  for (const id of ['judge', 'pipeline', 'queue']) {
+    const scenario = scheduleCases[id];
+    const settings = { slots: 3, policy: 'fifo', isolated: true };
+    const cleared = replay(scenario, settings);
+    assert.ok(scheduleReport(cleared).passed);
+    assert.equal(scheduleReport(replay(scenario, { ...settings, isolated: false })).passed, false);
+    for (const task of scenario.jobs) {
+      assert.equal(cleared.jobs[task.id].worker === 0, task.priority);
+      assert.ok(task.needs.every((parent) => cleared.jobs[parent].done <= cleared.jobs[task.id].start));
+    }
+  }
+});
+
+test('message station compares reconnect delivery, ordering and hot-channel limits', () => {
+  const best = { transport: 'push', capacity: 3, hotCap: 2, replay: true, ordered: true };
+  const measure = (scenario, settings = {}) => {
+    const state = startInbox(scenario, { ...best, ...settings });
+    for (const _wave of scenario.waves) inboxStep(state);
+    return inboxReport(state);
+  };
+  const reconnect = measure(inboxCases.travel);
+  assert.equal(reconnect.passed, true);
+  assert.ok(measure(inboxCases.travel, { replay: false }).missing > 0);
+  const reorder = measure(inboxCases.travel, { ordered: false });
+  assert.ok(reorder.order > 0 && reorder.duplicate > 0);
+  const polling = measure(inboxCases.travel, { transport: 'poll', capacity: 4 });
+  assert.ok(polling.maxLag > reconnect.maxLag && polling.requests > reconnect.requests);
+  const hot = measure(inboxCases.comments);
+  assert.equal(hot.passed, true);
+  assert.ok(hot.thinned > 0);
+  assert.equal(measure(inboxCases.comments, { capacity: 2 }).passed, false);
+});
+
+test('shared workbench merges offline document and canvas edits across delayed replay', () => {
+  for (const [id, scenario] of Object.entries(sharedCases)) {
+    const merge = startSharedBoard(scenario, 'merge');
+    const overwrite = startSharedBoard(scenario, 'snapshot');
+    for (const _round of scenario.deliveries) {
+      sharedStep(merge);
+      sharedStep(overwrite);
+    }
+    assert.equal(sharedReport(overwrite).passed, false);
+    const result = sharedReport(merge);
+    assert.equal(result.passed, true);
+    assert.deepEqual(result.view[0], id === 'document' ? 'AXYZ' : { x: 5, width: 4, tint: 'amber' });
+    assert.equal(sharedStep(merge), false);
+  }
+});
+
+test('design desk verifies requirements, preparation order and evidence-based practice', () => {
+  const prepared = { needs: new Set(['create', 'redirect', 'latency', 'budget']), plan: ['ask', 'size', 'rehearse'], pattern: 'cache', practice: 'shelf' };
+  const actual = deskEvidence(deskCases.event);
+  assert.ok(actual.p95 > 200 && actual.errors > 0);
+  assert.ok(actual.pressure.startsWith('db-'));
+  assert.equal(gradeDesk(deskCases.event, prepared).passed, true);
+  assert.equal(gradeDesk(deskCases.event, { ...prepared, plan: ['size', 'ask', 'rehearse'] }).checks.deskSequence, false);
+  assert.equal(gradeDesk(deskCases.event, { ...prepared, practice: 'order' }).checks.deskPractice, false);
+  assert.equal(gradeDesk(deskCases.import, prepared).checks.deskDiagnosis, false);
+  assert.equal(gradeDesk(deskCases.import, { ...prepared, needs: new Set(['create','redirect','freshness','availability']), pattern: 'shard', practice: 'ring' }).passed, true);
+});
 
 test('alarm station detects route failures while bounding series and retained storage', () => {
   const tune = { grouping: 'route', bucket: 2, retention: 4, compact: true };

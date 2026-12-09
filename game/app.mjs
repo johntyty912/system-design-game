@@ -472,6 +472,11 @@ function showResult(result) {
     <p class="result-stats">${t('integrityCounts', { duplicates: format(collisions), stale: format(staleReads) })}</p>
     ${rubric ? `<ul class="result-checks">${Object.entries(rubric).map(([key, value]) =>
       `<li data-rubric="${key}" data-passed="${value}"><span>${t(value ? 'passed' : 'failed')}</span> · ${t(key)}</li>`).join('')}</ul>` : ''}
+    ${screening ? `<details class="inspect-group"><summary>${t('interviewWalkthrough')}</summary>
+      <ol><li>${t('interviewWalkDemand', { peak: format(state().run.settings.burst), writes: Math.round(state().run.settings.writeFraction * 100) })}</li>
+      ${interviewSession.priority ? `<li>${t(interviewSession.priority)}</li>` : ''}
+      <li>${t('interviewWalkResult', { latency: metrics.p95 ?? '—', cost: metrics.monthlyCost, success: ratio(metrics.successRate) })}</li>
+      ${interviewSession.defense ? `<li>${t(interviewSession.defense)}</li>` : ''}</ol></details>` : ''}
     <ul class="result-checks">${Object.entries(checks).map(([key, value]) =>
       `<li data-passed="${value}"><span>${t(value ? 'passed' : 'failed')}</span> · ${t('check' + key[0].toUpperCase() + key.slice(1))}</li>`).join('')}</ul>
     ${free ? '' : `<label class="reflect">${t('reflection')}<textarea id="reflection" maxlength="1000" placeholder="${t('reflectionHint')}">${escapeHtml(save.history.reflection)}</textarea></label>`}

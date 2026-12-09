@@ -1,6 +1,7 @@
 import { validateGraph } from './mission.mjs';
 
 export const interview = 'interview';
+export const interviewLesson = { id: 'interview-practice', objectives: ['deliver-a-timed-requirements-to-design-walkthrough'] };
 export const interviewSeconds = 360;
 export const interviewQuestions = ['demand', 'integrity', 'budget'];
 export const interviewCases = {

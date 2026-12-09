@@ -11,6 +11,6 @@
 | 6 | Agent arena | Shared headless rules, disjoint seeds and measured baselines |
 | 7 | Release | Verified curriculum or explicit exceptions, local packaging and accessibility evidence |
 
-The approved factory floor hosts the integrated short-link campaign. Archive shelf and Batch window add storage sizing and write batching after Partner import. The Training arcade groups nineteen visual games by traffic, storage, data and recovery. Sandbox and timed interview practice share the workbench engine. Incident cases exercise evidence-based recovery.
+The approved factory floor hosts the integrated short-link campaign. Archive shelf and Batch window add storage sizing and write batching after Partner import. The Training arcade groups 24 visual games by planning, traffic, storage, data and recovery. Sandbox and timed interview practice share the workbench engine. Incident cases exercise evidence-based recovery.
 
 Use concept-specific mechanics for later curriculum batches. Keep integrated scenarios in Campaign when the learning objective depends on multiple parts of the architecture. Release still requires the remaining curriculum breadth, player playtests and packaging evidence.

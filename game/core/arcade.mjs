@@ -4,6 +4,7 @@ export const archivePuzzles = {
   audit: { days: 60, budget: 130, daily: [420000, 270000, 190000, 110000], separate: [0, 1] },
 };
 export const arcadeLessons = [
+  { id: 'design-desk', objectives: ['classify-brief-requirements', 'sequence-practice', 'match-evidence-to-pattern-and-exercise'] },
   { id: 'traffic-gate', objectives: ['scope-a-token-bucket', 'protect-customers-during-a-burst'] },
   { id: 'cache-carousel', objectives: ['measure-ring-load', 'compare-key-movement-with-modulo', 'replay-cold-cache-misses'] },
   { id: 'index-sprint', objectives: ['match-index-to-query', 'measure-read-write-storage-tradeoffs'] },
@@ -22,6 +23,10 @@ export const arcadeLessons = [
   { id: 'alarm-station', objectives: ['detect-while-bounding-cardinality', 'bucket-retain-and-compact-ingest'] },
   { id: 'hot-shelf', objectives: ['tune-ttl-and-eviction', 'measure-hit-rate-and-latency'] },
   { id: 'gateway-switchyard', objectives: ['trace-a-hop-timeout', 'balance-routing-and-admission'] },
+  { id: 'message-station', objectives: ['resume-an-ordered-message-stream', 'bound-hot-comment-fanout', 'compare-push-and-poll-lag'] },
+  { id: 'shared-workbench', objectives: ['merge-offline-document-edits', 'converge-despite-delayed-canvas-updates'] },
+  { id: 'data-cluster', objectives: ['spread-a-hot-partition', 'route-reads-under-lag', 'keep-available-quorum-and-isolate-clients'] },
+  { id: 'dispatch-board', objectives: ['schedule-work-with-deadlines', 'isolate-worker-pools', 'respect-job-dependencies'] },
 ];
 export const bytesPerRecord = 2000;
 export const diskShop = { 0: 0, 32: 35, 64: 65, 128: 115 };

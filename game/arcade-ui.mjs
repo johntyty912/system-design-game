@@ -17,8 +17,14 @@ import { connectLogRelay } from './log-relay-ui.mjs';
 import { connectAlarmBoard } from './alarm-board-ui.mjs';
 import { connectCacheShelf } from './cache-shelf-ui.mjs';
 import { connectGatewayMap } from './gateway-map-ui.mjs';
+import { connectDesignDesk } from './design-desk-ui.mjs';
+import { connectMessageStation } from './message-station-ui.mjs';
+import { connectSharedBoard } from './shared-board-ui.mjs';
+import { connectDataCluster } from './data-cluster-ui.mjs';
+import { connectWorkSchedule } from './work-schedule-ui.mjs';
 
 const games = [
+  ['desk', 'deskTitle', 'deskSkill', 'planning'],
   ['archive', 'packingTitle', 'retentionSkill', 'storage'], ['quota', 'quotaTitle', 'quotaSkill', 'traffic'],
   ['ring', 'ringTitle', 'ringSkill', 'storage'], ['index', 'indexTitle', 'indexSkill', 'data'],
   ['belt', 'beltTitle', 'beltSkill', 'recovery'], ['bridge', 'bridgeTitle', 'bridgeSkill', 'recovery'],
@@ -29,9 +35,13 @@ const games = [
   ['order', 'orderTitle', 'orderSkill', 'recovery'], ['log', 'logTitle', 'logSkill', 'recovery'],
   ['alarm', 'alarmTitle', 'alarmSkill', 'data'],
   ['shelf', 'shelfTitle', 'shelfSkill', 'storage'], ['gateway', 'gatewayTitle', 'gatewaySkill', 'traffic'],
+  ['inbox', 'inboxTitle', 'inboxSkill', 'traffic'],
+  ['shared', 'sharedTitle', 'sharedSkill', 'data'],
+  ['cluster', 'clusterTitle', 'clusterSkill', 'storage'],
+  ['schedule', 'scheduleTitle', 'scheduleSkill', 'planning'],
 ];
 const titles = { menu: 'arcadeTitle', ...Object.fromEntries(games.map(([id, title]) => [id, title])) };
-const categories = ['all', 'traffic', 'storage', 'data', 'recovery'];
+const categories = ['all', 'planning', 'traffic', 'storage', 'data', 'recovery'];
 
 export function connectArcade({ t, format, pause, launch }) {
   const modal = document.getElementById('arcade-dialog');
@@ -65,7 +75,7 @@ export function connectArcade({ t, format, pause, launch }) {
   }
   const solved = (id) => completed.has(id) ? ` · ${t('missionCleared')}` : '';
   const returnButton = () => `<button type="button" data-arcade-view="menu" class="quiet">${t('arcadeBack')}</button>`;
-  const labApi = { body, t, choice, solved, record, returnButton };
+  const labApi = { body, t, choice, solved, record, returnButton, go };
   const renderRing = connectHashRing(labApi);
   const renderIndex = connectIndexRace(labApi);
   const renderBelt = connectJobBelt(labApi);
@@ -83,6 +93,11 @@ export function connectArcade({ t, format, pause, launch }) {
   const renderAlarm = connectAlarmBoard(labApi);
   const renderShelf = connectCacheShelf(labApi);
   const renderGateway = connectGatewayMap(labApi);
+  const renderDesk = connectDesignDesk(labApi);
+  const renderInbox = connectMessageStation(labApi);
+  const renderShared = connectSharedBoard(labApi);
+  const renderCluster = connectDataCluster(labApi);
+  const renderSchedule = connectWorkSchedule(labApi);
 
   function record(id) {
     if (completed.has(id)) return;
@@ -200,6 +215,11 @@ export function connectArcade({ t, format, pause, launch }) {
     else if (view === 'alarm') renderAlarm();
     else if (view === 'shelf') renderShelf();
     else if (view === 'gateway') renderGateway();
+    else if (view === 'desk') renderDesk();
+    else if (view === 'inbox') renderInbox();
+    else if (view === 'shared') renderShared();
+    else if (view === 'cluster') renderCluster();
+    else if (view === 'schedule') renderSchedule();
     else body.innerHTML = `<img class="arcade-hero" src="./assets/training-floor.webp" alt="" width="1440" height="480">
       <div class="arcade-categories" role="group" aria-label="${t('arcadeCategories')}">${categories.map((id) =>
         `<button type="button" data-arcade-category="${id}" aria-pressed="${id === category}">${t('arcadeGroup_' + id)}</button>`).join('')}</div>
@@ -219,6 +239,19 @@ export function connectArcade({ t, format, pause, launch }) {
     modal.showModal();
   }
 
+  function go(next) {
+    if (!Object.hasOwn(titles, next)) {
+      modal.close();
+      launch(next);
+      return;
+    }
+    view = next;
+    if (view === 'archive' && !puzzle) beginPacking('pilot');
+    if (view === 'quota' && !shift) beginQuota('rush');
+    render();
+    body.querySelector('select, button')?.focus();
+  }
+
   document.getElementById('arcade-entry').addEventListener('click', () => open());
   document.getElementById('close-arcade').addEventListener('click', () => modal.close());
   body.addEventListener('click', (event) => {
@@ -233,16 +266,7 @@ export function connectArcade({ t, format, pause, launch }) {
     }
     if (!arcadeView && !arcadeAction && pack === undefined) return;
     if (arcadeView) {
-      if (!Object.hasOwn(titles, arcadeView)) {
-        modal.close();
-        launch(arcadeView);
-        return;
-      }
-      view = arcadeView;
-      if (view === 'archive' && !puzzle) beginPacking('pilot');
-      if (view === 'quota' && !shift) beginQuota('rush');
-      render();
-      body.querySelector('select, button')?.focus();
+      go(arcadeView);
       return;
     }
     if (pack !== undefined) {

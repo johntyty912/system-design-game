@@ -103,3 +103,9 @@ Build `sha256:a18cee3d437f08f2d20f7880decd9e9347596a7441442030924c3b087fb470a2` 
 The arcade groups games by concept and marks cleared scenarios on the game cards. Stream clock shows late arrivals against a watermark. Order recovery distinguishes a lost reply from a failed external effect. Log relay combines offset, retention and partition settings with an idempotent target. Alarm station compares metrics grouped by route and client. Hot shelf shows eviction and expiry. Gateway switchyard combines a hop trace with a routing and admission benchmark.
 
 Build `sha256:c019474478914a983cee567359943712933df6b2fdff690fac72e007f499b9f9` passed 43 rule tests, the Chromium playthrough of all 19 arcade games, asset validation and requirements lint. The curriculum audit marks 40 of 81 entries verified.
+
+## Design, reconnect and worker pools
+
+Design desk checks requirements, preparation order and an exercise choice against measured pressure. The timed interview report adds a walkthrough of the workload, design choice and benchmark. Message station replays ordered chat and live comments after reconnect. Shared workbench compares snapshot replacement with convergent document and canvas edits. Data cluster adds five partition, replica and admission scenarios. Dispatch board adds four deadline, backlog or dependency schedules.
+
+Build `sha256:017aeb9f067f287129cb0665e249e63aa59228f4a2d5acef07f54db1dfffd4d9` passed 48 rule tests and all 24 arcade flows in Chromium. The curriculum audit marks 61 of 81 entries verified.

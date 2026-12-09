@@ -15,14 +15,14 @@
         "Identify the functional outcomes and service constraints in an ambiguous brief."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["design-desk"],
+      "mechanicIds": ["functional-and-nonfunctional-requirements"],
+      "testIds": ["design desk verifies requirements, preparation order and evidence-based practice"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: verify the scoped learning objective", "tests/browser.mjs: play the requirements or architecture flow"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses an original short-link scenario to verify this orientation objective."
       ]
     },
     {
@@ -37,14 +37,14 @@
         "Choose a realistic briefing and practice sequence for an untested system."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["design-desk"],
+      "mechanicIds": ["sequence-briefing-estimation-and-rehearsal"],
+      "testIds": ["design desk verifies requirements, preparation order and evidence-based practice"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: verify the scoped learning objective", "tests/browser.mjs: play the requirements or architecture flow"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses an original short-link scenario to verify this orientation objective."
       ]
     },
     {
@@ -59,14 +59,14 @@
         "Produce a defensible requirements-to-architecture walkthrough within a time limit."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["interview-practice"],
+      "mechanicIds": ["timed-requirements-benchmark-and-defense"],
+      "testIds": ["interview rubric grades discovery, traffic priority, benchmark and a supported trade-off"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: verify the scoped learning objective", "tests/browser.mjs: play the requirements or architecture flow"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses an original short-link scenario to verify this orientation objective."
       ]
     },
     {
@@ -81,14 +81,14 @@
         "Select a foundation concept that explains a measured bottleneck."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["design-desk"],
+      "mechanicIds": ["measured-bottleneck-diagnosis"],
+      "testIds": ["design desk verifies requirements, preparation order and evidence-based practice"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: verify the scoped learning objective", "tests/browser.mjs: play the requirements or architecture flow"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses an original short-link scenario to verify this orientation objective."
       ]
     },
     {
@@ -103,14 +103,14 @@
         "Evaluate two storage or routing mechanisms against workload needs."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["short-link-launch"],
+      "mechanicIds": ["compare-cache-and-replicas-under-same-load"],
+      "testIds": ["two valid strategies"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: verify the scoped learning objective", "tests/browser.mjs: play the requirements or architecture flow"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses an original short-link scenario to verify this orientation objective."
       ]
     },
     {
@@ -125,14 +125,14 @@
         "Match a measured constraint to a candidate architecture pattern."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["design-desk"],
+      "mechanicIds": ["problem-to-architecture-pattern"],
+      "testIds": ["design desk verifies requirements, preparation order and evidence-based practice"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: verify the scoped learning objective", "tests/browser.mjs: play the requirements or architecture flow"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses an original short-link scenario to verify this orientation objective."
       ]
     },
     {
@@ -147,14 +147,14 @@
         "Select a scenario that exercises an identified skill gap."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["design-desk"],
+      "mechanicIds": ["choose-and-open-focused-arcade-practice"],
+      "testIds": ["design desk verifies requirements, preparation order and evidence-based practice"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: verify the scoped learning objective", "tests/browser.mjs: play the requirements or architecture flow"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses an original short-link scenario to verify this orientation objective."
       ]
     },
     {
@@ -436,14 +436,14 @@
         "Allocate delivery capacity and time windows while measuring late orders."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["dispatch-board"],
+      "mechanicIds": ["delivery-workers-and-deadline-queue"],
+      "testIds": ["dispatch board enforces deadlines, worker isolation and build dependencies"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare scheduling and worker allocation", "tests/browser.mjs: schedule visual worker timelines"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses fixed service durations, a small worker pool and deterministic job releases."
       ]
     },
     {
@@ -524,14 +524,14 @@
         "Isolate and schedule submissions to protect execution time and fairness."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["dispatch-board"],
+      "mechanicIds": ["isolated-runner-and-priority-wait"],
+      "testIds": ["dispatch board enforces deadlines, worker isolation and build dependencies"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare scheduling and worker allocation", "tests/browser.mjs: schedule visual worker timelines"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses fixed service durations, a small worker pool and deterministic job releases."
       ]
     },
     {
@@ -545,15 +545,15 @@
       "objectives": [
         "Deliver ordered messages after reconnect without visible duplicates."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://html.spec.whatwg.org/multipage/server-sent-events.html"],
+      "missionIds": ["message-station"],
+      "mechanicIds": ["cursor-replay", "message-order-and-deduplication"],
+      "testIds": ["message station compares reconnect delivery, ordering and hot-channel limits"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare transport, ordering and throttling", "tests/browser.mjs: recover the visible conversation after a disconnect"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise models a single reconnecting client and bounded batches with no live network service."
       ]
     },
     {
@@ -611,15 +611,15 @@
       "objectives": [
         "Throttle a hot conversation while maintaining message freshness."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://html.spec.whatwg.org/multipage/server-sent-events.html"],
+      "missionIds": ["message-station"],
+      "mechanicIds": ["hot-channel-throttle", "delivery-freshness"],
+      "testIds": ["message station compares reconnect delivery, ordering and hot-channel limits"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare transport, ordering and throttling", "tests/browser.mjs: recover the visible conversation after a disconnect"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise models a single reconnecting client and bounded batches with no live network service."
       ]
     },
     {
@@ -963,15 +963,15 @@
       "objectives": [
         "Merge concurrent edits and verify convergence with offline clients."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.lip6.fr/Marc.Shapiro/papers/2011/Comprehensive-CRDTs-RR7506-2011-01.pdf"],
+      "missionIds": ["shared-workbench"],
+      "mechanicIds": ["anchored-character-operations", "tombstones", "offline-replica-convergence"],
+      "testIds": ["shared workbench merges offline document and canvas edits across delayed replay"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare snapshot replacement and operation replay", "tests/browser.mjs: converge two offline replicas"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses scripted operations and two replicas. It abstracts away production transport and authorization."
       ]
     },
     {
@@ -1095,15 +1095,15 @@
       "objectives": [
         "Choose an update transport and measure delivery lag and reconnect load."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://html.spec.whatwg.org/multipage/server-sent-events.html"],
+      "missionIds": ["message-station"],
+      "mechanicIds": ["polling-versus-push", "reconnect-replay-load"],
+      "testIds": ["message station compares reconnect delivery, ordering and hot-channel limits"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare transport, ordering and throttling", "tests/browser.mjs: recover the visible conversation after a disconnect"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise models a single reconnecting client and bounded batches with no live network service."
       ]
     },
     {
@@ -1373,15 +1373,15 @@
       "objectives": [
         "Choose partition keys and consistency levels under replica failure."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://cassandra.apache.org/doc/stable/cassandra/architecture/dynamo.html"],
+      "missionIds": ["data-cluster"],
+      "mechanicIds": ["partition-key-and-majority-routing"],
+      "testIds": ["data cluster exposes partition heat, quorum, stale replicas and client isolation"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare five original cluster workload profiles", "tests/browser.mjs: restore successful throughput during a replica fault"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "This original model uses synthetic shard capacity, an abstract majority and an age-based approximation of replica lag."
       ]
     },
     {
@@ -1395,15 +1395,15 @@
       "objectives": [
         "Distribute capacity across partition keys and diagnose throttling."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://docs.aws.amazon.com/us_en/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html"],
+      "missionIds": ["data-cluster"],
+      "mechanicIds": ["balanced-partition-throughput"],
+      "testIds": ["data cluster exposes partition heat, quorum, stale replicas and client isolation"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare five original cluster workload profiles", "tests/browser.mjs: restore successful throughput during a replica fault"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "This original model uses synthetic shard capacity, an abstract majority and an age-based approximation of replica lag."
       ]
     },
     {
@@ -1417,15 +1417,15 @@
       "objectives": [
         "Choose query and replica settings and inspect throughput and lag."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.postgresql.org/docs/19/monitoring-stats.html"],
+      "missionIds": ["data-cluster"],
+      "mechanicIds": ["index-probe-cost-and-read-replica-lag"],
+      "testIds": ["data cluster exposes partition heat, quorum, stale replicas and client isolation"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare five original cluster workload profiles", "tests/browser.mjs: restore successful throughput during a replica fault"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "This original model uses synthetic shard capacity, an abstract majority and an age-based approximation of replica lag."
       ]
     },
     {
@@ -1637,15 +1637,15 @@
       "objectives": [
         "Change data distribution and routing to reduce hot partitions in message history."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://discord.com/blog/how-discord-stores-trillions-of-messages"],
+      "missionIds": ["data-cluster"],
+      "mechanicIds": ["hot-history-partition-and-safe-route"],
+      "testIds": ["data cluster exposes partition heat, quorum, stale replicas and client isolation"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare five original cluster workload profiles", "tests/browser.mjs: restore successful throughput during a replica fault"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "This original model uses synthetic shard capacity, an abstract majority and an age-based approximation of replica lag."
       ]
     },
     {
@@ -1659,15 +1659,15 @@
       "objectives": [
         "Recover an overloaded work queue by isolating traffic and checking backlog age."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://slack.engineering/scaling-slacks-job-queue/"],
+      "missionIds": ["dispatch-board"],
+      "mechanicIds": ["priority-queue-isolation-and-ready-age"],
+      "testIds": ["dispatch board enforces deadlines, worker isolation and build dependencies"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare scheduling and worker allocation", "tests/browser.mjs: schedule visual worker timelines"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses fixed service durations, a small worker pool and deterministic job releases."
       ]
     },
     {
@@ -1681,15 +1681,15 @@
       "objectives": [
         "Apply concurrent edits and verify convergence under delayed delivery."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.figma.com/blog/how-figmas-multiplayer-technology-works/"],
+      "missionIds": ["shared-workbench"],
+      "mechanicIds": ["per-property-versioning", "delayed-operation-delivery", "replica-convergence"],
+      "testIds": ["shared workbench merges offline document and canvas edits across delayed replay"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare snapshot replacement and operation replay", "tests/browser.mjs: converge two offline replicas"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses scripted operations and two replicas. It abstracts away production transport and authorization."
       ]
     },
     {
@@ -1725,15 +1725,15 @@
       "objectives": [
         "Handle a burst of database clients while maintaining admission and isolation."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://engineering.fb.com/2026/09/03/core-infra/zgateway-proxy-zippydb-meta/"],
+      "missionIds": ["data-cluster"],
+      "mechanicIds": ["per-client-admission-and-backend-capacity-reservation"],
+      "testIds": ["data cluster exposes partition heat, quorum, stale replicas and client isolation"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare five original cluster workload profiles", "tests/browser.mjs: restore successful throughput during a replica fault"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "This original model uses synthetic shard capacity, an abstract majority and an age-based approximation of replica lag."
       ]
     },
     {
@@ -1813,15 +1813,15 @@
       "objectives": [
         "Schedule dependency graphs and isolate build runners under variable capacity."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"],
+      "missionIds": ["dispatch-board"],
+      "mechanicIds": ["dependency-order", "isolated-runner-pools", "varying-worker-capacity"],
+      "testIds": ["dispatch board enforces deadlines, worker isolation and build dependencies"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: dependency-safe schedule under runner loss", "tests/browser.mjs: apply the build-runner schedule"],
       "limitations": [
-        "Public listing provides the label. Full guided practice was unavailable and is outside the source material used."
+        "The public listing supplies the title. A separately authored exercise models dependency and runner constraints without running submissions."
       ]
     }
   ]

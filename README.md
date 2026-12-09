@@ -41,6 +41,11 @@ Open [**Training arcade**](http://127.0.0.1:4173/?mode=arcade) to play a concept
 | Alarm station | Find a failing route and preserve older metric history within a series and storage budget. |
 | Hot shelf | Tune expiration and eviction, then compare cache hits and lookup latency. |
 | Gateway switchyard | Find the first timed-out hop, route clients to suitable backends and tune admission. |
+| Design desk | Interpret a short brief, order a practice plan and pick the exercise supported by the measured bottleneck. |
+| Message station | Compare polling and push, replay from a cursor and deliver ordered messages through a reconnect. |
+| Shared workbench | Merge character edits and canvas property changes across two disconnected replicas. |
+| Data cluster | Balance shard load, route replica reads and reserve capacity for interactive clients. |
+| Dispatch board | Assign isolated worker pools, prioritize deadlines and respect a dependency graph. |
 | On-call rush | Dispatch one reserve between apps and read replicas during timed faults. |
 | Incident room | Inspect logs and sampled request paths, name the root cause, and replay a repair across three incidents. |
 | Interview | Ask about demand, integrity and constraints, build a design, and answer the rubric within six minutes. |
