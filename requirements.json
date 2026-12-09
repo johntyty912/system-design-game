@@ -1,7 +1,7 @@
 {
   "version": 1,
   "frozen": true,
-  "userWords": "okay, implement it accroding to this plan",
+  "userWords": "okay, implement it accroding to this plan\n[owner addition]\nhmmm, 繼續吧, 我覺得可以加入多一些提示, 以及可以加入Help版面, 當一些terms我不懂時, 可以查一下",
   "requirements": [
     {
       "id": "R1",
@@ -49,6 +49,20 @@
         ],
         "expect": "s.result.metrics.attempted > 0 && s.result.metrics.successRate < 0.999"
       }
+    },
+    {
+      "id": "R5",
+      "text": "Give players optional stepwise hints responsive to a drill or reported bottleneck.",
+      "source": "user",
+      "quote": "加入多一些提示",
+      "check": { "kind": "play" }
+    },
+    {
+      "id": "R6",
+      "text": "Provide a bilingual searchable Help panel for technical terms used in the game.",
+      "source": "user",
+      "quote": "可以加入Help版面, 當一些terms我不懂時, 可以查一下",
+      "check": { "kind": "visual" }
     }
   ],
   "ruleSources": [

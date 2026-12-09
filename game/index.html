@@ -15,6 +15,7 @@
     <div class="top-actions">
       <span class="rank" id="rank"></span>
       <button id="campaign" class="quiet" data-copy="campaignMenu"></button>
+      <button id="help" class="quiet" data-guide-open="glossary" data-copy="guideTitle"></button>
       <button id="locale" class="quiet" data-ga-locale-switch>EN</button>
       <button id="saves" class="quiet" data-copy="saveData"></button>
     </div>
@@ -40,9 +41,9 @@
     </section>
     <section class="meters" aria-label="SLO">
       <div class="meter"><span data-copy="budget"></span><strong id="budget"></strong><small data-copy="budgetTarget"></small></div>
-      <div class="meter"><span data-copy="availability"></span><strong id="availability"></strong><small data-copy="availabilityTarget"></small></div>
-      <div class="meter"><span data-copy="latency"></span><strong id="latency"></strong><small data-copy="latencyTarget"></small></div>
-      <div class="meter"><span data-copy="throughput"></span><strong id="throughput"></strong><small id="demand"></small></div>
+      <div class="meter"><button type="button" class="term-link" data-guide-term="success" data-copy="availability"></button><strong id="availability"></strong><small data-copy="availabilityTarget"></small></div>
+      <div class="meter"><button type="button" class="term-link" data-guide-term="p95" data-copy="latency"></button><strong id="latency"></strong><small data-copy="latencyTarget"></small></div>
+      <div class="meter"><button type="button" class="term-link" data-guide-term="throughput" data-copy="throughput"></button><strong id="throughput"></strong><small id="demand"></small></div>
     </section>
     <section class="workbench">
       <aside class="panel palette">
@@ -70,7 +71,10 @@
       </section>
       <aside class="panel inspector">
         <div class="inspector-title"><h2 class="panel-heading" id="inspector-title"></h2>
-          <button type="button" id="brief" class="quiet compact" data-copy="brief"></button>
+          <div class="inspector-actions">
+            <button type="button" id="brief" class="quiet compact" data-copy="brief"></button>
+            <button type="button" class="quiet compact" data-guide-open="hints" data-copy="guideHints"></button>
+          </div>
         </div>
         <div id="inspection"></div>
       </aside>
@@ -101,6 +105,39 @@
     <div role="status" aria-live="polite" id="notice" class="notice" hidden></div>
   </main>
   <dialog id="results" aria-labelledby="result-title"></dialog>
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-head">
+      <h2 id="guide-title" data-copy="guideTitle"></h2>
+      <button type="button" class="icon-button" id="close-guide" data-copy="close"></button>
+    </div>
+    <div class="guide-tabs">
+      <button type="button" data-guide-tab="glossary" aria-controls="guide-glossary" data-copy="guideTerms"></button>
+      <button type="button" data-guide-tab="hints" aria-controls="guide-hints" data-copy="guideHints"></button>
+    </div>
+    <section id="guide-glossary">
+      <label for="term-search" class="guide-label" data-copy="guideSearch"></label>
+      <input id="term-search" type="search" autocomplete="off">
+      <details class="guide-controls" id="guide-controls">
+        <summary data-copy="guideControls"></summary>
+        <p data-copy="guideControlsBody"></p>
+      </details>
+      <p id="term-status" role="status" class="guide-status"></p>
+      <div id="term-list" class="glossary-results"></div>
+    </section>
+    <section id="guide-hints" hidden>
+      <h3 id="hint-cue-title" tabindex="-1" data-copy="guideCue"></h3>
+      <p id="hint-cue"></p>
+      <div id="hint-followup" class="hint-followup" hidden>
+        <h3 data-copy="guideNext"></h3>
+        <p id="hint-next"></p>
+      </div>
+      <div class="hint-actions">
+        <button type="button" id="hint-more" class="primary" data-copy="guideReveal"></button>
+        <button type="button" id="hint-inspect" class="quiet" hidden></button>
+        <button type="button" id="hint-term" class="quiet"></button>
+      </div>
+    </section>
+  </dialog>
   <dialog id="campaign-dialog" aria-labelledby="campaign-title">
     <div class="dialog-head"><h2 id="campaign-title" data-copy="campaignMenu"></h2><button class="icon-button" id="close-campaign" data-copy="close"></button></div>
     <div id="campaign-missions" class="campaign-missions"></div>

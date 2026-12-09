@@ -48,6 +48,12 @@ At seed 700101, the original cache design completed 12,254 of 16,053 creates and
 
 Build `sha256:3186ff3a2b74f14a5983d7b9113bff6facff4aecc10d348eb510eb972826ae72` passed 13 engine tests, the Chromium playthrough of both missions including unlock and save reload, the coverage audit, and Game-Anything’s launch, render, input and restart checks. The [live local preview](http://127.0.0.1:4173/) offers the updated campaign. The owner asked to continue after the previous revision. Detailed playtest observations and a formal greybox verdict are pending.
 
+## Help and mission hints
+
+Help covers controls and 23 technical terms with bilingual search, descriptions and examples tied to the current game. Underlined SLO metrics and component names open the relevant entries. The inspector and report offer two-step coaching based on the current topology, bottleneck, budget or validation result. Opening Help pauses an active drill.
+
+Build `sha256:c02e5d3d01fa0a4a4730b594e6ac113428c85746b48fe9c57978d79fc57b0cd5` passed 16 unit and simulation tests, the full Chromium playthrough, requirements lint and Game-Anything’s launch, render, input and restart checks. Chromium exercised English and Chinese search, direct term lookup, pause, progressive hint reveal and return from the report. Screenshots are saved under the local evidence directory at `qa/help-and-hints/`.
+
 ## Next milestones
 
 1. Record the owner’s first-play observations and verdict against the greybox revision.

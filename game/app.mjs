@@ -5,6 +5,7 @@ import { workloadAt } from './core/simulation.mjs';
 import { createBoard, glyph } from './board.mjs';
 import { paintMachine } from './factory-art.mjs';
 import { drawChart } from './telemetry.mjs';
+import { connectGuide } from './guide.mjs';
 
 const $ = (id) => document.getElementById(id);
 const url = new URL(location.href);
@@ -58,6 +59,21 @@ const kernel = window.GAKernel({
 const state = () => kernel.S;
 const board = createBoard({
   getState: state, select: selectNode, move: (id, x, y) => dispatch({ type: 'move', id, x, y }), translate,
+});
+connectGuide({
+  translate, locale: () => language, nodeName, format,
+  current: () => ({ state: state(), observation: observe(state()) }),
+  pause() {
+    if (state().mode !== 'running') return;
+    const focusId = document.activeElement?.id;
+    dispatch({ type: 'pause' });
+    if (focusId) $(focusId)?.focus({ preventScroll: true });
+  },
+  inspect(id) {
+    linking = null;
+    selectNode(id);
+    board.focus(id);
+  },
 });
 
 function announce(message) {
@@ -242,7 +258,11 @@ function renderInspector(observation) {
     ${edges.map(([from, to]) => `<div class="edge-row"><span>${id === from ? '→ ' + escapeHtml(nodeName(to)) :
       '← ' + escapeHtml(nodeName(from))}</span>${button('disconnect', 'unlink', blocked, `data-from="${from}" data-to="${to}"`)}</div>`).join('')}</details>`;
   $('inspection').innerHTML = `
-    <div class="inspect-heading">${glyph(type)}<div><h3>${escapeHtml(nodeName(id))}</h3><p>${escapeHtml(id)}</p></div></div>
+    <div class="inspect-heading">${glyph(type)}<div>
+      <h3><button id="inspect-term" type="button" class="term-link" data-guide-term="${type === 'traffic' ? 'throughput' : type}"
+        title="${t('guideLookUp', { term: nodeName(id) })}">${escapeHtml(nodeName(id))}</button></h3>
+      <p>${escapeHtml(id)}</p>
+    </div></div>
     <p class="brief-copy">${t(type + 'Desc')}</p>
     <dl class="inspect-data">
       ${metricLine('budget', 'node-cost', '$' + model.cost)}
@@ -346,6 +366,7 @@ function showResult(result) {
       <button ${nextMission ? '' : 'class="primary" autofocus'} data-result="revise" data-ga-ui="restart">${t('revise')}</button>
       <button data-result="fresh">${t('restartFresh')}</button>
       <button data-result="note">${t('keepReflection')}</button>
+      <button type="button" data-guide-open="hints">${t('guideHints')}</button>
     </div>`;
   if (!panel.open) panel.showModal();
 }
