@@ -17,9 +17,117 @@ import { searchCases, searchReport, searchStep, startSearch } from '../game/core
 import { contractCases, contractReport, contractStep, startContract } from '../game/core/link-contract.mjs';
 import { dispatchCity, rideBatches, searchCity, venueCases } from '../game/core/city-grid.mjs';
 import { rankCases, rankReplay, trendCases, trendScore } from '../game/core/scoreboard.mjs';
+import { startStream, streamScenarios, streamTimingReport, streamTimingStep } from '../game/core/stream-timing.mjs';
+import { orderCases, orderReport, replayOrder, resumeOrder, runOrderStage, startOrder } from '../game/core/order-replay.mjs';
+import { logCases, logReport, logStep, startLog } from '../game/core/log-relay.mjs';
+import { alarmDefaults, alarmReport, alarmStep, alertCases, startAlarm } from '../game/core/alarm-board.mjs';
+import { shelfCases, shelfReport, shelfStep, startShelf } from '../game/core/cache-shelf.mjs';
+import { evaluateGateway, gatewayCases, gatewayDefaults } from '../game/core/gateway-map.mjs';
 import { createRun, evaluate, stepRun, summarize, workloadAt } from '../game/core/simulation.mjs';
 import { missionUnlocked, newSave, parseSave } from '../game/core/save.mjs';
 import { build } from './designs.mjs';
+
+test('alarm station detects route failures while bounding series and retained storage', () => {
+  const tune = { grouping: 'route', bucket: 2, retention: 4, compact: true };
+  const measure = (scenario, extra = {}) => {
+    const state = startAlarm(scenario, { ...alarmDefaults, ...tune, ...extra });
+    for (let i = 0; i < scenario.history; i += 1) alarmStep(state);
+    return alarmReport(state);
+  };
+  const ingest = measure(alertCases.ingest);
+  assert.equal(ingest.passed, true);
+  assert.equal(ingest.alert.detected, 6);
+  assert.equal(measure(alertCases.ingest, { grouping: 'all' }).alert, undefined);
+  assert.ok(measure(alertCases.ingest, { grouping: 'client' }).peakSeries > alertCases.ingest.maxSeries);
+  assert.ok(measure(alertCases.ingest, { compact: false }).oldest > 0);
+  assert.equal(measure(alertCases.pulse).passed, false);
+  assert.equal(measure(alertCases.pulse, { bucket: 1 }).passed, true);
+});
+
+test('hot shelf compares expiration and eviction against cache hit and latency limits', () => {
+  const measure = (scenario, settings = {}) => {
+    const state = startShelf(scenario, { slots: scenario.slots, ttl: 8, policy: 'lru', ...settings });
+    for (const _ of scenario.keys) shelfStep(state);
+    return shelfReport(state);
+  };
+  for (const scenario of Object.values(shelfCases)) {
+    const tuned = measure(scenario);
+    assert.equal(tuned.passed, true);
+    assert.ok(measure(scenario, { policy: 'fifo' }).latency > tuned.latency);
+    assert.ok(measure(scenario, { ttl: 2 }).expirations > tuned.expirations);
+    assert.equal(measure(scenario, { slots: 5 }).passed, false);
+  }
+});
+
+test('gateway switchyard traces timeouts and balances client routing and admission', () => {
+  for (const scenario of Object.values(gatewayCases)) {
+    const broken = evaluateGateway(scenario, gatewayDefaults);
+    const timedOut = broken.traces.find(({ timeout }) => timeout);
+    assert.equal(timedOut.timedAt, 'core');
+    assert.ok(timedOut.gate + timedOut.queue < scenario.deadline);
+    assert.ok(timedOut.gate + timedOut.queue + timedOut.work > scenario.deadline);
+    const settings = { customer: 'edge', partner: 'core', cap: 4 };
+    const fixed = evaluateGateway(scenario, settings);
+    assert.equal(fixed.passed, true);
+    assert.equal(fixed.timeouts, 0);
+    assert.ok(evaluateGateway(scenario, { ...settings, cap: 2 }).served.partner < scenario.target);
+    assert.ok(evaluateGateway(scenario, { ...settings, cap: 6 }).timeouts > 0);
+  }
+});
+
+test('log relay restores offsets, catches up and applies each change once', () => {
+  const good = { partitions: 2, retention: 4, restart: 'saved', dedupe: true };
+  const replay = (scenario, settings = {}) => {
+    const state = startLog(scenario, { ...good, ...settings });
+    scenario.waves.forEach(() => logStep(state));
+    return state;
+  };
+  const restored = replay(logCases.restart);
+  assert.equal(logReport(restored).passed, true);
+  assert.ok(restored.failover > 0);
+  assert.ok(logReport(replay(logCases.restart, { retention: 2 })).expired > 0);
+  assert.ok(logReport(replay(logCases.restart, { dedupe: false })).repeats > 0);
+  assert.ok(logReport(replay(logCases.restart, { restart: 'latest' })).missing > 0);
+  assert.equal(logReport(replay(logCases.backlog)).passed, false);
+  const balanced = logReport(replay(logCases.backlog, { partitions: 3 }));
+  assert.equal(balanced.passed, true);
+  assert.equal(balanced.applied, logCases.backlog.waves.flat().reduce((sum, [, delta]) => sum + delta, 0));
+});
+
+test('stream clock preserves distinct events under the correct watermark delay', () => {
+  const replay = (scenario, lag, dedupe) => {
+    const state = startStream(scenario, lag, dedupe);
+    scenario.trace.forEach(() => streamTimingStep(state));
+    return streamTimingReport(state);
+  };
+  const clicks = streamScenarios.clicks;
+  assert.ok(replay(clicks, 0, true).late > 0);
+  assert.equal(replay(clicks, 2, false).countedAgain, 1);
+  assert.equal(replay(clicks, 2, true).passed, true);
+  assert.ok(replay(clicks, 4, true).delay > clicks.lag);
+  assert.equal(replay(streamScenarios.backlog, 2, true).passed, false);
+  assert.equal(replay(streamScenarios.backlog, 4, true).passed, true);
+});
+
+test('order recovery replays durable history and reconciles lost replies without a second charge', () => {
+  const replay = (scenario, journal, keys) => {
+    const state = startOrder(scenario, journal, keys);
+    while (!orderReport(state).done) {
+      if (state.paused) resumeOrder(state);
+      else runOrderStage(state);
+    }
+    return state;
+  };
+  for (const scenario of Object.values(orderCases)) {
+    const recovered = replay(scenario, true, true);
+    assert.deepEqual(orderReport(recovered), { done: true, charges: 1, duplicates: 0, attempts: 5, passed: true });
+    assert.equal(replayOrder(recovered.journal), 4);
+    assert.deepEqual(replay(scenario, true, true), recovered);
+    assert.ok(orderReport(replay(scenario, false, true)).attempts > 5);
+  }
+  assert.equal(orderReport(replay(orderCases.checkout, true, false)).charges, 2);
+  assert.equal(replayOrder(['reserve', 'dispatch']), 1);
+});
 
 test('scoreboard relay bounds sketch error and merges fresh ranks across partitions', () => {
   const compact = trendScore(trendCases.clips, 2, 4);

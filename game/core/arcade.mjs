@@ -16,6 +16,12 @@ export const arcadeLessons = [
   { id: 'link-ticket-desk', objectives: ['use-safe-read-semantics', 'replay-create-by-request-key', 'match-primary-key-to-lookup'] },
   { id: 'city-dispatch', objectives: ['bound-a-proximity-query', 'filter-nearby-results', 'check-location-age-and-reserve-drivers'] },
   { id: 'scoreboard-relay', objectives: ['aggregate-top-k-over-a-window', 'bound-approximation-error', 'merge-sharded-ranking'] },
+  { id: 'stream-clock', objectives: ['deduplicate-event-time-data', 'balance-completeness-and-watermark-delay'] },
+  { id: 'order-recovery', objectives: ['replay-durable-order-history', 'make-external-effects-idempotent'] },
+  { id: 'log-relay', objectives: ['recover-from-partition-lag', 'retain-offsets-and-replay-idempotently'] },
+  { id: 'alarm-station', objectives: ['detect-while-bounding-cardinality', 'bucket-retain-and-compact-ingest'] },
+  { id: 'hot-shelf', objectives: ['tune-ttl-and-eviction', 'measure-hit-rate-and-latency'] },
+  { id: 'gateway-switchyard', objectives: ['trace-a-hop-timeout', 'balance-routing-and-admission'] },
 ];
 export const bytesPerRecord = 2000;
 export const diskShop = { 0: 0, 32: 35, 64: 65, 128: 115 };

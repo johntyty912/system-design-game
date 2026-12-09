@@ -255,6 +255,10 @@ try {
   assert.deepEqual((await state()).graph, campaignSnapshot);
   await page.locator('#arcade-entry').press('Enter');
   await shot('training-arcade-en');
+  await page.locator('[data-arcade-category="storage"]').press('Enter');
+  assert.equal(await page.locator('[data-arcade-view="ring"]').isVisible(), true);
+  assert.equal(await page.locator('[data-arcade-view="quota"]').count(), 0);
+  await page.locator('[data-arcade-category="all"]').press('Enter');
   await page.locator('[data-arcade-view="archive"]').press('Enter');
   await page.locator('#packing-case').selectOption('audit');
   for (const [index, lane] of [[0, 0], [1, 1], [2, 1], [3, 0]]) {
@@ -428,6 +432,61 @@ try {
   for (let wave = 0; wave < 6; wave += 1) await page.locator('[data-score-action="rank"]').press('Enter');
   assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /排行榜達標/);
   await shot('scoreboard-relay-zh-HK');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="stream"]').press('Enter');
+  await page.locator('#stream-lag').selectOption('2');
+  await page.locator('#stream-dedupe').check();
+  await page.locator('[data-stream-action="step"]').press('Enter');
+  await page.locator('[data-stream-action="drain"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /全部窗口已結算/);
+  await shot('stream-clock-zh-HK');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="order"]').press('Enter');
+  await page.locator('#order-journal').check();
+  await page.locator('#order-key').check();
+  await page.locator('[data-order-action="run"]').press('Enter');
+  await page.locator('[data-order-action="run"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /扣款已執行，回覆遺失/);
+  await page.locator('[data-order-action="resume"]').press('Enter');
+  for (let stage = 0; stage < 3; stage += 1) await page.locator('[data-order-action="run"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /每個步驟只生效一次/);
+  await shot('order-recovery-zh-HK');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="log"]').press('Enter');
+  for (const [key, value] of [['partitions', '2'], ['retention', '4'], ['restart', 'saved']]) {
+    await page.locator(`[data-log-setting="${key}"]`).selectOption(value);
+  }
+  await page.locator('#log-dedupe').check();
+  for (let wave = 0; wave < 4; wave += 1) await page.locator('[data-log-action="step"]').press('Enter');
+  assert.match(await page.locator('#arcade-body').textContent(), /Consumer 已重啟/);
+  await shot('log-relay-zh-HK');
+  await page.locator('[data-log-action="drain"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /每項變更只套用一次/);
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="alarm"]').press('Enter');
+  await page.locator('#alarm-case').selectOption('pulse');
+  for (const [key, value] of [['grouping','route'], ['bucket','1'], ['retention','4']]) {
+    await page.locator(`[data-alarm-setting="${key}"]`).selectOption(value);
+  }
+  await page.locator('#alarm-compact').check();
+  await page.locator('[data-alarm-action="drain"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /警報同保留要求達標/);
+  assert.equal(await page.locator('.alarm-chart [data-alert="true"]').count(), 1);
+  await shot('alarm-station-zh-HK');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="shelf"]').press('Enter');
+  await page.locator('[data-shelf-setting="ttl"]').selectOption('8');
+  await page.locator('[data-shelf-setting="policy"]').selectOption('lru');
+  await page.locator('[data-shelf-action="drain"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /命中同延遲都達標/);
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="gateway"]').press('Enter');
+  await page.locator('[data-gateway-hop="core"]').press('Enter');
+  await page.locator('[data-gateway-setting="customer"]').selectOption('edge');
+  await page.locator('[data-gateway-setting="cap"]').selectOption('4');
+  await page.locator('[data-gateway-action]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /搵到逾時位置/);
+  await shot('gateway-switchyard-zh-HK');
   await page.locator('#close-arcade').press('Enter');
   await page.locator('#locale').press('Enter');
   await page.locator('#campaign').click();
@@ -449,7 +508,8 @@ try {
   }
   for (const [mode, title] of [['archive', '封存貨倉'], ['quota', '流量閘口'], ['ring', '快取轉盤'], ['index', '索引衝刺'],
     ['belt', '任務救援'], ['bridge', '訊號橋'], ['seats', '搶位開售'], ['freight', '媒體貨運'], ['sync', '分塊接力'],
-    ['search', '搜尋探射燈'], ['contract', '短連結票務枱'], ['city', '城市調度'], ['score', '排行榜接力']]) {
+    ['search', '搜尋探射燈'], ['contract', '短連結票務枱'], ['city', '城市調度'], ['score', '排行榜接力'],
+    ['stream', '串流時鐘'], ['order', '訂單救援'], ['log', '日誌接力'], ['alarm', '警報控制台'], ['shelf', '常用快取架'], ['gateway', '閘道路線站']]) {
     await reference.goto(root + '?locale=zh-HK&mode=' + mode);
     await reference.locator('#arcade-dialog[open]').waitFor();
     assert.equal(await reference.locator('#arcade-title').textContent(), title);
@@ -510,7 +570,7 @@ try {
   assert.deepEqual(errors, []);
   console.log(`Browser flow passed. Launch p95 ${result.metrics.p95} ms, ${result.metrics.completed} completed, ${result.metrics.monthlyCost} USD/month.`);
   console.log(`Partner import passed with ${partnerResult.metrics.creates} creates and ${partnerResult.metrics.redirects} redirects at ${partnerResult.metrics.p95} ms p95, ${partnerResult.metrics.monthlyCost} USD/month.`);
-  console.log('Archive shelf, Batch window, Sandbox, Incident room, Interview and all thirteen arcade games passed their browser flows.');
+  console.log('Archive shelf, Batch window, Sandbox, Incident room, Interview and all nineteen arcade games passed their browser flows.');
   console.log('On-call playthrough passed from warning through dispatch, report and the next shift.');
 } finally {
   await browser?.close();

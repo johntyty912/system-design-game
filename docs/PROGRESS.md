@@ -97,3 +97,9 @@ Build `sha256:4b7d1b274e349a723e7c624013b7292b92583c2c99a5d4a356211835298e4cc3` 
 City dispatch adds venue search with visible distance bands and a pickup board for choosing drivers and refreshing stale locations. Scoreboard relay adds popularity windows, approximate counters and a live top-three merge across partitions. Cache carousel reports cold misses after rebalancing. Job rescue shows claim delay for work released at scheduled turns.
 
 Build `sha256:a18cee3d437f08f2d20f7880decd9e9347596a7441442030924c3b087fb470a2` passed 37 rule tests, the Chromium playthrough of all 13 arcade games, and the generated asset manifest check. The coverage audit marks 28 of 81 entries verified. Evidence lives under `qa/visual-arcade/`.
+
+## Streaming and operations
+
+The arcade groups games by concept and marks cleared scenarios on the game cards. Stream clock shows late arrivals against a watermark. Order recovery distinguishes a lost reply from a failed external effect. Log relay combines offset, retention and partition settings with an idempotent target. Alarm station compares metrics grouped by route and client. Hot shelf shows eviction and expiry. Gateway switchyard combines a hop trace with a routing and admission benchmark.
+
+Build `sha256:c019474478914a983cee567359943712933df6b2fdff690fac72e007f499b9f9` passed 43 rule tests, the Chromium playthrough of all 19 arcade games, asset validation and requirements lint. The curriculum audit marks 40 of 81 entries verified.

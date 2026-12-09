@@ -35,6 +35,12 @@ Open [**Training arcade**](http://127.0.0.1:4173/?mode=arcade) to play a concept
 | Link ticket desk | Replay browser prefetch, a lost create response and lookup requests against an API and storage contract. |
 | City dispatch | Search a district inside a scan budget, then match riders with fresh driver locations. |
 | Scoreboard relay | Compare exact counts, sketches and recent windows, then merge scores from three partitions. |
+| Stream clock | Catch late events with a watermark and close click windows without double-counting. |
+| Order recovery | Resume a failed checkout from recorded progress and protect each external effect with a stable key. |
+| Log relay | Restore offsets, keep enough retention and catch up on change events without duplicate writes. |
+| Alarm station | Find a failing route and preserve older metric history within a series and storage budget. |
+| Hot shelf | Tune expiration and eviction, then compare cache hits and lookup latency. |
+| Gateway switchyard | Find the first timed-out hop, route clients to suitable backends and tune admission. |
 | On-call rush | Dispatch one reserve between apps and read replicas during timed faults. |
 | Incident room | Inspect logs and sampled request paths, name the root cause, and replay a repair across three incidents. |
 | Interview | Ask about demand, integrity and constraints, build a design, and answer the rubric within six minutes. |

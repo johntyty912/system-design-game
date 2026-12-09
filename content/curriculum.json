@@ -168,15 +168,15 @@
       "objectives": [
         "Trace a request across network hops and locate its timeout."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.rfc-editor.org/rfc/rfc9110.html"],
+      "missionIds": ["gateway-switchyard"],
+      "mechanicIds": ["hop-timestamp-trace", "deadline-crossing"],
+      "testIds": ["gateway switchyard traces timeouts and balances client routing and admission"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare successful and failing decisions", "tests/browser.mjs: solve the visual board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The engine uses fixed gateway overhead and service-specific queue time to locate the first timeout hop."
       ]
     },
     {
@@ -699,15 +699,15 @@
       "objectives": [
         "Aggregate event-time clicks with deduplication across late arrivals."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/debugging/debugging_event_time/"],
+      "missionIds": ["stream-clock"],
+      "mechanicIds": ["event-time-window", "event-id-deduplication"],
+      "testIds": ["stream clock preserves distinct events under the correct watermark delay"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare successful and failing strategies", "tests/browser.mjs: play through the visual exercise"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses one stream with scripted late clicks and a bounded replay."
       ]
     },
     {
@@ -985,15 +985,15 @@
       "objectives": [
         "Reconcile payment retries and show that charges are applied once."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://docs.temporal.io/activity-definition"],
+      "missionIds": ["order-recovery"],
+      "mechanicIds": ["payment-deduplication", "lost-reply-reconciliation"],
+      "testIds": ["order recovery replays durable history and reconciles lost replies without a second charge"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare successful and failing strategies", "tests/browser.mjs: play through the visual exercise"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "A simulated charge ledger separates applied requests from saved workflow responses."
       ]
     },
     {
@@ -1007,15 +1007,15 @@
       "objectives": [
         "Aggregate metric series and alert while controlling cardinality."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://prometheus.io/docs/practices/naming/"],
+      "missionIds": ["alarm-station"],
+      "mechanicIds": ["metric-label-cardinality", "error-rate-alert", "bucket-aggregation"],
+      "testIds": ["alarm station detects route failures while bounding series and retained storage"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: alert timing, metric labels and retained data under both ingest profiles", "tests/browser.mjs: diagnose and retain a short pulse"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "A deterministic two-route stream uses aggregate error counts. Compaction preserves four-turn summaries in model slots."
       ]
     },
     {
@@ -1139,15 +1139,15 @@
       "objectives": [
         "Orchestrate a flow and recover from a partial failure without duplicate side effects."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://docs.temporal.io/activity-definition"],
+      "missionIds": ["order-recovery"],
+      "mechanicIds": ["step-replay", "partial-failure", "stable-operation-key"],
+      "testIds": ["order recovery replays durable history and reconciles lost replies without a second charge"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare successful and failing strategies", "tests/browser.mjs: play through the visual exercise"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "A four-step original workflow exercises recovery before and after external effects."
       ]
     },
     {
@@ -1263,15 +1263,15 @@
       "objectives": [
         "Tune TTL and eviction under a constrained working set, measuring hits and latency."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://redis.io/docs/latest/develop/reference/eviction/"],
+      "missionIds": ["hot-shelf"],
+      "mechanicIds": ["expiry-and-eviction", "read-hit-latency"],
+      "testIds": ["hot shelf compares expiration and eviction against cache hit and latency limits"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare successful and failing decisions", "tests/browser.mjs: solve the visual board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The model uses exact LRU and FIFO, with fixed latency and an artificial request-index TTL."
       ]
     },
     {
@@ -1307,15 +1307,15 @@
       "objectives": [
         "Adjust partitions, offsets and retention to recover a lagging consumer."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://kafka.apache.org/43/design/design/"],
+      "missionIds": ["log-relay"],
+      "mechanicIds": ["log-partitions", "consumer-offset-replay", "bounded-retention"],
+      "testIds": ["log relay restores offsets, catches up and applies each change once"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare retention, partition count, offset and deduplication", "tests/browser.mjs: recover a consumer without duplicate writes"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise models fixed partition assignment and one record read per partition per wave."
       ]
     },
     {
@@ -1329,15 +1329,15 @@
       "objectives": [
         "Replay a failed workflow and check deterministic state and retry boundaries."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://docs.temporal.io/workflows"],
+      "missionIds": ["order-recovery"],
+      "mechanicIds": ["deterministic-durable-history", "step-retry-boundary"],
+      "testIds": ["order recovery replays durable history and reconciles lost replies without a second charge"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare successful and failing strategies", "tests/browser.mjs: play through the visual exercise"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The game models a durable event journal and an independent service ledger. It uses an original toy workflow engine."
       ]
     },
     {
@@ -1351,15 +1351,15 @@
       "objectives": [
         "Configure routing and admission controls under mixed client demand."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.rfc-editor.org/rfc/rfc3290.html#appendix-A"],
+      "missionIds": ["gateway-switchyard"],
+      "mechanicIds": ["mixed-client-admission", "backend-routing-policy"],
+      "testIds": ["gateway switchyard traces timeouts and balances client routing and admission"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare successful and failing decisions", "tests/browser.mjs: solve the visual board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The gate models two backend paths and a fixed partner allowance per wave."
       ]
     },
     {
@@ -1439,15 +1439,15 @@
       "objectives": [
         "Handle late events with watermarks and inspect completeness and latency."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/debugging/debugging_event_time/"],
+      "missionIds": ["stream-clock"],
+      "mechanicIds": ["monotonic-watermark", "window-finalization-delay","bounded-completeness"],
+      "testIds": ["stream clock preserves distinct events under the correct watermark delay"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare successful and failing strategies", "tests/browser.mjs: play through the visual exercise"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses one event source and explicit clock events. It abstracts away operators and parallel watermark coordination."
       ]
     },
     {
@@ -1527,15 +1527,15 @@
       "objectives": [
         "Choose time buckets, retention and compaction under an ingest burst."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://docs.influxdata.com/influxdb/v1/guides/downsample_and_retain/"],
+      "missionIds": ["alarm-station"],
+      "mechanicIds": ["time-bucket-width", "raw-retention", "coarse-rollup"],
+      "testIds": ["alarm station detects route failures while bounding series and retained storage"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: alert timing, metric labels and retained data under both ingest profiles", "tests/browser.mjs: diagnose and retain a short pulse"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "A deterministic two-route stream uses aggregate error counts. Compaction preserves four-turn summaries in model slots."
       ]
     },
     {
@@ -1571,15 +1571,15 @@
       "objectives": [
         "Recover from replication-log lag and replay without duplicating results."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://debezium.io/documentation/faq/"],
+      "missionIds": ["log-relay"],
+      "mechanicIds": ["database-change-log", "consumer-cursor", "idempotent-change-application"],
+      "testIds": ["log relay restores offsets, catches up and applies each change once"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare retention, partition count, offset and deduplication", "tests/browser.mjs: recover a consumer without duplicate writes"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "A synthetic target uses change IDs to deduplicate replay. Real transaction grouping and snapshot isolation are outside the model."
       ]
     },
     {

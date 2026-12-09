@@ -11,6 +11,27 @@ import { connectSearchLab } from './search-lab-ui.mjs';
 import { connectLinkContract } from './link-contract-ui.mjs';
 import { connectCityGrid } from './city-grid-ui.mjs';
 import { connectScoreboard } from './scoreboard-ui.mjs';
+import { connectStreamTiming } from './stream-timing-ui.mjs';
+import { connectOrderReplay } from './order-replay-ui.mjs';
+import { connectLogRelay } from './log-relay-ui.mjs';
+import { connectAlarmBoard } from './alarm-board-ui.mjs';
+import { connectCacheShelf } from './cache-shelf-ui.mjs';
+import { connectGatewayMap } from './gateway-map-ui.mjs';
+
+const games = [
+  ['archive', 'packingTitle', 'retentionSkill', 'storage'], ['quota', 'quotaTitle', 'quotaSkill', 'traffic'],
+  ['ring', 'ringTitle', 'ringSkill', 'storage'], ['index', 'indexTitle', 'indexSkill', 'data'],
+  ['belt', 'beltTitle', 'beltSkill', 'recovery'], ['bridge', 'bridgeTitle', 'bridgeSkill', 'recovery'],
+  ['seats', 'seatsTitle', 'seatsSkill', 'traffic'], ['freight', 'freightTitle', 'freightSkill', 'storage'],
+  ['sync', 'syncTitle', 'syncSkill', 'storage'], ['search', 'searchTitle', 'searchSkill', 'data'],
+  ['contract', 'contractTitle', 'contractSkill', 'traffic'], ['city', 'cityTitle', 'citySkill', 'traffic'],
+  ['score', 'scoreboardTitle', 'scoreSkill', 'data'], ['stream', 'streamTitle', 'streamSkill', 'data'],
+  ['order', 'orderTitle', 'orderSkill', 'recovery'], ['log', 'logTitle', 'logSkill', 'recovery'],
+  ['alarm', 'alarmTitle', 'alarmSkill', 'data'],
+  ['shelf', 'shelfTitle', 'shelfSkill', 'storage'], ['gateway', 'gatewayTitle', 'gatewaySkill', 'traffic'],
+];
+const titles = { menu: 'arcadeTitle', ...Object.fromEntries(games.map(([id, title]) => [id, title])) };
+const categories = ['all', 'traffic', 'storage', 'data', 'recovery'];
 
 export function connectArcade({ t, format, pause, launch }) {
   const modal = document.getElementById('arcade-dialog');
@@ -22,6 +43,7 @@ export function connectArcade({ t, format, pause, launch }) {
     if (Array.isArray(saved)) saved.forEach((id) => { if (typeof id === 'string') completed.add(id); });
   } catch { /* Progress is optional. */ }
   let view = 'menu';
+  let category = 'all';
   let puzzle;
   let assignment;
   let disks;
@@ -32,13 +54,15 @@ export function connectArcade({ t, format, pause, launch }) {
   let rate = 4;
   let depth = 4;
 
-  const titles = { menu: 'arcadeTitle', archive: 'packingTitle', quota: 'quotaTitle', ring: 'ringTitle', index: 'indexTitle',
-    belt: 'beltTitle', bridge: 'bridgeTitle', seats: 'seatsTitle', freight: 'freightTitle', sync: 'syncTitle', search: 'searchTitle',
-    contract: 'contractTitle', city: 'cityTitle', score: 'scoreboardTitle' };
   const choice = (value, label, current) => `<option value="${value}"${value === current ? ' selected' : ''}>${label}</option>`;
-  const gameTile = (id, title, skill) => `<button type="button" class="arcade-tile" data-arcade-view="${id}">
-    <span class="arcade-cover" aria-hidden="true"></span><span class="arcade-tile-caption">
-    <span class="arcade-skill">${t(skill)}</span><strong>${t(title)}</strong></span><span class="tile-enter" aria-hidden="true">↗</span></button>`;
+  function gameTile([id, title, skill]) {
+    const wins = [...completed].filter((value) => value.startsWith(id + '-')).length;
+    return `<button type="button" class="arcade-tile" data-arcade-view="${id}">
+      <span class="arcade-cover" aria-hidden="true"></span><span class="arcade-tile-caption">
+      <span class="arcade-skill">${t(skill)}</span><strong>${t(title)}</strong></span>
+      ${wins ? `<span class="tile-cleared" aria-label="${t('arcadeWins', { n: wins })}">✓ ${wins}</span>` : ''}
+      <span class="tile-enter" aria-hidden="true">↗</span></button>`;
+  }
   const solved = (id) => completed.has(id) ? ` · ${t('missionCleared')}` : '';
   const returnButton = () => `<button type="button" data-arcade-view="menu" class="quiet">${t('arcadeBack')}</button>`;
   const labApi = { body, t, choice, solved, record, returnButton };
@@ -53,6 +77,12 @@ export function connectArcade({ t, format, pause, launch }) {
   const renderContract = connectLinkContract(labApi);
   const renderCity = connectCityGrid(labApi);
   const renderScore = connectScoreboard(labApi);
+  const renderStream = connectStreamTiming(labApi);
+  const renderOrder = connectOrderReplay(labApi);
+  const renderLog = connectLogRelay(labApi);
+  const renderAlarm = connectAlarmBoard(labApi);
+  const renderShelf = connectCacheShelf(labApi);
+  const renderGateway = connectGatewayMap(labApi);
 
   function record(id) {
     if (completed.has(id)) return;
@@ -164,22 +194,16 @@ export function connectArcade({ t, format, pause, launch }) {
     else if (view === 'contract') renderContract();
     else if (view === 'city') renderCity();
     else if (view === 'score') renderScore();
+    else if (view === 'stream') renderStream();
+    else if (view === 'order') renderOrder();
+    else if (view === 'log') renderLog();
+    else if (view === 'alarm') renderAlarm();
+    else if (view === 'shelf') renderShelf();
+    else if (view === 'gateway') renderGateway();
     else body.innerHTML = `<img class="arcade-hero" src="./assets/training-floor.webp" alt="" width="1440" height="480">
-      <div class="arcade-grid">
-        ${gameTile('archive', 'packingTitle', 'retentionSkill')}
-        ${gameTile('quota', 'quotaTitle', 'quotaSkill')}
-        ${gameTile('ring', 'ringTitle', 'ringSkill')}
-        ${gameTile('index', 'indexTitle', 'indexSkill')}
-        ${gameTile('belt', 'beltTitle', 'beltSkill')}
-        ${gameTile('bridge', 'bridgeTitle', 'bridgeSkill')}
-        ${gameTile('seats', 'seatsTitle', 'seatsSkill')}
-        ${gameTile('freight', 'freightTitle', 'freightSkill')}
-        ${gameTile('sync', 'syncTitle', 'syncSkill')}
-        ${gameTile('search', 'searchTitle', 'searchSkill')}
-        ${gameTile('contract', 'contractTitle', 'contractSkill')}
-        ${gameTile('city', 'cityTitle', 'citySkill')}
-        ${gameTile('score', 'scoreboardTitle', 'scoreSkill')}
-      </div>
+      <div class="arcade-categories" role="group" aria-label="${t('arcadeCategories')}">${categories.map((id) =>
+        `<button type="button" data-arcade-category="${id}" aria-pressed="${id === category}">${t('arcadeGroup_' + id)}</button>`).join('')}</div>
+      <div class="arcade-grid">${games.filter(([, , , group]) => category === 'all' || group === category).map(gameTile).join('')}</div>
       <div class="arcade-modes">${[['on-call', 'shiftTitle', '◷'], ['incident', 'incidentTitle', '⌁'],
         ['interview', 'interviewTitle', '◈'], ['sandbox', 'sandboxTitle', '⛭']].map(([id, label, icon]) =>
         `<button type="button" data-arcade-view="${id}"><span aria-hidden="true">${icon}</span>${t(label)}</button>`).join('')}</div>`;
@@ -200,7 +224,13 @@ export function connectArcade({ t, format, pause, launch }) {
   body.addEventListener('click', (event) => {
     const control = event.target.closest('button');
     if (!control) return;
-    const { arcadeView, arcadeAction, pack, lane } = control.dataset;
+    const { arcadeView, arcadeAction, arcadeCategory, pack, lane } = control.dataset;
+    if (arcadeCategory) {
+      category = arcadeCategory;
+      render();
+      body.querySelector(`[data-arcade-category="${category}"]`).focus();
+      return;
+    }
     if (!arcadeView && !arcadeAction && pack === undefined) return;
     if (arcadeView) {
       if (!Object.hasOwn(titles, arcadeView)) {
