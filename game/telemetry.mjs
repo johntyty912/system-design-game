@@ -1,4 +1,4 @@
-import { mission, partnerImport } from './core/mission.mjs';
+import { mission } from './core/mission.mjs';
 import { surface } from './board.mjs';
 
 export function drawChart(metric, observation, t, format, [peakStart, peakEnd] = [mission.burstStart, mission.burstEnd]) {
@@ -24,7 +24,7 @@ export function drawChart(metric, observation, t, format, [peakStart, peakEnd] =
   document.getElementById('chart-empty').hidden = Boolean(samples.length);
   const summary = document.getElementById('chart-summary');
   summary.innerHTML = rateChart
-    ? `${writes ? `<strong>${t('peakWrites', { n: format(partnerImport.burst * partnerImport.burstWriteFraction) })}</strong>` :
+    ? `${writes ? `<strong>${t('peakWrites', { n: format(observation.peakWrites) })}</strong>` :
       samples.length ? `<strong>${t('outageMetric', { n: format(samples.at(-1).errors) })}</strong>` : ''}<span style="color:#f5d48b">●</span> ${t('attemptedLegend')} &nbsp; <span style="color:#80d6ad">●</span> ${t('completedLegend')}`
     : `<strong>${metric === 'p95' ? (metrics.p95 == null ? t('latencyNA') : metrics.p95 + ' ms') :
       metric === 'cache' ? (metrics.hitRate == null ? '—' : (100 * metrics.hitRate).toFixed(1) + '%') :

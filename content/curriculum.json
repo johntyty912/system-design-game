@@ -354,14 +354,14 @@
         "Estimate storage from object sizes and retention."
       ],
       "independentReferences": [],
-      "missionIds": ["partner-import"],
-      "mechanicIds": ["peak-write-sizing", "per-operation-slo"],
-      "testIds": ["partner import grades write capacity independently on fixed demand"],
-      "implementationStatus": "implemented",
+      "missionIds": ["partner-import", "archive-shelf"],
+      "mechanicIds": ["peak-write-sizing", "per-operation-slo", "per-shard-storage-sizing"],
+      "testIds": ["partner import grades write capacity independently on fixed demand", "archive capacity is projected for each reachable primary"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": ["tests/simulation.test.mjs: peak demand and write capacity", "tests/browser.mjs: Writes telemetry and separate campaign targets"],
+      "evidence": ["tests/simulation.test.mjs: peak demand, write capacity and reachability-aware storage sizing", "tests/browser.mjs: Writes telemetry and separate storage targets"],
       "limitations": [
-        "Peak write throughput is playable. Storage sizing remains pending."
+        "Storage uses decimal GB and a fixed per-record size. It projects retained capacity independently of the 30-second workload."
       ]
     },
     {
@@ -567,15 +567,15 @@
       "objectives": [
         "Set a fair burst policy and measure overload protection and rejections."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.rfc-editor.org/rfc/rfc3290.html#appendix-A"],
+      "missionIds": ["traffic-gate"],
+      "mechanicIds": ["token-bucket-refill-and-depth", "per-client-quota", "overload-versus-throttle"],
+      "testIds": ["traffic gate rewards per-client buckets and adapting refill across waves"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: fair burst protection, carried credit and request conservation", "tests/browser.mjs: complete Traffic gate shift"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "Traffic gate uses one gateway and one-second waves. It covers the stated burst-policy objective without modeling distributed token coordination."
       ]
     },
     {
@@ -1198,14 +1198,14 @@
         "Compare the throughput and latency effects of batching."
       ],
       "independentReferences": ["https://www.mongodb.com/docs/manual/core/sharding-choose-a-shard-key/"],
-      "missionIds": ["partner-import"],
-      "mechanicIds": ["shard-key-skew", "per-operation-slo"],
-      "testIds": ["partner import grades write capacity independently on fixed demand"],
-      "implementationStatus": "implemented",
+      "missionIds": ["partner-import", "batch-window"],
+      "mechanicIds": ["shard-key-skew", "per-operation-slo", "grouped-write-commits"],
+      "testIds": ["partner import grades write capacity independently on fixed demand", "write batching trades latency for throughput and lower cost than partitioning"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": ["tests/simulation.test.mjs: distributed writes versus a hot key and read offload"],
+      "evidence": ["tests/simulation.test.mjs: distributed writes, hot keys and the cost and latency trade-off of grouped commits"],
       "limitations": [
-        "Write partitioning is playable. Write batching remains pending."
+        "Verified for the original public learning objectives. Grouped writes use a fixed simulation delay and cohort capacity, with no storage-engine-specific timing."
       ]
     },
     {

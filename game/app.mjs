@@ -1,8 +1,12 @@
-import { applyAction, editableTypes, observe, reset, tick } from './core/game.mjs';
-import { campaign, connectionPlan, mission, models, options, partnerImport } from './core/mission.mjs';
+import { applyAction, editableTypes, observe, reset, restoreGraph, tick } from './core/game.mjs';
+import { campaign, campaignEntry, connectionPlan, diskPrice, mission, models, nodeCost, options, startGraph, writeBatch } from './core/mission.mjs';
 import { loadSave, missionUnlocked, newSave, parseSave, saveSizeLimit, writeSave } from './core/save.mjs';
 import { workloadAt } from './core/simulation.mjs';
 import { onCall } from './core/on-call.mjs';
+import { sandbox, sandboxDefaults, sandboxFields, sandboxKey, sandboxSettings } from './core/sandbox.mjs';
+import { gradeInterview, interview, interviewCases, interviewQuestions, interviewSeconds } from './core/interview.mjs';
+import { connectIncidents } from './incident-ui.mjs';
+import { connectArcade } from './arcade-ui.mjs';
 import { createBoard, glyph } from './board.mjs';
 import { paintMachine } from './factory-art.mjs';
 import { drawChart } from './telemetry.mjs';
@@ -24,6 +28,14 @@ let metric = 'traffic';
 let noticeTimer;
 const initialGraph = structuredClone(save.graph);
 const initialVariant = save.variant;
+let sandboxDesign;
+let freeSettings = sandboxDefaults;
+let interviewSession;
+try {
+  const saved = JSON.parse(window.localStorage.getItem(sandboxKey));
+  sandboxDesign = restoreGraph(saved?.graph) ?? undefined;
+  freeSettings = sandboxSettings(saved?.settings) ?? sandboxDefaults;
+} catch { /* A practice snapshot is optional. */ }
 let nextReset;
 
 function translate(key, values = {}) {
@@ -40,7 +52,7 @@ const t = (key, values) => escapeHtml(translate(key, values));
 const attr = escapeHtml;
 
 const kernel = window.GAKernel({
-  init: (seed) => reset(seed, nextReset?.graph ?? initialGraph, nextReset?.variant ?? initialVariant),
+  init: (seed) => reset(seed, nextReset?.graph ?? initialGraph, nextReset?.variant ?? initialVariant, nextReset?.settings),
   status: (state) => state.result ? (state.result.passed ? 'won' : 'lost') : 'playing',
   actions: (state) => {
     const actions = [{ id: 'advance', idle: true }];
@@ -61,9 +73,21 @@ const kernel = window.GAKernel({
     else applyAction(state, { type: 'add', component: action.id.slice(4) });
   },
   progress: (state) => state.result ? Number(state.result.passed) : Math.min(0.9, state.run.tick / mission.ticks),
-  phase: (state) => state.run.tick ? workloadAt(state.run.tick - 1, state.variant).label : 'warmup',
+  phase: (state) => state.run.tick ? workloadAt(state.run.tick - 1, state.variant, state.run.settings).label : 'warmup',
 });
 const state = () => kernel.S;
+const isPractice = (variant) => variant === sandbox || variant === interview;
+const openArcade = connectArcade({ t, format, pause: () => {
+  if (state().mode === 'running') dispatch({ type: 'pause' });
+}, launch: (mode) => {
+  if (mode === onCall.variant) startShift(onCall.seed);
+  if (mode === 'incident') $('incident-entry').click();
+  if (mode === interview) openInterview();
+  if (mode === sandbox) openSandboxSettings();
+} });
+connectIncidents({ t, nodeName, format, ratio, pause: () => {
+  if (state().mode === 'running') dispatch({ type: 'pause' });
+} });
 const board = createBoard({
   getState: state, select: selectNode, move: (id, x, y) => dispatch({ type: 'move', id, x, y }), translate,
 });
@@ -91,7 +115,16 @@ function announce(message) {
 }
 
 function persist() {
-  if (!state().run.shift) {
+  if (state().variant === sandbox) {
+    sandboxDesign = state().graph;
+    if (!fast) {
+      try {
+        localStorage.setItem(sandboxKey, JSON.stringify({ graph: sandboxDesign,
+          settings: { ...freeSettings, writes: Math.round(freeSettings.writeFraction * 100) } }));
+      } catch { announce(translate('saveError')); }
+    }
+  }
+  else if (!state().run.shift && state().variant !== interview) {
     save.graph = state().graph;
     save.seed = state().seed;
     save.variant = state().variant;
@@ -141,6 +174,7 @@ function dispatch(action) {
 function rememberResult() {
   const { result } = state();
   if (!result) return;
+  if (isPractice(result.variant)) return;
   if (result.variant === onCall.variant) {
     save.history.shiftBest = Math.max(save.history.shiftBest, result.score);
     persist();
@@ -175,25 +209,30 @@ function applyLanguage() {
   $('zoom-reset').setAttribute('aria-label', translate('zoomReset'));
 }
 
-const campaignTitle = (variant) => variant === 'partner-import' ? 'partnerTitle' : 'missionTitle';
-
 function render() {
   const { graph, mode, result, variant, run } = state();
   const shift = run.shift;
+  const free = variant === sandbox;
+  const screening = variant === interview;
+  const entry = campaignEntry(variant);
   const editable = ['running', 'paused'].includes(mode);
   const observation = observe(state());
   const root = document.documentElement;
   root.dataset.gaState = mode === 'running' ? 'playing' : mode === 'result' ? 'ended' : mode;
-  $('mission-number').textContent = translate(shift ? 'shiftNumber' : variant === 'partner-import' ? 'partnerNumber' : 'missionNumber');
-  $('mission-title').textContent = translate(shift ? 'shiftTitle' : campaignTitle(variant));
-  $('mission-goal').textContent = translate(shift ? 'shiftGoal' : variant === 'partner-import' ? 'partnerGoal' : 'goal');
+  $('mission-number').textContent = translate(shift ? 'shiftNumber' : screening ? 'interviewNumber' : free ? 'sandboxNumber' : 'campaignNumber',
+    { n: String(campaign.indexOf(entry) + 1).padStart(2, '0') });
+  $('mission-title').textContent = translate(shift ? 'shiftTitle' : screening ? interviewCases[interviewSession.id].title : free ? 'sandboxTitle' : entry.title);
+  $('mission-goal').textContent = translate(shift ? 'shiftGoal' : screening ? 'interviewGoal' : free ? 'sandboxGoal' : entry.goal);
   $('shift-entry').textContent = translate(shift ? 'shiftExit' : 'shiftEntry');
+  $('sandbox-entry').textContent = translate(free ? 'sandboxExit' : 'sandboxTitle');
+  $('interview-entry').textContent = translate(screening ? 'interviewDossier' : 'interviewTitle');
+  $('interview-clock').hidden = !screening;
   $('viewport').dataset.shift = String(Boolean(shift));
   document.title = translate('title') + ' · ' + $('mission-title').textContent;
-  $('write-metric').hidden = variant !== 'partner-import';
+  $('write-metric').hidden = !(entry.definition.splitTargets || free || screening);
   if ($('write-metric').hidden && metric === 'writes') metric = 'traffic';
   updateMetricTabs();
-  const rank = save.history.wins ? 'infra' : 'junior';
+  const rank = save.history.cleared.length === campaign.length ? 'senior' : save.history.wins ? 'infra' : 'junior';
   $('rank').textContent = translate(rank);
   $('rank').title = translate('attempts', { n: save.history.attempts }) + ' · ' + translate('highScore', { n: save.history.best });
   $('components-title').textContent = translate(shift ? 'shiftBriefTitle' : 'components');
@@ -256,19 +295,30 @@ function renderInspector(observation) {
   $('inspector-title').textContent = translate(node ? 'inspector' : 'inspection');
   $('brief').hidden = !node;
   if (!node) {
-    const partner = variant === 'partner-import';
-    const brief = partner ? ['partnerIntro', 'partnerStep1', 'partnerStep2'] : ['intro', 'step1', 'step2'];
+    const { brief, definition } = campaignEntry(variant);
+    const free = variant === sandbox;
+    const peak = workloadAt(mission.burstStart, variant, state().run.settings);
+    const storage = definition.storage;
+    const demand = { rate: format(peak.rate), percent: Math.round(peak.writeFraction * 100) };
     $('inspection').innerHTML = `<p class="brief-copy">${t(brief[0])}</p>
-      <ol class="brief-steps"><li>${t(brief[1], { rate: format(partnerImport.burst), percent: partnerImport.burstWriteFraction * 100 })}</li><li>${t(brief[2])}</li><li>${t('step3')}</li></ol>
-      <p class="callout">${t('scope')}</p>
+      <ol class="brief-steps"><li>${t(brief[1], storage ? {
+        records: format(storage.recordsPerDay), bytes: format(storage.bytesPerRecord), days: storage.retentionDays,
+      } : demand)}</li><li>${t(brief[2])}</li><li>${t('step3')}</li></ol>
+      <p class="callout">${t(storage ? 'archiveScope' : 'scope')}</p>
       <div id="brief-pressure"></div>
       <details class="inspect-group"><summary>${t('endpoint')}</summary><p class="brief-copy">${t('endpointCopy')}</p></details>
       <details class="inspect-group"><summary>${t('scenario')}</summary>
-        ${partner ? '' : `<label class="inspect-field">${t('scenario')} <select id="variant" ${mode === 'ready' ? '' : 'disabled'}>${
-          ['launch', 'write-surge'].map((entry) => option(entry, translate(entry), variant)).join('')}</select></label>`}
+        ${['launch', 'write-surge'].includes(variant) ? `<label class="inspect-field">${t('scenario')} <select id="variant" ${mode === 'ready' ? '' : 'disabled'}>${
+          ['launch', 'write-surge'].map((entry) => option(entry, translate(entry), variant)).join('')}</select></label>` : ''}
         <div class="inspect-controls"><span class="brief-copy">${t('seed', { n: seed })}</span>
           ${button('seed', 'nextSeed', mode !== 'ready')}</div>
       </details>`;
+    if (free) $('inspection').innerHTML = `<p class="brief-copy">${t('sandboxBrief', {
+      baseline: format(state().run.settings.baseline), ...demand,
+    })}</p><p class="callout">${t('sandboxDrill')}</p>${button('sandbox-settings', 'sandboxSettings')}
+      <div id="brief-pressure"></div>`;
+    if (variant === interview) $('inspection').innerHTML = `<p class="brief-copy">${t(interviewCases[interviewSession.id].brief)}</p>
+      <p class="callout">${t('interviewDesign')}</p>${button('interview', 'interviewDossier')}<div id="brief-pressure"></div>`;
     updateInspection(observation);
     return;
   }
@@ -280,10 +330,14 @@ function renderInspector(observation) {
   });
   const canPickOnBoard = targets.some(({ id: target }) => !connectionPlan(graph, id, target).error);
   const edges = graph.edges.filter((edge) => edge.includes(id));
-  const designOptions = Object.entries(options[type]);
+  const designOptions = Object.entries(options[type]).filter(([key]) =>
+    (key !== 'disk' || ['archive-shelf', 'batch-window', sandbox].includes(variant) || (config.disk ?? 32) !== 32) &&
+    (key !== 'batch' || ['batch-window', sandbox, interview].includes(variant) || config.batch === 'grouped'));
   const fields = designOptions.map(([key, values]) => `<label class="inspect-field">${t(key)}
-    <select data-config="${key}" ${blocked ? 'disabled' : ''}>${values.map((value) => option(value,
-      typeof value === 'number' ? value + (key === 'ttl' ? ' s' : key === 'lag' ? ' ms' : '') : translate(value), config[key])).join('')}</select></label>`).join('');
+    <select data-config="${key}" ${blocked ? 'disabled' : ''}>${values.map((value) => option(value, key === 'disk'
+      ? `${value} GB${diskPrice[value] ? ` (+$${diskPrice[value]})` : ''}` :
+        typeof value === 'number' ? value + (key === 'ttl' ? ' s' : key === 'lag' ? ' ms' : '') :
+          translate(value, { cost: writeBatch.cost, delay: writeBatch.delayMs }), config[key])).join('')}</select></label>`).join('');
   const idOption = type === 'app' || type === 'traffic' ? `<label class="inspect-field">${t('idScheme')}
     <select id="id-scheme" ${blocked ? 'disabled' : ''}>${['ranged', 'local'].map((entry) => option(entry, translate(entry), graph.idScheme)).join('')}</select></label>` : '';
   const links = `<details class="inspect-group" open><summary>${t('ports')}</summary>
@@ -301,12 +355,12 @@ function renderInspector(observation) {
     </div></div>
     <p class="brief-copy">${t(type + 'Desc')}</p>
     <dl class="inspect-data">
-      ${metricLine('budget', 'node-cost', '$' + model.cost)}
+      ${metricLine('budget', 'node-cost', '$' + nodeCost(node))}
       ${type === 'traffic' ? '' : metricLine('capacity', 'node-capacity', format(model.rate) + ' /s') +
         metricLine('used', 'node-used', '—') + metricLine('queue', 'node-queue', '—') + metricLine('dropped', 'node-dropped', '—')}
       ${type === 'replica' ? metricLine('lag', 'node-lag', config.lag + ' ms') : ''}
     </dl>
-    <div id="node-issues"></div>${fields}${idOption}${links}
+    <div id="node-issues"></div>${fields}${type === 'db' && observation.storage ? diskReport(observation.storage.disks.filter((disk) => disk.id === id)) : ''}${idOption}${links}
     <details class="inspect-group"><summary>${t('move')}</summary>
       <div class="direction">${['←', '↑', '↓', '→'].map((direction, index) =>
         `<button data-inspect="move" data-direction="${index}" aria-label="${t('move')} ${direction}" ${blocked ? 'disabled' : ''}>${direction}</button>`).join('')}</div></details>
@@ -352,11 +406,11 @@ function renderMetrics(observation = observe(state())) {
   const shift = run.shift;
   const clockText = ('0' + clock.toFixed(1)).slice(-4);
   $('clock').textContent = '00:' + clockText;
-  const phase = mode === 'running' ? workloadAt(Math.max(0, state().run.tick - 1), variant).label : mode;
+  const phase = mode === 'running' ? workloadAt(Math.max(0, run.tick - 1), variant, run.settings).label : mode;
   $('phase').dataset.phase = phase;
   $('phase').textContent = translate(phase);
   $('budget-label').textContent = translate(shift ? 'shiftFuel' : 'budget');
-  $('budget-target').textContent = translate(shift ? 'shiftFuelTarget' : 'budgetTarget');
+  $('budget-target').textContent = translate(shift ? 'shiftFuelTarget' : 'budgetLimit', { n: format(observation.budget) });
   $('availability-target').textContent = translate(shift ? 'shiftTarget' : 'availabilityTarget');
   $('budget').textContent = shift ? (shift.fuel / 10).toFixed(1) + ' s' : '$' + format(cost);
   $('availability').textContent = ratio(metrics.successRate);
@@ -365,7 +419,7 @@ function renderMetrics(observation = observe(state())) {
   $('throughput').textContent = sample?.seconds ? format(sample.completed / sample.seconds) + ' /s' : '—';
   $('demand').textContent = sample?.seconds ? translate('demand', { n: format(sample.demand / sample.seconds) }) : translate('noDemand');
   for (const [id, meets] of [
-    ['budget', shift ? shift.fuel >= onCall.bonusFuel : cost <= mission.budget],
+    ['budget', shift ? shift.fuel >= onCall.bonusFuel : cost <= observation.budget],
     ['availability', metrics.successRate == null ? null : metrics.successRate >= (shift ? onCall.minSuccess : mission.minSuccess)],
     ['latency', metrics.p95 == null ? null : metrics.p95 <= mission.maxP95],
   ]) $(id).parentElement.dataset.limit = meets === null ? '' : meets ? 'ok' : 'warn';
@@ -380,6 +434,12 @@ function renderMetrics(observation = observe(state())) {
   board.updateHealth();
 }
 
+function diskReport(disks) {
+  return disks.map(({ id, size, required }) => `<p class="callout ${required > size ? 'warning' : ''}">${t('archiveDisk', {
+    node: nodeName(id), size, required: Number(required.toFixed(2)),
+  })}</p>`).join('');
+}
+
 function showResult(result) {
   const panel = $('results');
   if (result.variant === onCall.variant) {
@@ -389,36 +449,47 @@ function showResult(result) {
   }
   const { passed, metrics, checks, score, pressure, collisions, staleReads, graphCheck } = result;
   const issue = graphCheck.issues[0];
-  const partner = result.variant === 'partner-import';
-  const nextMission = passed && result.variant === 'launch';
-  const hint = !checks.unique ? 'debriefIds' : !checks.fresh ? 'debriefLag' : passed ?
-    (partner ? 'partnerCleared' : 'debriefWin') : checks.creates === false ? 'partnerDebrief' : 'debriefFail';
+  const free = isPractice(result.variant);
+  const screening = result.variant === interview;
+  const rubric = screening && gradeInterview(interviewSession, result, state().graph);
+  const nextMission = passed && campaign.find((entry) => entry.prerequisite === result.variant);
+  const clearedCopy = { 'partner-import': 'partnerCleared', 'archive-shelf': 'archiveCleared', 'batch-window': 'batchCleared' };
+  const hint = !checks.unique ? 'debriefIds' : !checks.fresh ? 'debriefLag' : passed ? clearedCopy[result.variant] ?? 'debriefWin' :
+    checks.storage === false ? 'archiveDebrief' : checks.creates === false ?
+      (result.variant === 'batch-window' ? 'batchDebrief' : 'partnerDebrief') : 'debriefFail';
   panel.innerHTML = `
     <span class="result-kicker">${t('testWindow')}</span>
-    <h2 id="result-title">${t(passed ? 'pass' : 'fail')}</h2>
-    <p data-ga-cause>${t(hint)}</p>
+    <h2 id="result-title">${t(screening ? 'interviewReport' : free ? 'sandboxReport' : passed ? 'pass' : 'fail')}</h2>
+    <p data-ga-cause>${t(screening ? 'interviewGrade' : hint, { passed: rubric && Object.values(rubric).filter(Boolean).length })}</p>
     ${issue ? `<p class="callout warning">${t(issue.code, { node: nodeName(issue.id) })}</p>` :
       pressure.length ? `<p class="callout warning">${t('pressureResult', { node: nodeName(pressure[0][0]) })}</p>` : ''}
     <p class="result-stats">${t('score', { n: score })} · $${metrics.monthlyCost} · ${ratio(metrics.successRate)} · ${
       metrics.p95 == null ? '—' : metrics.p95 + ' ms'}</p>
     <p class="result-stats">${t('resultCounts', { attempted: format(metrics.attempted), completed: format(metrics.completed), errors: format(metrics.errors) })}</p>
-    ${partner ? `<p class="result-stats">${t('writeCounts', { completed: format(metrics.creates), attempted: format(metrics.createAttempts),
+    ${Object.hasOwn(checks, 'creates') || free ? `<p class="result-stats">${t('writeCounts', { completed: format(metrics.creates), attempted: format(metrics.createAttempts),
       success: ratio(metrics.createSuccess), redirects: ratio(metrics.redirectSuccess) })}</p>` : ''}
+    ${result.storage ? diskReport(result.storage.disks) : ''}
     <p class="result-stats">${t('integrityCounts', { duplicates: format(collisions), stale: format(staleReads) })}</p>
+    ${rubric ? `<ul class="result-checks">${Object.entries(rubric).map(([key, value]) =>
+      `<li data-rubric="${key}" data-passed="${value}"><span>${t(value ? 'passed' : 'failed')}</span> · ${t(key)}</li>`).join('')}</ul>` : ''}
     <ul class="result-checks">${Object.entries(checks).map(([key, value]) =>
       `<li data-passed="${value}"><span>${t(value ? 'passed' : 'failed')}</span> · ${t('check' + key[0].toUpperCase() + key.slice(1))}</li>`).join('')}</ul>
-    <label class="reflect">${t('reflection')}<textarea id="reflection" maxlength="1000" placeholder="${t('reflectionHint')}">${escapeHtml(save.history.reflection)}</textarea></label>
+    ${free ? '' : `<label class="reflect">${t('reflection')}<textarea id="reflection" maxlength="1000" placeholder="${t('reflectionHint')}">${escapeHtml(save.history.reflection)}</textarea></label>`}
     <div class="result-controls">
-      ${nextMission ? `<button class="primary" data-result="next" autofocus>${t('nextMission')}</button>` : ''}
-      <button ${nextMission ? '' : 'class="primary" autofocus'} data-result="revise" data-ga-ui="restart">${t('revise')}</button>
-      <button data-result="fresh">${t('restartFresh')}</button>
-      <button data-result="note">${t('keepReflection')}</button>
+      ${nextMission ? `<button class="primary" data-result="next" data-next-mission="${nextMission.variant}" autofocus>${t('playNextMission', { title: translate(nextMission.title) })}</button>` : ''}
+      <button ${nextMission ? '' : 'class="primary" autofocus'} data-result="revise" data-ga-ui="restart">${t(screening ? 'interviewRetry' : 'revise')}</button>
+      ${screening ? `<button data-result="leave-interview">${t('sandboxExit')}</button>` : `<button data-result="fresh">${t('restartFresh')}</button>`}
+      ${free ? '' : `<button data-result="note">${t('keepReflection')}</button>`}
       <button type="button" data-guide-open="hints">${t('guideHints')}</button>
     </div>`;
   if (!panel.open) panel.showModal();
 }
 
 function retry(keep) {
+  if (state().variant === interview) {
+    beginInterview(interviewSession.id);
+    return;
+  }
   selected = null;
   linking = null;
   dispatch({ type: 'retry', keep });
@@ -433,6 +504,11 @@ $('shift-entry').addEventListener('click', () => {
   if (state().run.shift) leaveShift();
   else startShift(onCall.seed);
 });
+$('sandbox-entry').addEventListener('click', () => {
+  if (state().variant === sandbox) returnToCampaign();
+  else openSandboxSettings();
+});
+$('interview-entry').addEventListener('click', openInterview);
 $('brief').addEventListener('click', () => selectNode(null));
 $('cancel-link').addEventListener('click', () => { linking = null; render(); });
 $('palette').addEventListener('click', (event) => {
@@ -454,6 +530,8 @@ $('inspection').addEventListener('click', (event) => {
   if (inspect === 'disconnect') dispatch({ type: 'disconnect', from, to });
   if (inspect === 'remove' || inspect === 'inject') dispatch({ type: inspect, id: selected });
   if (inspect === 'seed') setScenario((state().seed + 1) >>> 0 || 1, state().variant);
+  if (inspect === 'sandbox-settings') openSandboxSettings();
+  if (inspect === 'interview') openInterview();
   if (inspect === 'move') {
     const node = state().graph.nodes.find(({ id }) => id === selected);
     const [dx, dy] = [[-4, 0], [0, -5], [0, 5], [4, 0]][Number(direction)];
@@ -466,11 +544,11 @@ $('inspection').addEventListener('change', (event) => {
   if (target.id === 'variant') setScenario(state().seed, target.value);
   if (target.id === 'id-scheme') dispatch({ type: 'idScheme', value: target.value });
   const key = target.dataset.config;
-  if (key) dispatch({ type: 'configure', id: selected, key, value: ['ttl', 'lag', 'entries'].includes(key) ? Number(target.value) : target.value });
+  if (key) dispatch({ type: 'configure', id: selected, key, value: ['ttl', 'lag', 'entries', 'disk'].includes(key) ? Number(target.value) : target.value });
 });
 
 function setScenario(seed, variant) {
-  resetWithGraph(seed, state().run.shift ? save.graph : state().graph, variant);
+  resetWithGraph(seed, state().run.shift || isPractice(state().variant) ? save.graph : state().graph, variant);
   persist();
 }
 
@@ -482,32 +560,134 @@ function startShift(seed) {
 }
 
 function leaveShift() {
+  returnToCampaign();
+}
+
+function clearModeLink() {
+  if (!url.searchParams.has('mode')) return;
+  url.searchParams.delete('mode');
+  history.replaceState(null, '', url);
+}
+
+function returnToCampaign() {
   selected = null;
   linking = null;
-  if (url.searchParams.get('mode') === onCall.variant) {
-    url.searchParams.delete('mode');
-    history.replaceState(null, '', url);
-  }
+  clearModeLink();
   resetWithGraph(save.seed, save.graph, save.variant);
   $('start').focus();
 }
+
+function startSandbox(settings, graph = sandboxDesign ?? startGraph()) {
+  selected = null;
+  linking = null;
+  freeSettings = settings;
+  resetWithGraph(forcedSeed || mission.seed, graph, sandbox, settings);
+  persist();
+  $('start').focus();
+}
+
+function openSandboxSettings() {
+  if (state().mode === 'running') dispatch({ type: 'pause' });
+  const values = { ...freeSettings, writes: Math.round(freeSettings.writeFraction * 100) };
+  Object.keys(sandboxFields).forEach((key) => { $('sandbox-' + key).value = values[key]; });
+  $('sandbox-copy').checked = false;
+  $('sandbox-copy-row').hidden = state().variant === sandbox;
+  $('sandbox-dialog').showModal();
+}
+
+$('sandbox-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const values = Object.fromEntries(Object.keys(sandboxFields).map((key) => [key, $('sandbox-' + key).valueAsNumber]));
+  const settings = sandboxSettings(values);
+  if (!settings) return;
+  const graph = !$('sandbox-copy-row').hidden && $('sandbox-copy').checked ? save.graph : undefined;
+  $('sandbox-dialog').close();
+  startSandbox(settings, graph);
+});
+$('close-sandbox').addEventListener('click', () => $('sandbox-dialog').close());
+
+function beginInterview(id) {
+  if (!Object.hasOwn(interviewCases, id)) return;
+  const { seed, profile } = interviewCases[id];
+  interviewSession = { id, asked: new Set(), priority: '', defense: '', deadline: performance.now() + interviewSeconds * 1000 };
+  selected = null;
+  linking = null;
+  resetWithGraph(seed, startGraph(), interview, profile);
+  openInterview();
+}
+
+function renderInterview() {
+  const body = $('interview-body');
+  if (state().variant !== interview) {
+    body.innerHTML = `<p>${t('interviewIntro')}</p><div class="campaign-missions">${Object.entries(interviewCases).map(([id, entry]) =>
+      `<button type="button" data-interview-start="${id}">${t(entry.title)}</button>`).join('')}</div>`;
+    return;
+  }
+  const { id, asked, priority, defense } = interviewSession;
+  const entry = interviewCases[id];
+  const { baseline, burst, writeFraction, budget } = entry.profile;
+  const values = { baseline: format(baseline), burst: format(burst), percent: Math.round(writeFraction * 100), budget };
+  const choices = (keys, current) => option('', translate('chooseAnswer'), current) + keys.map((key) => option(key, translate(key), current)).join('');
+  body.innerHTML = `<h3>${t(entry.title)}</h3><p>${t(entry.brief)}</p>
+    <div class="interview-questions">${interviewQuestions.map((key) => `<div class="inspect-group">
+      <button type="button" data-interview-ask="${key}" aria-expanded="${asked.has(key)}">${t('ask_' + key)}</button>
+      ${asked.has(key) ? `<p>${t('answer_' + key, values)}</p>` : ''}</div>`).join('')}</div>
+    <label class="inspect-field">${t('interviewPriority')}<select id="interview-priority">${choices(
+      ['interviewRedirectDemand', 'interviewCreateDemand', 'interviewFreshDemand'], priority)}</select></label>
+    <label class="inspect-field">${t('interviewDefense')}<select id="interview-defense">${choices(
+      ['interviewCacheDefense', 'interviewBatchDefense', 'interviewShardDefense'], defense)}</select></label>
+    <div class="result-controls"><button type="button" class="primary" data-interview-board>${t('interviewBoard')}</button>
+      <button type="button" data-interview-leave>${t('sandboxExit')}</button></div>`;
+}
+
+function openInterview() {
+  if (state().mode === 'running') dispatch({ type: 'pause' });
+  renderInterview();
+  if (!$('interview-dialog').open) $('interview-dialog').showModal();
+}
+
+$('close-interview').addEventListener('click', () => $('interview-dialog').close());
+$('interview-body').addEventListener('click', (event) => {
+  const control = event.target.closest('button');
+  if (!control) return;
+  const { interviewStart, interviewAsk } = control.dataset;
+  if (interviewStart) beginInterview(interviewStart);
+  if (interviewAsk) {
+    interviewSession.asked.add(interviewAsk);
+    renderInterview();
+    $('interview-body').querySelector(`[data-interview-ask="${interviewAsk}"]`).focus();
+  }
+  if (control.hasAttribute('data-interview-board')) {
+    $('interview-dialog').close();
+    $('start').focus();
+  }
+  if (control.hasAttribute('data-interview-leave')) {
+    $('interview-dialog').close();
+    returnToCampaign();
+  }
+});
+$('interview-body').addEventListener('change', (event) => {
+  if (event.target.id === 'interview-priority') interviewSession.priority = event.target.value;
+  if (event.target.id === 'interview-defense') interviewSession.defense = event.target.value;
+});
 
 function enterMission(variant) {
   if (!missionUnlocked(variant, save.history.cleared)) return;
   const entry = campaign.find((item) => item.variant === variant);
   selected = null;
   linking = null;
+  clearModeLink();
   setScenario(entry.definition.seed, variant);
   $('start').focus();
 }
 
 $('campaign').addEventListener('click', () => {
   const current = state().variant === 'write-surge' ? 'launch' : state().variant;
-  $('campaign-missions').innerHTML = campaign.map(({ variant }, index) => {
+  $('campaign-missions').innerHTML = campaign.map(({ variant, title }, index) => {
     const unlocked = missionUnlocked(variant, save.history.cleared);
     const status = save.history.cleared.includes(variant) ? 'missionCleared' : unlocked ? 'missionOpen' : 'missionLocked';
     return `<button type="button" data-campaign-mission="${variant}" ${unlocked ? '' : 'disabled'}>
-      <span class="chapter">0${index + 1}</span> <strong>${t(campaignTitle(variant))}</strong>
+      <span class="chapter">${String(index + 1).padStart(2, '0')}</span> <strong>${t(title)}</strong>
       <span class="mission-status">${t(variant === current ? 'missionCurrent' : status)}</span>
     </button>`;
   }).join('');
@@ -521,8 +701,8 @@ $('campaign-missions').addEventListener('click', (event) => {
   enterMission(variant);
 });
 
-function resetWithGraph(seed, graph, variant) {
-  nextReset = { graph, variant };
+function resetWithGraph(seed, graph, variant, settings) {
+  nextReset = { graph, variant, settings };
   try { kernel.api.reset(seed); } finally { nextReset = undefined; }
 }
 
@@ -547,11 +727,12 @@ $('locale').addEventListener('click', () => {
 });
 $('results').addEventListener('cancel', (event) => {
   event.preventDefault();
-  if (state().run.shift) retry(true);
+  if (state().run.shift || state().variant === interview) retry(true);
   else dispatch({ type: 'revise' });
 });
 $('results').addEventListener('click', (event) => {
-  const choice = event.target.closest('[data-result]')?.dataset.result;
+  const control = event.target.closest('[data-result]');
+  const choice = control?.dataset.result;
   if (!choice) return;
   if (state().run.shift) {
     if (choice === 'next-shift') startShift((state().seed + 1) >>> 0 || onCall.seed);
@@ -560,10 +741,15 @@ $('results').addEventListener('click', (event) => {
     return;
   }
   if (choice === 'fresh' && !confirm(translate('confirmRetry'))) return;
-  save.history.reflection = $('reflection').value.slice(0, 1000);
+  if (state().variant === interview) {
+    if (choice === 'leave-interview') returnToCampaign();
+    if (choice === 'revise') retry(false);
+    return;
+  }
+  if ($('reflection')) save.history.reflection = $('reflection').value.slice(0, 1000);
   persist();
   if (choice === 'note') announce(translate('reflectSaved'));
-  else if (choice === 'next') enterMission('partner-import');
+  else if (choice === 'next') enterMission(control.dataset.nextMission);
   else if (choice === 'revise') dispatch({ type: 'revise' });
   else retry(false);
 });
@@ -618,12 +804,29 @@ kernel.on((event, action) => {
 });
 applyLanguage();
 if (url.searchParams.get('mode') === onCall.variant) startShift(forcedSeed || onCall.seed);
-else kernel.api.reset(forcedSeed || save.seed);
+else if (url.searchParams.get('mode') === sandbox) startSandbox(freeSettings);
+else {
+  kernel.api.reset(forcedSeed || save.seed);
+  if (url.searchParams.get('mode') === interview) openInterview();
+  if (url.searchParams.get('mode') === 'incident') $('incident-entry').click();
+  if (url.searchParams.get('mode') === 'arcade') openArcade();
+  if (['archive', 'quota'].includes(url.searchParams.get('mode'))) openArcade(url.searchParams.get('mode'));
+}
 if (loaded.error) announce(translate(loaded.error));
 new ResizeObserver(() => renderMetrics()).observe($('chart-body'));
 let last = performance.now();
 let remainder = 0;
 function frame(now) {
+  if (state().variant === interview && state().mode !== 'result') {
+    const seconds = Math.max(0, Math.ceil((interviewSession.deadline - now) / 1000));
+    const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    if ($('interview-clock').textContent !== clock) $('interview-clock').textContent = clock;
+    if (seconds === 0) {
+      if ($('interview-dialog').open) $('interview-dialog').close();
+      if (state().mode === 'ready') dispatch({ type: 'start' });
+      dispatch({ type: 'submit' });
+    }
+  }
   const running = state().mode === 'running';
   if (running && !fast) {
     remainder += Math.min(250, now - last) * Number($('speed').value);

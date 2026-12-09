@@ -15,6 +15,7 @@
     <div class="top-actions">
       <span class="rank" id="rank"></span>
       <button id="campaign" class="quiet" data-copy="campaignMenu"></button>
+      <button id="arcade-entry" class="quiet" data-copy="arcadeTitle"></button>
       <button id="help" class="quiet" data-guide-open="glossary" data-copy="guideTitle"></button>
       <button id="locale" class="quiet" data-ga-locale-switch>EN</button>
       <button id="saves" class="quiet" data-copy="saveData"></button>
@@ -24,7 +25,11 @@
     <section class="mission">
       <div>
         <div class="mission-tags"><span class="chapter" id="mission-number"></span><span id="phase" class="tag"></span>
-          <button type="button" class="quiet compact shift-entry" id="shift-entry"></button></div>
+          <button type="button" class="quiet compact shift-entry" id="shift-entry"></button>
+          <button type="button" class="quiet compact" id="sandbox-entry"></button>
+          <button type="button" class="quiet compact" id="incident-entry" data-copy="incidentTitle"></button>
+          <button type="button" class="quiet compact" id="interview-entry"></button>
+          <span class="tag" id="interview-clock" hidden></span></div>
         <h1 id="mission-title" data-ga-copy="subtitle"></h1>
         <p id="mission-goal" data-ga-goal></p>
       </div>
@@ -142,6 +147,30 @@
   <dialog id="campaign-dialog" aria-labelledby="campaign-title">
     <div class="dialog-head"><h2 id="campaign-title" data-copy="campaignMenu"></h2><button class="icon-button" id="close-campaign" data-copy="close"></button></div>
     <div id="campaign-missions" class="campaign-missions"></div>
+  </dialog>
+  <dialog id="sandbox-dialog" aria-labelledby="sandbox-title">
+    <div class="dialog-head"><h2 id="sandbox-title" data-copy="sandboxSettings"></h2><button type="button" class="icon-button" id="close-sandbox" data-copy="close"></button></div>
+    <form id="sandbox-form">
+      <p class="brief-copy" data-copy="sandboxSettingsNote"></p>
+      <label class="inspect-field"><span data-copy="sandboxBaseline"></span><input type="number" id="sandbox-baseline" min="100" max="15000" required></label>
+      <label class="inspect-field"><span data-copy="sandboxPeak"></span><input type="number" id="sandbox-burst" min="100" max="20000" required></label>
+      <label class="inspect-field"><span data-copy="sandboxWrites"></span><input type="number" id="sandbox-writes" min="1" max="99" required></label>
+      <label class="inspect-field"><span data-copy="sandboxBudget"></span><input type="number" id="sandbox-budget" min="150" max="5000" required></label>
+      <label id="sandbox-copy-row"><input type="checkbox" id="sandbox-copy"> <span data-copy="sandboxCopy"></span></label>
+      <div class="result-controls"><button class="primary" type="submit" data-copy="sandboxApply"></button></div>
+    </form>
+  </dialog>
+  <dialog id="incident-dialog" aria-labelledby="incident-title">
+    <div class="dialog-head"><h2 id="incident-title" data-copy="incidentTitle"></h2><button type="button" class="icon-button" id="close-incident" data-copy="close"></button></div>
+    <div id="incident-body"></div>
+  </dialog>
+  <dialog id="interview-dialog" aria-labelledby="interview-title">
+    <div class="dialog-head"><h2 id="interview-title" data-copy="interviewTitle"></h2><button type="button" class="icon-button" id="close-interview" data-copy="close"></button></div>
+    <div id="interview-body"></div>
+  </dialog>
+  <dialog id="arcade-dialog" aria-labelledby="arcade-title">
+    <div class="dialog-head"><h2 id="arcade-title"></h2><button type="button" class="icon-button" id="close-arcade" data-copy="close"></button></div>
+    <div id="arcade-body"></div>
   </dialog>
   <dialog id="save-dialog" aria-labelledby="save-title">
     <div class="dialog-head"><h2 id="save-title" data-copy="saveData"></h2><button class="icon-button" id="close-saves" data-copy="close"></button></div>

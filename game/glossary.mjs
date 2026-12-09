@@ -162,6 +162,27 @@ export const terms = {
       '頭八秒讓 Cache 慢慢填入資料，報告評測第 8 至 30 秒到達嘅請求。'],
     aliases: 'warmup cache warming 預熱 暖機',
   },
+  tokenBucket: {
+    en: ['Token bucket', 'A rate limiter that adds credits over time up to a fixed depth. A request spends one credit in Traffic gate.',
+      'Unused credits can cover a burst. Separate buckets keep one client’s surge from spending another client’s credits.'],
+    'zh-HK': ['Token bucket · 權杖桶', '一種限流方法，會定時補充 tokens，最多儲到指定容量。喺流量閘口，每個請求用一個 token。',
+      '剩低嘅 tokens 可以應付短暫高峰。分開 bucket 就唔會畀一個客戶用晒其他客戶嘅配額。'],
+    aliases: 'rate limiter quota throttle burst 限流 令牌桶 配額', source: 'https://www.rfc-editor.org/rfc/rfc3290.html#appendix-A',
+  },
+  retention: {
+    en: ['Retention period', 'The time a record remains accessible before it can be removed.',
+      'Archive shelf adds 500,000 records a day at 2,000 bytes each. Keeping 90 days requires 90 GB across the primary disks, with enough room on each shard.'],
+    'zh-HK': ['Retention period · 保留期', '紀錄需要保留幾耐，之後先可以移除。',
+      '封存倉每日新增 50 萬筆，每筆 2,000 bytes，保留 90 日就需要 90 GB。每個 shard 都要有足夠空間放分配到嘅紀錄。'],
+    aliases: 'disk storage gB capacity sizing 磁碟 硬碟 儲存 容量 估算',
+  },
+  batch: {
+    en: ['Write batching', 'Grouping several writes so they can share overhead.',
+      'In Batch window, a grouped primary handles up to three creates in one capacity unit. The simulation adds 65 ms to each grouped create.'],
+    'zh-HK': ['Write batching · 批次寫入', '將多個寫入合埋一組，分攤處理開支。',
+      '喺批次寫入關卡，primary 每個容量單位最多處理三個建立請求。模擬會為批次內每個請求加 65 ms。'],
+    aliases: 'batching grouped commit throughput 批次 提交 合併 寫入',
+  },
   seed: {
     en: ['Seed', 'A starting value that makes the simulated traffic sequence repeatable.',
       'Test before and after a change on the same seed to compare the architecture under the same demand.'],

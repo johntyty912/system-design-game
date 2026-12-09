@@ -29,7 +29,7 @@ export function parseSave(text) {
   const cleared = Object.hasOwn(history, 'cleared') ? history.cleared : history.wins > 0 ? ['launch'] : [];
   if (!Array.isArray(cleared) || cleared.length > history.wins || new Set(cleared).size !== cleared.length ||
     !cleared.every((id) => missionUnlocked(id, cleared)) ||
-    (variant === 'partner-import' && !missionUnlocked(variant, cleared))) return null;
+    (variant !== 'write-surge' && !missionUnlocked(variant, cleared))) return null;
   const shiftBest = Object.hasOwn(history, 'shiftBest') ? history.shiftBest : 0;
   if (!Number.isInteger(shiftBest) || shiftBest < 0 || shiftBest > 3) return null;
   return { version: 1, graph, seed, variant, locale,

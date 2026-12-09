@@ -30,22 +30,51 @@ export const partnerImport = {
   seed: 700101,
   burst: 4800,
   burstWriteFraction: 0.3,
+  splitTargets: true,
   objectives: ['estimate-peak-writes', 'single-keyspace', 'partition-writes', 'per-operation-slo'],
 };
 
+export const archiveShelf = {
+  id: 'archive-shelf',
+  seed: 700201,
+  budget: 580,
+  burst: 4400,
+  sharedKeyspace: true,
+  storage: { recordsPerDay: 500000, bytesPerRecord: 2000, retentionDays: 90 },
+  objectives: ['estimate-retained-bytes', 'size-disks-by-shard', 'retain-all-records'],
+};
+
+export const batchWindow = {
+  id: 'batch-window',
+  seed: 700251,
+  burst: 4800,
+  burstWriteFraction: 0.34,
+  splitTargets: true,
+  objectives: ['compare-batching-and-partitioning', 'control-write-latency'],
+};
+
 export const campaign = [
-  { variant: 'launch', definition: mission },
-  { variant: 'partner-import', definition: partnerImport, prerequisite: 'launch' },
+  { variant: 'launch', definition: mission, title: 'missionTitle', goal: 'goal', brief: ['intro', 'step1', 'step2'] },
+  { variant: 'partner-import', definition: partnerImport, prerequisite: 'launch',
+    title: 'partnerTitle', goal: 'partnerGoal', brief: ['partnerIntro', 'partnerStep1', 'partnerStep2'] },
+  { variant: 'archive-shelf', definition: archiveShelf, prerequisite: 'partner-import',
+    title: 'archiveTitle', goal: 'archiveGoal', brief: ['archiveIntro', 'archiveStep1', 'archiveStep2'] },
+  { variant: 'batch-window', definition: batchWindow, prerequisite: 'archive-shelf',
+    title: 'batchTitle', goal: 'batchGoal', brief: ['batchIntro', 'batchStep1', 'batchStep2'] },
 ];
 
-export const variants = ['launch', 'write-surge', 'partner-import'];
+export const campaignEntry = (variant) => campaign.find((entry) => entry.variant === variant) ?? campaign[0];
+export const variants = [...campaign.map(({ variant }) => variant), 'write-surge'];
+
+export const diskPrice = { 32: 0, 64: 45, 128: 115 };
+export const writeBatch = { cost: 35, writesPerOperation: 3, delayMs: 65 };
 
 export const options = {
   traffic: {},
   lb: { routing: ['balanced', 'sticky'] },
   app: {},
   cache: { ttl: [1, 5, 15, 30], entries: [12, 24, 48] },
-  db: { reads: ['safe', 'primary', 'eventual'] },
+  db: { reads: ['safe', 'primary', 'eventual'], disk: [32, 64, 128], batch: ['individual', 'grouped'] },
   replica: { lag: [300, 600, 1000] },
   shard: { key: ['shortCode', 'campaign'] },
 };
@@ -70,8 +99,22 @@ export function startGraph() {
   };
 }
 
-export function costOf(graph) {
-  return graph.nodes.reduce((total, node) => total + models[node.type].cost, 0);
+export const nodeCost = (node) => models[node.type].cost + (node.type === 'db'
+  ? (diskPrice[node.config.disk] ?? 0) + (node.config.batch === 'grouped' ? writeBatch.cost : 0) : 0);
+
+export const costOf = (graph) => graph.nodes.reduce((total, node) => total + nodeCost(node), 0);
+
+export function storageSizing(graph, graphCheck, storage) {
+  const retainedGB = storage.recordsPerDay * storage.bytesPerRecord * storage.retentionDays / 1e9;
+  const reachable = graph.nodes.filter(({ id }) => !graphCheck.unused.includes(id));
+  const primaries = reachable.filter(({ type }) => type === 'db').sort((a, b) => a.id.localeCompare(b.id, 'en'));
+  const router = reachable.find(({ type }) => type === 'shard');
+  const hot = router?.config.key === 'campaign' && primaries.length > 1 ? 0.85 : 0;
+  const disks = primaries.map((node, index) => ({
+    id: node.id, size: node.config.disk ?? 32,
+    required: retainedGB * ((1 - hot) / primaries.length + (index === 0 ? hot : 0)),
+  }));
+  return { retainedGB, disks, fits: disks.length > 0 && disks.every(({ size, required }) => size >= required) };
 }
 
 export function validateGraph(graph, sharedKeyspace = false) {

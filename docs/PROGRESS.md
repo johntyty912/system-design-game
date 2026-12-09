@@ -62,8 +62,12 @@ Seed 700301 showed 15,848 failed graded requests without reserves and 118 with t
 
 Chromium exercised warning, two dispatches, automatic grading, an overlapping next shift and return to the campaign on build `sha256:41eec2d48063791bc6aac9ec980d83f8020221dae13f967d7dcee5a4f4cbe10f`. The on-call tests cover the alternate priorities and the first release candidate passed Game-Anything’s launch, render, input and restart checks. A separate real-time run confirmed automatic grading and persistence of the star record. Local evidence is under `qa/on-call-rush/`.
 
-## Next milestones
+## Training arcade and expanded campaign
 
-1. Compare the owner’s second on-call shift with their first and record whether their dispatch decision changed.
-2. Address observed issues and capture independent visual, playability and rule-fidelity evidence.
-3. Extend the Academy with storage sizing and API/data modelling, then map its gameplay and verification back to the curriculum.
+The owner asked for different ways to learn different concepts. The [Training arcade](http://127.0.0.1:4173/?mode=arcade) opens directly to standalone exercises. Archive loading bay has three storage-packing puzzles. Traffic gate has two six-wave schedules with a configurable token bucket. The arcade also links to live reserve dispatch, fault diagnosis with sampled traces, timed interview practice, and an independent configurable Sandbox.
+
+Campaign now has four missions. Archive shelf validates a 90 GB retention estimate per reachable primary. Batch window accepts both a grouped single-primary solution at $385 and 145 ms p95 and a tuned sharded solution at $485 and 100 ms p95 on the default seed. In Traffic gate’s sample policy, all 39 customer requests and 21 of 44 partner requests completed, with 23 throttles and zero overload. The tests also show that a shared bucket or a fixed low cap can miss the target.
+
+Build `sha256:9813f145780106f007ea38db797339fb924119bd9ddae25d10539b1b985bc42e` passed 26 automated rule tests, a Chromium playthrough, requirements lint and Game-Anything’s launch, render, input and restart checks. Local Chromium evidence is under `qa/training-arcade/`.
+
+The curriculum audit records seven verified learning entries and 74 remaining. The rate-limit exercise verifies the burst-policy objective with a single gate. Broader curriculum cases, owner playtest evidence for the arcade and release packaging remain open.

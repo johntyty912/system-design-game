@@ -1,4 +1,4 @@
-import { costOf, groups, mission, models, partnerImport, validateGraph } from './mission.mjs';
+import { campaignEntry, costOf, groups, mission, models, storageSizing, validateGraph, writeBatch } from './mission.mjs';
 import { createShift, onCall, reserveGroup, stepShift } from './on-call.mjs';
 
 const counters = () => ({ attempted: 0, admitted: 0, completed: 0, failed: 0, rejected: 0, timedOut: 0,
@@ -6,9 +6,9 @@ const counters = () => ({ attempted: 0, admitted: 0, completed: 0, failed: 0, re
 const byStage = (a, b) => groups[a.type] - groups[b.type] || a.id.localeCompare(b.id, 'en');
 const inflight = (runtime) => runtime?.queue.reduce((total, cohort) => total + cohort.count, 0) ?? 0;
 
-export function createRun(graph, seed, variant = 'launch') {
+export function createRun(graph, seed, variant = 'launch', settings) {
   return {
-    rng: (seed >>> 0) || 1, tick: 0, variant, incident: null,
+    rng: (seed >>> 0) || 1, tick: 0, variant, settings, incident: null,
     shift: variant === onCall.variant ? createShift(seed) : null, totals: counters(), graded: counters(),
     series: [], logs: [], health: {}, cost: costOf(graph), committed: 0, localHigh: 0, peak: 0,
     runtime: Object.fromEntries(graph.nodes.map((node) => [node.id, {
@@ -31,16 +31,25 @@ function count(run, cohort, key, value = cohort.count) {
   if (cohort.born >= mission.warmup) run.graded[key] += value;
 }
 
+function traceCohort(run, cohort, count, outcome) {
+  if (!cohort.path || run.traces.length >= 640) return;
+  run.traces.push({ count, outcome, path: cohort.path, kind: cohort.kind, tick: cohort.born,
+    latency: (run.tick - cohort.born) * mission.tickMs + cohort.delay });
+}
+
 function complete(run, cohort, failure) {
   if (failure) {
+    traceCohort(run, cohort, cohort.count, failure);
     count(run, cohort, failure);
     return;
   }
   const latency = Math.ceil(((run.tick - cohort.born) * mission.tickMs + cohort.delay) / 5) * 5;
   if (latency > mission.deadline) {
+    traceCohort(run, cohort, cohort.count, 'timedOut');
     count(run, cohort, 'timedOut');
     return;
   }
+  traceCohort(run, cohort, cohort.count, 'completed');
   count(run, cohort, 'completed');
   count(run, cohort, cohort.kind === 'create' ? 'creates' : 'redirects');
   run.totals.histogram[latency] = (run.totals.histogram[latency] || 0) + cohort.count;
@@ -62,6 +71,7 @@ function add(run, node, cohort, entry = false) {
     complete(run, cohort, 'failed');
     return;
   }
+  if (cohort.path) cohort = { ...cohort, path: [...cohort.path, node.id] };
   if (unavailable(run, node.id)) {
     complete(run, cohort, 'failed');
     return;
@@ -76,6 +86,7 @@ function add(run, node, cohort, entry = false) {
     const dropped = cohort.count - accepted;
     runtime.dropped += dropped;
     count(run, cohort, 'rejected', dropped);
+    traceCohort(run, cohort, dropped, 'rejected');
   }
 }
 
@@ -94,7 +105,7 @@ function split(cohort, targets, runtime, send) {
   runtime.cursor = (runtime.cursor + extra) % targets.length;
 }
 
-export function workloadAt(tick, variant) {
+export function workloadAt(tick, variant, settings) {
   if (variant === onCall.variant) {
     const high = tick >= onCall.peakStart && tick < onCall.peakEnd;
     return {
@@ -104,14 +115,12 @@ export function workloadAt(tick, variant) {
     };
   }
   const burst = tick >= mission.burstStart && tick < mission.burstEnd;
-  const peak = variant === 'partner-import' ? partnerImport : {
-    burst: mission.workload.burst,
-    burstWriteFraction: variant === 'write-surge' ? 0.19 : mission.workload.writeFraction,
-  };
+  const peak = campaignEntry(variant).definition;
   return {
     label: tick < mission.warmup ? 'warmup' : burst ? 'burst' : tick >= mission.burstEnd ? 'recovery' : 'steady',
-    rate: burst ? peak.burst : mission.workload.baseline,
-    writeFraction: burst ? peak.burstWriteFraction : mission.workload.writeFraction,
+    rate: burst ? settings?.burst ?? peak.burst ?? mission.workload.burst : settings?.baseline ?? mission.workload.baseline,
+    writeFraction: settings?.writeFraction ?? (burst && variant === 'write-surge' ? 0.19 :
+      (burst ? peak.burstWriteFraction : undefined) ?? mission.workload.writeFraction),
   };
 }
 
@@ -241,7 +250,7 @@ export function stepRun(run, graph, generate = true) {
   const next = new Map(graph.nodes.map((node) => [node.id, []]));
   for (const [from, to] of graph.edges) next.get(from).push(graphIndex.get(to));
   for (const targets of next.values()) targets.sort(byStage);
-  const workload = workloadAt(run.tick, run.variant);
+  const workload = workloadAt(run.tick, run.variant, run.settings);
   const sampleStart = run.tick % 10 === 0;
   const before = sampleStart ? { ...run.totals, histogram: { ...run.totals.histogram } } : null;
   const traffic = graph.nodes.find((node) => node.type === 'traffic');
@@ -249,14 +258,16 @@ export function stepRun(run, graph, generate = true) {
     if (!cohort.count) return;
     count(run, cohort, 'attempted');
     if (cohort.kind === 'create') count(run, cohort, 'createAttempts');
-    add(run, next.get(traffic.id)[0], cohort, true);
+    const sampled = run.traces && run.tick >= mission.burstStart && run.tick < mission.burstStart + 40 && run.tick % 10 === 0;
+    add(run, next.get(traffic.id)[0], sampled ? { ...cohort, path: [traffic.id] } : cohort, true);
   });
   const health = {};
   for (const node of graph.nodes.slice().sort(byStage)) {
     if (node.type === 'traffic') continue;
     const runtime = run.runtime[node.id];
     const model = models[node.type];
-    let allowance = model.rate / 10;
+    const capacity = model.rate / 10;
+    let allowance = capacity;
     let served = 0;
     let dropped = 0;
     const pending = [];
@@ -267,11 +278,14 @@ export function stepRun(run, graph, generate = true) {
         dropped += cohort.count;
         continue;
       }
-      const amount = Math.min(cohort.count, allowance);
+      const grouped = node.type === 'db' && node.config.batch === 'grouped' && cohort.kind === 'create';
+      const writes = grouped ? writeBatch.writesPerOperation : 1;
+      const amount = Math.min(cohort.count, allowance * writes);
       if (amount) {
         served += amount;
-        allowance -= amount;
-        process(run, graph, graphIndex, next, node, { ...cohort, count: amount, delay: cohort.delay + model.delay });
+        allowance -= Math.ceil(amount / writes);
+        process(run, graph, graphIndex, next, node, { ...cohort, count: amount,
+          delay: cohort.delay + model.delay + (grouped ? writeBatch.delayMs : 0) });
       }
       if (amount < cohort.count) pending.push({ ...cohort, count: cohort.count - amount });
     }
@@ -279,7 +293,7 @@ export function stepRun(run, graph, generate = true) {
     const queue = inflight(runtime);
     runtime.used += served;
     runtime.peakQueue = Math.max(runtime.peakQueue, queue);
-    health[node.id] = { queue, used: served, utilization: served / (model.rate / 10),
+    health[node.id] = { queue, used: served, utilization: (capacity - allowance) / capacity,
       dropped: runtime.dropped + dropped, down: Boolean(activeFault(run, node.id)),
       standby: standby(run, node.id), lag: runtime.lastLag };
     runtime.dropped = 0;
@@ -389,10 +403,12 @@ export function scoreShift(run, seed) {
     faults: run.shift.faults.map(({ id, errors }) => ({ id, errors })) };
 }
 
-export function evaluate(graph, seed, variant = 'launch') {
-  const splitTargets = variant === 'partner-import';
-  const graphCheck = validateGraph(graph, splitTargets);
-  const run = createRun(graph, seed, variant);
+export function evaluate(graph, seed, variant = 'launch', settings, trace = false) {
+  const { splitTargets, sharedKeyspace, storage: retention, budget = mission.budget } = settings ?? campaignEntry(variant).definition;
+  const graphCheck = validateGraph(graph, sharedKeyspace || splitTargets);
+  const storage = retention && storageSizing(graph, graphCheck, retention);
+  const run = createRun(graph, seed, variant, settings);
+  if (trace) run.traces = [];
   const pressure = {};
   for (let index = 0; index < mission.ticks; index += 1) {
     stepRun(run, graph);
@@ -403,21 +419,22 @@ export function evaluate(graph, seed, variant = 'launch') {
   const metrics = summarize(run, true);
   const checks = {
     topology: !graphCheck.issues.length,
-    budget: metrics.monthlyCost <= mission.budget,
+    budget: metrics.monthlyCost <= budget,
     latency: metrics.p95 !== null && metrics.p95 <= mission.maxP95,
     success: metrics.successRate >= mission.minSuccess,
     ...(splitTargets ? {
       creates: metrics.createSuccess >= mission.minSuccess,
       redirects: metrics.redirectSuccess >= mission.minSuccess,
     } : {}),
+    ...(storage ? { storage: storage.fits } : {}),
     unique: run.totals.duplicate === 0,
     fresh: run.totals.stale === 0,
     accounting: metrics.attempted === metrics.completed + metrics.errors && !metrics.inFlight,
   };
   const passed = Object.values(checks).every(Boolean);
-  const headroom = (mission.budget - metrics.monthlyCost) / mission.budget;
+  const headroom = (budget - metrics.monthlyCost) / budget;
   return { passed, score: passed ? Math.round(80 + 10 * headroom + 10 * (1 - metrics.p95 / mission.maxP95)) : 0,
     metrics, checks, pressure: Object.entries(pressure).sort((a, b) => b[1] - a[1]),
     graphCheck, series: run.series, peakQueue: run.peak, collisions: run.totals.duplicate, staleReads: run.totals.stale,
-    variant, seed };
+    variant, seed, storage, budget, ...(trace ? { traces: run.traces, logs: run.logs } : {}) };
 }

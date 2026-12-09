@@ -1,6 +1,6 @@
 # System Design Tycoon / 系統架構工程師
 
-Operate a short-link service through a launch surge. Follow requests along the factory floor’s belts to find a bottleneck, connect additional machinery, then submit your design against a fresh 30-second workload.
+Build a short-link service in the factory campaign and practise individual system design concepts in the Training arcade. Simulations use repeatable traffic profiles and report the results of each decision.
 
 ## Play on Windows
 
@@ -16,13 +16,24 @@ Open [the local game](http://127.0.0.1:4173/). The preview runs on loopback with
 2. Select a component to inspect utilization, configure it or manage connections. The palette adds capacity. To insert a load balancer, wire it to an app, then select it as the traffic source’s destination and choose **Replace route**.
 3. Drag components to arrange the board or use the inspector’s move buttons. Tab to nodes and press Enter to select them. The inspector connects them through an ordinary destination selector. Alt+Arrow moves the focused node. Drag the blank grid to pan, or reset the view with the zoom percentage button.
 4. Pause to inspect the latest metrics, or submit the design. The report uses fixed incoming demand and a fresh graph with an 8-second warm-up. **Revise this design** keeps the graph editable with the drill paused and opens the component flagged by the report when one is available.
-5. Clear Short-link launch to unlock **Partner import** in **Campaign**. Bring the same build into a write-heavy surge and compare attempted and completed creates in the Writes chart.
+5. Clear Short-link launch to unlock **Partner import**, **Archive shelf**, and **Batch window** in order. Your factory carries forward. Revisit any cleared mission from **Campaign**.
+
+Open [**Training arcade**](http://127.0.0.1:4173/?mode=arcade) to play a concept directly.
+
+| Game | What you do |
+| --- | --- |
+| Archive loading bay | Pack datasets into two racks, buy disks within budget, and meet retention and placement rules across three puzzles. |
+| Traffic gate | Choose bucket scope and tune token refill and depth across six waves. Protect customers while leaving enough capacity for the partner. |
+| On-call rush | Dispatch one reserve between apps and read replicas during timed faults. |
+| Incident room | Inspect logs and sampled request paths, name the root cause, and replay a repair across three incidents. |
+| Interview | Ask about demand, integrity and constraints, build a design, and answer the rubric within six minutes. |
+| Sandbox | Configure traffic, create mix and budget, edit an independent factory, and inject drill outages. |
 
 Open **Help** to search the glossary in English or Traditional Chinese. Underlined metrics and component names open the matching term. **Hints** in the inspector and report shows what to check first and lets you reveal a suggested next step. The drill pauses when Help opens.
 
 **On-call rush** is a [30-second live shift](http://127.0.0.1:4173/?mode=on-call) available from the title area. Watch the two fault warnings and share 11 seconds of reserve time between the spare app and the two read replicas. The shift scores actual service as it happens. Replay the same incident timing or start the next shift for a different schedule. Your best star rating is saved alongside campaign progress.
 
-Traditional Chinese (Hong Kong) is the default. Select **EN** to switch. The workbench supports desktop and tablet layouts. Phone layouts are exploratory. Saves preserve the graph, locale, seed, best score, attempt history and design note, with file export and import in the header. Reload resumes from the ready state for the saved graph.
+Traditional Chinese (Hong Kong) is the default. Select **EN** to switch. The workbench supports desktop and tablet layouts. Phone layouts are exploratory. The campaign save supports file export and import. The sandbox design and cleared arcade puzzles are saved separately in the browser. Reload opens the saved factory in the ready state.
 
 ## Checks
 

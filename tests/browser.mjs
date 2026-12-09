@@ -173,10 +173,121 @@ try {
   assert.equal(partnerResult.metrics.createSuccess, 1);
   assert.equal(partnerResult.metrics.redirectSuccess, 1);
   await shot('partner-result-en');
+  await page.locator('[data-next-mission="archive-shelf"]').click();
+  assert.equal((await state()).variant, 'archive-shelf');
+  await page.locator('#advance').press('Enter');
+  await page.locator('#submit').press('Enter');
+  assert.equal((await state()).result.checks.storage, false);
+  assert.match(await page.locator('#results').textContent(), /45 GB required/);
+  await shot('archive-failed-capacity-en');
+  await page.locator('[data-result="revise"]').click();
+  for (const db of ['db-1', 'db-2']) {
+    await node(db).press('Enter');
+    await page.locator('[data-config="disk"]').selectOption('64');
+  }
+  await page.locator('#submit').press('Enter');
+  assert.equal((await state()).result.passed, true);
+  await page.locator('[data-next-mission="batch-window"]').click();
+  assert.equal((await state()).variant, 'batch-window');
+  await page.locator('#advance').press('Enter');
+  for (const db of ['db-1', 'db-2']) {
+    await node(db).press('Enter');
+    await page.locator('[data-config="disk"]').selectOption('32');
+  }
+  await node('cache-1').press('Enter');
+  await page.locator('[data-config="ttl"]').selectOption('30');
+  await page.locator('#submit').press('Enter');
+  assert.equal((await state()).result.passed, true);
+  await shot('batch-window-result-en');
   await page.locator('[data-result="revise"]').click();
   await page.reload();
   await page.waitForFunction(() => Boolean(window.__GA__));
-  assert.equal((await state()).variant, 'partner-import');
+  assert.equal((await state()).variant, 'batch-window');
+  const campaignSnapshot = (await state()).graph;
+  await page.locator('#sandbox-entry').press('Enter');
+  await page.locator('#sandbox-baseline').fill('400');
+  await page.locator('#sandbox-burst').fill('900');
+  await page.locator('#sandbox-writes').fill('20');
+  await page.locator('#sandbox-budget').fill('150');
+  await page.locator('#sandbox-form button[type="submit"]').press('Enter');
+  assert.equal((await state()).variant, 'sandbox');
+  await page.locator('#write-metric').press('Enter');
+  assert.match(await page.locator('#chart').getAttribute('aria-label'), /180 writes\/s/);
+  await page.locator('#start').press('Enter');
+  await node('db-1').press('Enter');
+  await page.locator('[data-inspect="inject"]').press('Enter');
+  await page.locator('#submit').press('Enter');
+  assert.equal((await state()).result.passed, true);
+  await shot('sandbox-report-en');
+  await page.locator('[data-result="revise"]').press('Enter');
+  await page.locator('#sandbox-entry').press('Enter');
+  assert.equal((await state()).variant, 'batch-window');
+  assert.deepEqual((await state()).graph, campaignSnapshot);
+  await page.locator('#incident-entry').press('Enter');
+  await page.locator('[data-incident="unevenShard"]').press('Enter');
+  assert.match(await page.locator('.incident-evidence').first().textContent(), /Queue full|Timed out/);
+  await page.locator('#incident-form select[name="cause"]').selectOption('incidentCauseCache');
+  await page.locator('#incident-form select[name="repair"]').selectOption('coldCache');
+  await page.locator('#incident-form button[type="submit"]').press('Enter');
+  assert.match(await page.locator('#incident-body [role="status"]').textContent(), /does not match/);
+  await page.locator('#incident-form select[name="cause"]').selectOption('incidentCauseShard');
+  await page.locator('#incident-form select[name="repair"]').selectOption('unevenShard');
+  await page.locator('#incident-form button[type="submit"]').press('Enter');
+  assert.match(await page.locator('#incident-body [role="status"]').textContent(), /Recovered.*100.00%/s);
+  await shot('incident-repaired-en');
+  await page.locator('#close-incident').press('Enter');
+  await page.locator('#interview-entry').press('Enter');
+  await page.locator('[data-interview-start="launch"]').press('Enter');
+  for (const question of ['demand', 'integrity', 'budget']) await page.locator(`[data-interview-ask="${question}"]`).press('Enter');
+  await page.locator('#interview-priority').selectOption('interviewRedirectDemand');
+  await page.locator('#interview-defense').selectOption('interviewCacheDefense');
+  await shot('interview-discovery-en');
+  await page.locator('[data-interview-board]').press('Enter');
+  assert.equal((await state()).variant, 'interview');
+  await page.locator('#advance').press('Enter');
+  await page.locator('#submit').press('Enter');
+  for (const [key, pass] of [['interviewDiscovery', true], ['interviewPriority', true], ['interviewArchitecture', false], ['interviewDefense', false]]) {
+    assert.equal(await page.locator(`[data-rubric="${key}"]`).getAttribute('data-passed'), String(pass));
+  }
+  await shot('interview-report-en');
+  await page.locator('[data-result="leave-interview"]').press('Enter');
+  assert.equal((await state()).variant, 'batch-window');
+  assert.deepEqual((await state()).graph, campaignSnapshot);
+  await page.locator('#arcade-entry').press('Enter');
+  await shot('training-arcade-en');
+  await page.locator('[data-arcade-view="archive"]').press('Enter');
+  await page.locator('#packing-case').selectOption('audit');
+  for (const [index, lane] of [[0, 0], [1, 1], [2, 1], [3, 0]]) {
+    await page.locator(`[data-pack="${index}"][data-lane="${lane}"]`).press('Enter');
+  }
+  await page.locator('[data-arcade-action="grade-packing"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /Review the rack/);
+  for (const lane of [0, 1]) await page.locator(`[data-disk-buy="${lane}"]`).selectOption('64');
+  await page.locator('[data-arcade-action="grade-packing"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /Shipped/);
+  await shot('archive-loading-bay-en');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="quota"]').press('Enter');
+  await page.locator('#quota-scope').selectOption('client');
+  for (const [rate, depth] of [[2, 2], [4, 4], [6, 8], [2, 2], [6, 8], [2, 2]]) {
+    await page.locator('#quota-rate').selectOption(String(rate));
+    await page.locator('#quota-depth').selectOption(String(depth));
+    await page.locator('[data-arcade-action="quota-step"]').press('Enter');
+  }
+  assert.match(await page.locator('#arcade-body').textContent(), /Shift cleared.*customers 39\/39.*partner 21\/19/s);
+  await shot('traffic-gate-en');
+  await page.locator('#close-arcade').press('Enter');
+  assert.deepEqual((await state()).graph, campaignSnapshot);
+  await page.reload();
+  await page.waitForFunction(() => Boolean(window.__GA__));
+  await page.locator('#locale').press('Enter');
+  await page.locator('#arcade-entry').press('Enter');
+  await page.locator('[data-arcade-view="quota"]').press('Enter');
+  assert.match(await page.locator('#quota-case option[value="rush"]').textContent(), /已過關/);
+  assert.match(await page.locator('#arcade-title').textContent(), /流量閘口/);
+  await shot('traffic-gate-zh-HK');
+  await page.locator('#close-arcade').press('Enter');
+  await page.locator('#locale').press('Enter');
   await page.locator('#campaign').click();
   assert.match(await page.locator('[data-campaign-mission="launch"]').textContent(), /Cleared/);
   await page.locator('[data-campaign-mission="launch"]').click();
@@ -194,6 +305,19 @@ try {
     assert.equal(await reference.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await reference.screenshot({ path: `${evidence}/target-tablet-${locale}.png`, fullPage: true });
   }
+  for (const [mode, title] of [['archive', '封存貨倉'], ['quota', '流量閘口']]) {
+    await reference.goto(root + '?locale=zh-HK&mode=' + mode);
+    await reference.locator('#arcade-dialog[open]').waitFor();
+    assert.equal(await reference.locator('#arcade-title').textContent(), title);
+    assert.equal(await reference.locator('#arcade-dialog').evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth), true);
+    await reference.screenshot({ path: `${evidence}/arcade-tablet-${mode}-zh-HK.png` });
+  }
+  await reference.clock.install();
+  await reference.goto(root + '?locale=en&mode=interview&fast=1');
+  await reference.locator('[data-interview-start="launch"]').press('Enter');
+  await reference.clock.fastForward(361000);
+  await reference.locator('#results[open]').waitFor();
+  assert.match(await reference.locator('#results').textContent(), /0\/4 rubric criteria met/);
   const shift = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
   shift.on('pageerror', (error) => errors.push(error.message));
   await shift.goto(root + '?locale=zh-HK&fast=1');
@@ -242,6 +366,7 @@ try {
   assert.deepEqual(errors, []);
   console.log(`Browser flow passed. Launch p95 ${result.metrics.p95} ms, ${result.metrics.completed} completed, ${result.metrics.monthlyCost} USD/month.`);
   console.log(`Partner import passed with ${partnerResult.metrics.creates} creates and ${partnerResult.metrics.redirects} redirects at ${partnerResult.metrics.p95} ms p95, ${partnerResult.metrics.monthlyCost} USD/month.`);
+  console.log('Archive shelf, Batch window, Sandbox, Incident room, Interview and both arcade games passed their browser flows.');
   console.log('On-call playthrough passed from warning through dispatch, report and the next shift.');
 } finally {
   await browser?.close();

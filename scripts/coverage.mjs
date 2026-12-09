@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { campaign } from '../game/core/mission.mjs';
+import { arcadeLessons } from '../game/core/arcade.mjs';
 
 const { records, asOf } = JSON.parse(await readFile(new URL('../content/curriculum.json', import.meta.url), 'utf8'));
 const testSource = await readFile(new URL('../tests/simulation.test.mjs', import.meta.url), 'utf8');
 const release = process.argv.includes('--release');
-const allMissions = new Map(campaign.map(({ definition }) => [definition.id, definition]));
+const allMissions = new Map([...campaign.map(({ definition }) => definition), ...arcadeLessons].map((entry) => [entry.id, entry]));
 const allIds = new Set(records.map((topic) => topic.id));
 const issues = [];
 const orphanTopics = records.filter((topic) => !topic.missionIds.length);

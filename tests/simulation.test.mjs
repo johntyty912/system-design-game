@@ -1,10 +1,152 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { applyAction, observe, reset, tick, restoreGraph } from '../game/core/game.mjs';
-import { mission, partnerImport, startGraph, validateGraph } from '../game/core/mission.mjs';
+import { archiveShelf, batchWindow, mission, partnerImport, startGraph, validateGraph } from '../game/core/mission.mjs';
+import { sandbox, sandboxSettings } from '../game/core/sandbox.mjs';
+import { attemptIncident, incidentCases, openIncident } from '../game/core/incident.mjs';
+import { gradeInterview, interview, interviewCases, interviewQuestions } from '../game/core/interview.mjs';
+import { archivePuzzles, gradePacking, quotaReport, quotaShifts, quotaStep, startQuota } from '../game/core/arcade.mjs';
 import { createRun, evaluate, stepRun, summarize, workloadAt } from '../game/core/simulation.mjs';
 import { missionUnlocked, newSave, parseSave } from '../game/core/save.mjs';
 import { build } from './designs.mjs';
+
+test('archive arcade evaluates physical packing, budget and independent racks', () => {
+  const pilot = archivePuzzles.pilot;
+  assert.deepEqual(gradePacking(pilot, [0, 1, 1], [32, 32]).loads, [30, 30]);
+  assert.ok(gradePacking(pilot, [0, 1, 1], [32, 32]).passed);
+  assert.ok(gradePacking(pilot, [0, 0, 0], [64, 0]).passed);
+  assert.equal(gradePacking(pilot, [0, 1, -1], [32, 32]).passed, false);
+  assert.equal(gradePacking(pilot, [0, 0, 0], [64, 64]).checks.packingBudget, false);
+  const audit = archivePuzzles.audit;
+  assert.equal(gradePacking(audit, [0, 0, 0, 0], [128, 0]).checks.packingSeparate, false);
+  assert.equal(gradePacking(audit, [0, 1, 0, 1], [64, 64]).checks.packingFit, false);
+  assert.ok(gradePacking(audit, [0, 1, 1, 0], [64, 64]).passed);
+});
+
+test('traffic gate rewards per-client buckets and adapting refill across waves', () => {
+  const cases = [
+    [quotaShifts.rush, [[2, 2], [4, 4], [6, 8], [2, 2], [6, 8], [2, 2]]],
+    [quotaShifts.backfill, [[2, 2], [6, 8], [2, 2], [6, 8], [2, 2], [6, 8]]],
+  ];
+  for (const [shift, sequence] of cases) {
+    const fair = startQuota(shift, 'client');
+    const shared = startQuota(shift, 'shared');
+    const narrow = startQuota(shift, 'client');
+    assert.equal(quotaStep(fair, -1, 4), null);
+    for (const [rate, depth] of sequence) {
+      const wave = quotaStep(fair, rate, depth);
+      assert.equal(wave.customers + wave.partner, wave.customersServed + wave.partnerServed + wave.limited + wave.overload);
+      quotaStep(shared, rate, depth);
+      quotaStep(narrow, 2, 2);
+    }
+    assert.equal(quotaReport(fair).passed, true);
+    assert.equal(quotaReport(shared).passed, false);
+    assert.equal(quotaReport(narrow).passed, false);
+    assert.equal(quotaStep(fair, 2, 2), null);
+  }
+  const carry = startQuota(quotaShifts.backfill, 'client');
+  quotaStep(carry, 2, 2);
+  assert.equal(carry.credits.partner, 2);
+  assert.equal(quotaStep(carry, 6, 8).partnerServed, 8);
+});
+
+test('incident evidence and repairs come from the same seeded workload', () => {
+  for (const [id, scenario] of Object.entries(incidentCases)) {
+    const session = openIncident(id);
+    assert.equal(session.before.passed, false);
+    assert.ok(session.before.traces.some(({ outcome }) => outcome !== 'completed'));
+    assert.ok(session.before.traces.every(({ path }) => path[0] === 'traffic-1'));
+    assert.ok(session.before.logs.length > 0);
+    assert.equal(attemptIncident(session, 'random', id).passed, false);
+    const fixed = attemptIncident(session, scenario.cause, id);
+    assert.equal(fixed.passed, true);
+    assert.equal(fixed.after.metrics.attempted, session.before.metrics.attempted);
+    assert.ok(fixed.after.metrics.errors < session.before.metrics.errors);
+  }
+});
+
+test('interview rubric grades discovery, traffic priority, benchmark and a supported trade-off', () => {
+  for (const [id, entry] of Object.entries(interviewCases)) {
+    const state = build('cache', entry.seed, interview);
+    const session = { id, asked: new Set(interviewQuestions), priority: entry.answer,
+      defense: id === 'launch' ? 'interviewCacheDefense' : 'interviewBatchDefense' };
+    const score = () => gradeInterview(session, evaluate(state.graph, entry.seed, interview, entry.profile), state.graph);
+    if (id === 'import') {
+      assert.equal(score().interviewArchitecture, false);
+      applyAction(state, { type: 'configure', id: 'db-1', key: 'batch', value: 'grouped' });
+    }
+    assert.ok(Object.values(score()).every(Boolean));
+    session.defense = 'interviewShardDefense';
+    session.asked.delete('budget');
+    assert.deepEqual(score(), { interviewDiscovery: false, interviewPriority: true,
+      interviewArchitecture: true, interviewDefense: false });
+  }
+});
+
+test('archive capacity is projected for each reachable primary', () => {
+  const { id, seed } = archiveShelf;
+  const sharded = build('shards', seed, id);
+  const compact = evaluate(sharded.graph, seed, id);
+  assert.equal(compact.storage.retainedGB, 90);
+  assert.equal(compact.checks.storage, false);
+  for (const db of ['db-1', 'db-2']) {
+    assert.ok(applyAction(sharded, { type: 'configure', id: db, key: 'disk', value: 64 }).ok);
+  }
+  const balanced = evaluate(sharded.graph, seed, id);
+  assert.equal(balanced.passed, true);
+  assert.deepEqual(balanced.storage.disks.map(({ required }) => required), [45, 45]);
+  assert.ok(applyAction(sharded, { type: 'configure', id: 'shard-1', key: 'key', value: 'campaign' }).ok);
+  const skewed = evaluate(sharded.graph, seed, id);
+  assert.equal(skewed.checks.storage, false);
+  assert.equal(skewed.storage.disks[0].required, 83.25);
+  const single = build('cache', seed, id);
+  assert.ok(applyAction(single, { type: 'configure', id: 'db-1', key: 'disk', value: 128 }).ok);
+  assert.ok(applyAction(single, { type: 'add', component: 'db' }).ok);
+  const spare = evaluate(single.graph, seed, id);
+  assert.equal(spare.passed, true);
+  assert.equal(spare.storage.disks.length, 1);
+});
+
+test('write batching trades latency for throughput and lower cost than partitioning', () => {
+  const { id, seed } = batchWindow;
+  for (const input of [seed, seed + 1, seed + 2]) {
+    const single = build('cache', input, id);
+    assert.equal(evaluate(single.graph, input, id).checks.creates, false);
+    assert.ok(applyAction(single, { type: 'configure', id: 'db-1', key: 'batch', value: 'grouped' }).ok);
+    const batch = evaluate(single.graph, input, id);
+    assert.equal(batch.passed, true);
+    const sharded = build('shards', input, id);
+    assert.ok(applyAction(sharded, { type: 'configure', id: 'cache-1', key: 'ttl', value: 30 }).ok);
+    const spread = evaluate(sharded.graph, input, id);
+    assert.equal(spread.passed, true);
+    assert.ok(spread.metrics.p95 < batch.metrics.p95);
+    assert.ok(spread.metrics.monthlyCost > batch.metrics.monthlyCost);
+    assert.equal(spread.metrics.attempted, batch.metrics.attempted);
+  }
+});
+
+test('sandbox traffic, budget and settings persist through retry without changing campaign workload', () => {
+  const fields = { baseline: 400, burst: 900, writes: 20, budget: 150 };
+  const settings = sandboxSettings(fields);
+  assert.equal(sandboxSettings({ ...fields, writes: 101 }), null);
+  const state = reset(mission.seed, undefined, sandbox, settings);
+  assert.ok(applyAction(state, { type: 'start' }).ok);
+  tick(state, 20);
+  assert.ok(applyAction(state, { type: 'inject', id: 'db-1' }).ok);
+  tick(state, 20);
+  assert.ok(observe(state).metrics.errors > 0);
+  assert.equal(observe(state).peakWrites, 180);
+  assert.ok(applyAction(state, { type: 'submit' }).ok);
+  assert.equal(state.result.budget, 150);
+  assert.equal(state.result.passed, true);
+  assert.ok(applyAction(state, { type: 'retry', keep: true }).ok);
+  assert.deepEqual(state.run.settings, settings);
+  assert.equal(workloadAt(mission.burstStart, 'launch').rate, 4600);
+  const legacy = newSave();
+  legacy.graph.nodes.find(({ type }) => type === 'db').config = { reads: 'safe' };
+  assert.deepEqual(parseSave(JSON.stringify(legacy)).graph.nodes.find(({ type }) => type === 'db').config,
+    { reads: 'safe', disk: 32, batch: 'individual' });
+});
 
 test('baseline overload and request conservation', () => {
   const graph = startGraph();

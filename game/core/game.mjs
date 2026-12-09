@@ -1,5 +1,5 @@
-import { connectionPlan, costOf, mission, models, nodeSettings, options, startGraph, validateGraph } from './mission.mjs';
-import { createRun, evaluate, findBottleneck, log, reconfigure, scoreShift, stepRun, summarize } from './simulation.mjs';
+import { campaignEntry, connectionPlan, costOf, mission, models, nodeSettings, options, startGraph, storageSizing, validateGraph } from './mission.mjs';
+import { createRun, evaluate, findBottleneck, log, reconfigure, scoreShift, stepRun, summarize, workloadAt } from './simulation.mjs';
 import { onCall, onCallGraph, orderReserve } from './on-call.mjs';
 
 export const editableTypes = ['lb', 'app', 'cache', 'db', 'replica', 'shard'];
@@ -7,10 +7,10 @@ const maxNodes = 16;
 const positions = { traffic: [14, 44], lb: [29, 44], app: [47, 44], cache: [67, 19],
   db: [80, 44], replica: [84, 76], shard: [64, 72] };
 
-export function reset(seed = mission.seed, graph = startGraph(), variant = 'launch') {
+export function reset(seed = mission.seed, graph = startGraph(), variant = 'launch', settings) {
   seed = (seed >>> 0) || mission.seed;
   if (variant === onCall.variant) graph = onCallGraph();
-  return { seed, variant, graph: structuredClone(graph), mode: 'ready', run: createRun(graph, seed, variant),
+  return { seed, variant, graph: structuredClone(graph), mode: 'ready', run: createRun(graph, seed, variant, settings),
     result: null, actions: [] };
 }
 
@@ -105,7 +105,7 @@ export function applyAction(state, action) {
   const reject = (error) => ({ ok: false, error });
   if (!action || typeof action.type !== 'string') return reject('badAction');
   if (action.type === 'retry') {
-    Object.assign(state, reset(state.seed, action.keep ? state.graph : startGraph(), state.variant));
+    Object.assign(state, reset(state.seed, action.keep ? state.graph : startGraph(), state.variant, state.run.settings));
     return { ok: true };
   }
   if (action.type === 'reserve' && state.run.shift) {
@@ -117,13 +117,13 @@ export function applyAction(state, action) {
   if (action.type === 'revise' && state.mode === 'result') {
     const { graphCheck, pressure } = state.result;
     const id = graphCheck.issues[0]?.id ?? pressure[0]?.[0];
-    Object.assign(state, reset(state.seed, state.graph, state.variant), { mode: 'paused' });
+    Object.assign(state, reset(state.seed, state.graph, state.variant, state.run.settings), { mode: 'paused' });
     return { ok: true, id };
   }
   if (state.mode === 'result') return reject('retryFirst');
   if (action.type === 'start' || action.type === 'resume') {
     if (state.mode === 'running') return reject('alreadyRunning');
-    if (state.run.tick >= mission.ticks) state.run = createRun(state.graph, state.seed, state.variant);
+    if (state.run.tick >= mission.ticks) state.run = createRun(state.graph, state.seed, state.variant, state.run.settings);
     state.mode = 'running';
     return record(state, action);
   }
@@ -134,7 +134,7 @@ export function applyAction(state, action) {
   }
   if (action.type === 'submit') {
     if (state.mode === 'ready') return reject('startFirst');
-    state.result = evaluate(state.graph, state.seed, state.variant);
+    state.result = evaluate(state.graph, state.seed, state.variant, state.run.settings);
     state.mode = 'result';
     return record(state, action);
   }
@@ -157,8 +157,13 @@ export function applyAction(state, action) {
 }
 
 export function observe(state) {
+  const profile = state.run.settings ?? campaignEntry(state.variant).definition;
+  const graphCheck = validateGraph(state.graph, profile.sharedKeyspace || profile.splitTargets);
+  const peak = workloadAt(mission.burstStart, state.variant, state.run.settings);
   return { clock: Math.min(mission.ticks, state.run.tick) / 10, cost: costOf(state.graph), metrics: summarize(state.run, Boolean(state.run.shift)),
-    bottleneck: findBottleneck(state.run), graphCheck: validateGraph(state.graph, state.variant === 'partner-import'), health: state.run.health,
+    budget: profile.budget ?? mission.budget, peakWrites: peak.rate * peak.writeFraction,
+    storage: profile.storage && storageSizing(state.graph, graphCheck, profile.storage),
+    bottleneck: findBottleneck(state.run), graphCheck, health: state.run.health,
     series: state.run.series, logs: state.run.logs };
 }
 
@@ -173,8 +178,9 @@ export function restoreGraph(input) {
       !new RegExp(`^${type}-[1-9][0-9]?$`).test(id) || graph.nodes.some((node) => node.id === id) ||
       coordinate(x) !== x || coordinate(y, 12, 88) !== y || !config || typeof config !== 'object') return null;
     const settings = Object.entries(options[type]);
-    if (settings.some(([key, values]) => !values.includes(config[key]))) return null;
-    graph.nodes.push({ id, type, x, y, config: Object.fromEntries(settings.map(([key]) => [key, config[key]])) });
+    const normalized = type === 'db' ? { disk: 32, batch: 'individual', ...config } : config;
+    if (settings.some(([key, values]) => !values.includes(normalized[key]))) return null;
+    graph.nodes.push({ id, type, x, y, config: Object.fromEntries(settings.map(([key]) => [key, normalized[key]])) });
   }
   if (graph.nodes.filter((node) => node.type === 'traffic').length !== 1) return null;
   for (const edge of input.edges) {

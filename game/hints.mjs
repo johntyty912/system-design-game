@@ -1,4 +1,4 @@
-import { mission, partnerImport } from './core/mission.mjs';
+import { partnerImport } from './core/mission.mjs';
 
 const routeSteps = {
   missingRoute: ['hintRouteNext', 'lb'],
@@ -31,10 +31,17 @@ export function chooseHint(state, observation) {
     const [next, term] = routeSteps[issue.code];
     return { cue: issue.code, next, term, nodeId: issue.id };
   }
-  if (observation.cost > mission.budget) return {
+  if (observation.cost > observation.budget) return {
     cue: 'hintBudget', next: unused.length ? 'hintUnusedNext' : 'hintBudgetNext', term: 'slo',
-    values: { cost: observation.cost, budget: mission.budget, unused: unused.length },
+    values: { cost: observation.cost, budget: observation.budget, unused: unused.length },
   };
+  if (observation.storage && !observation.storage.fits) return {
+    cue: 'hintDisk', next: 'hintDiskNext', term: 'retention',
+    nodeId: observation.storage.disks.find(({ required, size }) => required > size)?.id,
+  };
+  if (variant === 'batch-window' && (mode === 'ready' || !metrics.attempted || type === 'db' || result?.checks.creates === false)) {
+    return { cue: 'hintBatch', next: 'hintBatchNext', term: 'batch', nodeId: type === 'db' ? id : undefined };
+  }
   if (variant === 'partner-import' && (mode === 'ready' || !metrics.attempted ||
     ['db', 'shard', 'replica'].includes(type) || (!type && result?.checks.creates === false))) {
     return { cue: 'hintWrites', next: 'hintWritesNext', term: 'shardKey',
