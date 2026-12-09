@@ -1,7 +1,7 @@
-import { costOf, groups, mission, models, validateGraph } from './mission.mjs';
+import { costOf, groups, mission, models, partnerImport, validateGraph } from './mission.mjs';
 
 const counters = () => ({ attempted: 0, admitted: 0, completed: 0, failed: 0, rejected: 0, timedOut: 0,
-  stale: 0, duplicate: 0, creates: 0, redirects: 0, hits: 0, lookups: 0, histogram: {} });
+  stale: 0, duplicate: 0, createAttempts: 0, creates: 0, redirects: 0, hits: 0, lookups: 0, histogram: {} });
 const byStage = (a, b) => groups[a.type] - groups[b.type] || a.id.localeCompare(b.id, 'en');
 const inflight = (runtime) => runtime?.queue.reduce((total, cohort) => total + cohort.count, 0) ?? 0;
 
@@ -89,11 +89,14 @@ function split(cohort, targets, runtime, send) {
 
 export function workloadAt(tick, variant) {
   const burst = tick >= mission.burstStart && tick < mission.burstEnd;
-  const baseline = mission.workload.baseline;
+  const peak = variant === 'partner-import' ? partnerImport : {
+    burst: mission.workload.burst,
+    burstWriteFraction: variant === 'write-surge' ? 0.19 : mission.workload.writeFraction,
+  };
   return {
     label: tick < mission.warmup ? 'warmup' : burst ? 'burst' : tick >= mission.burstEnd ? 'recovery' : 'steady',
-    rate: burst ? mission.workload.burst : baseline,
-    writeFraction: burst && variant === 'write-surge' ? 0.19 : mission.workload.writeFraction,
+    rate: burst ? peak.burst : mission.workload.baseline,
+    writeFraction: burst ? peak.burstWriteFraction : mission.workload.writeFraction,
   };
 }
 
@@ -225,6 +228,7 @@ export function stepRun(run, graph, generate = true) {
   if (generate) arrivals(run, workload, (cohort) => {
     if (!cohort.count) return;
     count(run, cohort, 'attempted');
+    if (cohort.kind === 'create') count(run, cohort, 'createAttempts');
     add(run, next.get(traffic.id)[0], cohort, true);
   });
   const health = {};
@@ -271,6 +275,8 @@ export function stepRun(run, graph, generate = true) {
     const origin = current.baseline;
     current.demand = run.totals.attempted - origin.attempted;
     current.completed = run.totals.completed - origin.completed;
+    current.createAttempts = run.totals.createAttempts - origin.createAttempts;
+    current.creates = run.totals.creates - origin.creates;
     current.errors = lost(run.totals) - lost(origin);
     current.queue = Object.values(health).reduce((sum, data) => sum + data.queue, 0);
     current.hits = run.totals.hits - origin.hits;
@@ -331,6 +337,8 @@ export function summarize(run, graded = false) {
       .reduce((count, group) => count + group.count, 0), 0);
   return { ...totals, inFlight, errors: lost(value),
     successRate: value.attempted ? value.completed / value.attempted : null,
+    createSuccess: value.createAttempts ? value.creates / value.createAttempts : null,
+    redirectSuccess: value.attempted > value.createAttempts ? value.redirects / (value.attempted - value.createAttempts) : null,
     p50: percentile(histogram, value.completed, 0.50),
     p95: percentile(histogram, value.completed, 0.95),
     p99: percentile(histogram, value.completed, 0.99),
@@ -340,7 +348,8 @@ export function summarize(run, graded = false) {
 }
 
 export function evaluate(graph, seed, variant = 'launch') {
-  const graphCheck = validateGraph(graph);
+  const splitTargets = variant === 'partner-import';
+  const graphCheck = validateGraph(graph, splitTargets);
   const run = createRun(graph, seed, variant);
   const pressure = {};
   for (let index = 0; index < mission.ticks; index += 1) {
@@ -355,6 +364,10 @@ export function evaluate(graph, seed, variant = 'launch') {
     budget: metrics.monthlyCost <= mission.budget,
     latency: metrics.p95 !== null && metrics.p95 <= mission.maxP95,
     success: metrics.successRate >= mission.minSuccess,
+    ...(splitTargets ? {
+      creates: metrics.createSuccess >= mission.minSuccess,
+      redirects: metrics.redirectSuccess >= mission.minSuccess,
+    } : {}),
     unique: run.totals.duplicate === 0,
     fresh: run.totals.stale === 0,
     accounting: metrics.attempted === metrics.completed + metrics.errors && !metrics.inFlight,

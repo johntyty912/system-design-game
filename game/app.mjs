@@ -1,6 +1,6 @@
-import { applyAction, editableTypes, observe, reset, tick, variants } from './core/game.mjs';
-import { connectionPlan, mission, models, options } from './core/mission.mjs';
-import { loadSave, newSave, parseSave, saveSizeLimit, writeSave } from './core/save.mjs';
+import { applyAction, editableTypes, observe, reset, tick } from './core/game.mjs';
+import { campaign, connectionPlan, mission, models, options, partnerImport } from './core/mission.mjs';
+import { loadSave, missionUnlocked, newSave, parseSave, saveSizeLimit, writeSave } from './core/save.mjs';
 import { workloadAt } from './core/simulation.mjs';
 import { createBoard, glyph } from './board.mjs';
 import { paintMachine } from './factory-art.mjs';
@@ -119,6 +119,8 @@ function rememberResult() {
   save.history.attempts += 1;
   save.history.wins += Number(result.passed);
   save.history.best = Math.max(save.history.best, result.score);
+  if (result.passed && campaign.some(({ variant }) => variant === result.variant) &&
+    !save.history.cleared.includes(result.variant)) save.history.cleared.push(result.variant);
   persist();
 }
 
@@ -134,7 +136,6 @@ function selectNode(id) {
 
 function applyLanguage() {
   document.documentElement.lang = language;
-  document.title = translate('title') + ' · ' + translate('missionTitle');
   document.querySelectorAll('[data-copy]').forEach((element) => { element.textContent = translate(element.dataset.copy); });
   document.querySelector('.brand [data-ga-copy]').textContent = translate('title');
   $('locale').textContent = language === 'en' ? '繁中' : 'EN';
@@ -144,12 +145,21 @@ function applyLanguage() {
   $('zoom-reset').setAttribute('aria-label', translate('zoomReset'));
 }
 
+const campaignTitle = (variant) => variant === 'partner-import' ? 'partnerTitle' : 'missionTitle';
+
 function render() {
-  const { graph, mode, result } = state();
+  const { graph, mode, result, variant } = state();
   const editable = ['running', 'paused'].includes(mode);
   const observation = observe(state());
   const root = document.documentElement;
   root.dataset.gaState = mode === 'running' ? 'playing' : mode === 'result' ? 'ended' : mode;
+  $('mission-number').textContent = translate(variant === 'partner-import' ? 'partnerNumber' : 'missionNumber');
+  $('mission-title').textContent = translate(campaignTitle(variant));
+  $('mission-goal').textContent = translate(variant === 'partner-import' ? 'partnerGoal' : 'goal');
+  document.title = translate('title') + ' · ' + $('mission-title').textContent;
+  $('write-metric').hidden = variant !== 'partner-import';
+  if ($('write-metric').hidden && metric === 'writes') metric = 'traffic';
+  updateMetricTabs();
   const rank = save.history.wins ? 'infra' : 'junior';
   $('rank').textContent = translate(rank);
   $('rank').title = translate('attempts', { n: save.history.attempts }) + ' · ' + translate('highScore', { n: save.history.best });
@@ -194,14 +204,16 @@ function renderInspector(observation) {
   $('inspector-title').textContent = translate(node ? 'inspector' : 'inspection');
   $('brief').hidden = !node;
   if (!node) {
-    $('inspection').innerHTML = `<p class="brief-copy">${t('intro')}</p>
-      <ol class="brief-steps"><li>${t('step1')}</li><li>${t('step2')}</li><li>${t('step3')}</li></ol>
+    const partner = variant === 'partner-import';
+    const brief = partner ? ['partnerIntro', 'partnerStep1', 'partnerStep2'] : ['intro', 'step1', 'step2'];
+    $('inspection').innerHTML = `<p class="brief-copy">${t(brief[0])}</p>
+      <ol class="brief-steps"><li>${t(brief[1], { rate: format(partnerImport.burst), percent: partnerImport.burstWriteFraction * 100 })}</li><li>${t(brief[2])}</li><li>${t('step3')}</li></ol>
       <p class="callout">${t('scope')}</p>
       <div id="brief-pressure"></div>
       <details class="inspect-group"><summary>${t('endpoint')}</summary><p class="brief-copy">${t('endpointCopy')}</p></details>
       <details class="inspect-group"><summary>${t('scenario')}</summary>
-        <label class="inspect-field">${t('scenario')} <select id="variant" ${mode === 'ready' ? '' : 'disabled'}>${
-          variants.map((entry) => option(entry, translate(entry), variant)).join('')}</select></label>
+        ${partner ? '' : `<label class="inspect-field">${t('scenario')} <select id="variant" ${mode === 'ready' ? '' : 'disabled'}>${
+          ['launch', 'write-surge'].map((entry) => option(entry, translate(entry), variant)).join('')}</select></label>`}
         <div class="inspect-controls"><span class="brief-copy">${t('seed', { n: seed })}</span>
           ${button('seed', 'nextSeed', mode !== 'ready')}</div>
       </details>`;
@@ -310,7 +322,10 @@ function showResult(result) {
   const panel = $('results');
   const { passed, metrics, checks, score, pressure, collisions, staleReads, graphCheck } = result;
   const issue = graphCheck.issues[0];
-  const hint = !checks.unique ? 'debriefIds' : !checks.fresh ? 'debriefLag' : passed ? 'debriefWin' : 'debriefFail';
+  const partner = result.variant === 'partner-import';
+  const nextMission = passed && result.variant === 'launch';
+  const hint = !checks.unique ? 'debriefIds' : !checks.fresh ? 'debriefLag' : passed ?
+    (partner ? 'partnerCleared' : 'debriefWin') : checks.creates === false ? 'partnerDebrief' : 'debriefFail';
   panel.innerHTML = `
     <span class="result-kicker">${t('testWindow')}</span>
     <h2 id="result-title">${t(passed ? 'pass' : 'fail')}</h2>
@@ -320,12 +335,15 @@ function showResult(result) {
     <p class="result-stats">${t('score', { n: score })} · $${metrics.monthlyCost} · ${ratio(metrics.successRate)} · ${
       metrics.p95 == null ? '—' : metrics.p95 + ' ms'}</p>
     <p class="result-stats">${t('resultCounts', { attempted: format(metrics.attempted), completed: format(metrics.completed), errors: format(metrics.errors) })}</p>
+    ${partner ? `<p class="result-stats">${t('writeCounts', { completed: format(metrics.creates), attempted: format(metrics.createAttempts),
+      success: ratio(metrics.createSuccess), redirects: ratio(metrics.redirectSuccess) })}</p>` : ''}
     <p class="result-stats">${t('integrityCounts', { duplicates: format(collisions), stale: format(staleReads) })}</p>
     <ul class="result-checks">${Object.entries(checks).map(([key, value]) =>
       `<li data-passed="${value}"><span>${t(value ? 'passed' : 'failed')}</span> · ${t('check' + key[0].toUpperCase() + key.slice(1))}</li>`).join('')}</ul>
     <label class="reflect">${t('reflection')}<textarea id="reflection" maxlength="1000" placeholder="${t('reflectionHint')}">${escapeHtml(save.history.reflection)}</textarea></label>
     <div class="result-controls">
-      <button class="primary" data-result="revise" data-ga-ui="restart" autofocus>${t('revise')}</button>
+      ${nextMission ? `<button class="primary" data-result="next" autofocus>${t('nextMission')}</button>` : ''}
+      <button ${nextMission ? '' : 'class="primary" autofocus'} data-result="revise" data-ga-ui="restart">${t('revise')}</button>
       <button data-result="fresh">${t('restartFresh')}</button>
       <button data-result="note">${t('keepReflection')}</button>
     </div>`;
@@ -383,18 +401,51 @@ function setScenario(seed, variant) {
   persist();
 }
 
+function enterMission(variant) {
+  if (!missionUnlocked(variant, save.history.cleared)) return;
+  const entry = campaign.find((item) => item.variant === variant);
+  selected = null;
+  linking = null;
+  setScenario(entry.definition.seed, variant);
+  $('start').focus();
+}
+
+$('campaign').addEventListener('click', () => {
+  const current = state().variant === 'write-surge' ? 'launch' : state().variant;
+  $('campaign-missions').innerHTML = campaign.map(({ variant }, index) => {
+    const unlocked = missionUnlocked(variant, save.history.cleared);
+    const status = save.history.cleared.includes(variant) ? 'missionCleared' : unlocked ? 'missionOpen' : 'missionLocked';
+    return `<button type="button" data-campaign-mission="${variant}" ${unlocked ? '' : 'disabled'}>
+      <span class="chapter">0${index + 1}</span> <strong>${t(campaignTitle(variant))}</strong>
+      <span class="mission-status">${t(variant === current ? 'missionCurrent' : status)}</span>
+    </button>`;
+  }).join('');
+  $('campaign-dialog').showModal();
+});
+$('close-campaign').addEventListener('click', () => $('campaign-dialog').close());
+$('campaign-missions').addEventListener('click', (event) => {
+  const variant = event.target.closest('[data-campaign-mission]')?.dataset.campaignMission;
+  if (!variant) return;
+  $('campaign-dialog').close();
+  enterMission(variant);
+});
+
 function resetWithGraph(seed, graph, variant) {
   nextReset = { graph, variant };
   try { kernel.api.reset(seed); } finally { nextReset = undefined; }
 }
 
-$('metric-tabs').addEventListener('click', (event) => {
-  metric = event.target.closest('[data-metric]')?.dataset.metric ?? metric;
+function updateMetricTabs() {
   $('metric-tabs').querySelectorAll('button').forEach((item) => {
     const active = item.dataset.metric === metric;
     item.classList.toggle('active', active);
     item.setAttribute('aria-pressed', active);
   });
+}
+
+$('metric-tabs').addEventListener('click', (event) => {
+  metric = event.target.closest('[data-metric]')?.dataset.metric ?? metric;
+  updateMetricTabs();
   renderMetrics();
 });
 $('locale').addEventListener('click', () => {
@@ -411,6 +462,7 @@ $('results').addEventListener('click', (event) => {
   save.history.reflection = $('reflection').value.slice(0, 1000);
   persist();
   if (choice === 'note') announce(translate('reflectSaved'));
+  else if (choice === 'next') enterMission('partner-import');
   else if (choice === 'revise') dispatch({ type: 'revise' });
   else retry(false);
 });

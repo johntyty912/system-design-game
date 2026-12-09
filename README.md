@@ -16,6 +16,7 @@ Open [the local game](http://127.0.0.1:4173/). The preview runs on loopback with
 2. Select a component to inspect utilization, configure it or manage connections. The palette adds capacity. To insert a load balancer, wire it to an app, then select it as the traffic source’s destination and choose **Replace route**.
 3. Drag components to arrange the board or use the inspector’s move buttons. Tab to nodes and press Enter to select them. The inspector connects them through an ordinary destination selector. Alt+Arrow moves the focused node. Drag the blank grid to pan, or reset the view with the zoom percentage button.
 4. Pause to inspect the latest metrics, or submit the design. The report uses fixed incoming demand and a fresh graph with an 8-second warm-up. **Revise this design** keeps the graph editable with the drill paused and opens the component flagged by the report when one is available.
+5. Clear Short-link launch to unlock **Partner import** in **Campaign**. Bring the same build into a write-heavy surge and compare attempted and completed creates in the Writes chart.
 
 Traditional Chinese (Hong Kong) is the default. Select **EN** to switch. The workbench supports desktop and tablet layouts. Phone layouts are exploratory. Saves preserve the graph, locale, seed, best score, attempt history and design note, with file export and import in the header. Reload resumes from the ready state for the saved graph.
 

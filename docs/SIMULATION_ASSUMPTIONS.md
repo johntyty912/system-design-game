@@ -25,3 +25,9 @@ Prices are fixed fictional monthly USD. Capacity values expose the relationship 
 - **IDs.** The default assumes disjoint counters allocated per app. When using local counters, each app starts at the same value, so the simulator can count overlapping sequential IDs without storing every row. Counted collisions reject the affected creates. Storage rows and real HTTP endpoints are represented in the brief and simulation.
 
 Pass requires valid reachable routes, cost ≤ $500 per month, p95 ≤ 200 ms and ≥99.9% successful requests. Any stale read, ID collision or unreconciled request fails the run. Uniqueness and freshness include the warm-up window. Reflection is stored as a player note. The score measures the architecture and measured results.
+
+## Partner import
+
+The second campaign mission uses 4,800 req/s at the nominal peak, with 30% creates during the same 14–22 s window. Estimated write demand is 1,440 req/s before jitter, beyond one primary’s 1,000 operations/s capacity. It applies the same cost and latency limits and grades create and redirect success separately at ≥99.9%. The Writes chart compares attempted and completed creates over the drill.
+
+All reachable apps must use one consistent short-code keyspace. A direct primary represents one keyspace. Shard routers are equivalent when they use the same partition key and the same sorted list of primaries. This topology check represents consistent lookup and write placement in the cohort model. The mission keeps the player’s design from Short-link launch so they can compare the same architecture under the changed request mix.

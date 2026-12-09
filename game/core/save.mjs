@@ -1,12 +1,17 @@
-import { restoreGraph, variants } from './game.mjs';
-import { mission, startGraph } from './mission.mjs';
+import { restoreGraph } from './game.mjs';
+import { campaign, mission, startGraph, variants } from './mission.mjs';
 
 export const saveKey = 'system-design-tycoon.save';
 export const saveSizeLimit = 64 * 1024;
 
 export function newSave() {
   return { version: 1, graph: startGraph(), seed: mission.seed, variant: 'launch', locale: 'zh-HK',
-    history: { attempts: 0, best: 0, wins: 0, reflection: '' } };
+    history: { attempts: 0, best: 0, wins: 0, reflection: '', cleared: [] } };
+}
+
+export function missionUnlocked(variant, cleared) {
+  const entry = campaign.find((item) => item.variant === variant);
+  return Boolean(entry && (!entry.prerequisite || cleared.includes(entry.prerequisite)));
 }
 
 export function parseSave(text) {
@@ -21,8 +26,12 @@ export function parseSave(text) {
     !Number.isSafeInteger(history.wins) || history.wins < 0 || history.wins > history.attempts ||
     !Number.isInteger(history.best) || history.best < 0 || history.best > 100 ||
     typeof history.reflection !== 'string' || history.reflection.length > 1000) return null;
+  const cleared = Object.hasOwn(history, 'cleared') ? history.cleared : history.wins > 0 ? ['launch'] : [];
+  if (!Array.isArray(cleared) || cleared.length > history.wins || new Set(cleared).size !== cleared.length ||
+    !cleared.every((id) => missionUnlocked(id, cleared)) ||
+    (variant === 'partner-import' && !missionUnlocked(variant, cleared))) return null;
   return { version: 1, graph, seed, variant, locale,
-    history: { attempts: history.attempts, best: history.best, wins: history.wins, reflection: history.reflection } };
+    history: { attempts: history.attempts, best: history.best, wins: history.wins, reflection: history.reflection, cleared: [...cleared] } };
 }
 
 export function loadSave(storage) {

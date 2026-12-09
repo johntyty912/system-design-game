@@ -2,7 +2,6 @@ import { connectionPlan, costOf, mission, models, nodeSettings, options, startGr
 import { createRun, evaluate, findBottleneck, log, reconfigure, stepRun, summarize } from './simulation.mjs';
 
 export const editableTypes = ['lb', 'app', 'cache', 'db', 'replica', 'shard'];
-export const variants = ['launch', 'write-surge'];
 const maxNodes = 16;
 const positions = { traffic: [14, 44], lb: [29, 44], app: [47, 44], cache: [67, 19],
   db: [80, 44], replica: [84, 76], shard: [64, 72] };
@@ -148,7 +147,7 @@ export function applyAction(state, action) {
 
 export function observe(state) {
   return { clock: Math.min(mission.ticks, state.run.tick) / 10, cost: costOf(state.graph), metrics: summarize(state.run),
-    bottleneck: findBottleneck(state.run), graphCheck: validateGraph(state.graph), health: state.run.health,
+    bottleneck: findBottleneck(state.run), graphCheck: validateGraph(state.graph, state.variant === 'partner-import'), health: state.run.health,
     series: state.run.series, logs: state.run.logs };
 }
 

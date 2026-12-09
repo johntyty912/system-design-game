@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { applyAction, observe, reset, tick, restoreGraph } from '../game/core/game.mjs';
-import { mission, startGraph, validateGraph } from '../game/core/mission.mjs';
-import { createRun, evaluate, stepRun, summarize } from '../game/core/simulation.mjs';
-import { newSave, parseSave } from '../game/core/save.mjs';
+import { mission, partnerImport, startGraph, validateGraph } from '../game/core/mission.mjs';
+import { createRun, evaluate, stepRun, summarize, workloadAt } from '../game/core/simulation.mjs';
+import { missionUnlocked, newSave, parseSave } from '../game/core/save.mjs';
 import { build } from './designs.mjs';
 
 test('baseline overload and request conservation', () => {
@@ -161,4 +161,44 @@ test('versioned saves reject malformed and unsupported input', () => {
   assert.equal(parseSave('{'), null);
   assert.equal(restoreGraph({ ...original.graph, nodes: [null] }), null);
   assert.equal(restoreGraph({ ...original.graph, edges: [['traffic-1', 'db-1']] }), null);
+});
+
+test('partner import grades write capacity independently on fixed demand', () => {
+  const peak = workloadAt(mission.burstStart, 'partner-import');
+  assert.equal(peak.rate * peak.writeFraction, 1440);
+  for (const seed of [partnerImport.seed, partnerImport.seed + 1, partnerImport.seed + 2]) {
+    const cache = evaluate(build('cache', seed).graph, seed, 'partner-import');
+    const replicas = evaluate(build('replicas', seed).graph, seed, 'partner-import');
+    const state = build('shards', seed);
+    const balanced = evaluate(state.graph, seed, 'partner-import');
+    applyAction(state, { type: 'configure', id: 'shard-1', key: 'key', value: 'campaign' });
+    const hot = evaluate(state.graph, seed, 'partner-import');
+    assert.equal(cache.checks.creates, false);
+    assert.equal(replicas.checks.creates, false);
+    assert.equal(hot.checks.creates, false);
+    assert.equal(cache.metrics.createAttempts, balanced.metrics.createAttempts);
+    assert.equal(balanced.metrics.attempted, balanced.metrics.creates + balanced.metrics.redirects);
+    assert.equal(balanced.metrics.monthlyCost, 485);
+    assert.equal(balanced.passed, true);
+  }
+});
+
+test('partner import rejects split short-code keyspaces', () => {
+  const state = build('shards', partnerImport.seed);
+  assert.equal(applyAction(state, { type: 'connect', from: 'app-3', to: 'db-2', replace: true }).ok, true);
+  const result = evaluate(state.graph, state.seed, 'partner-import');
+  assert.equal(result.checks.topology, false);
+  assert.deepEqual(result.graphCheck.issues, [{ code: 'splitKeyspace', id: 'app-3' }]);
+});
+
+test('campaign unlocks migrate older wins and survive save round trips', () => {
+  const save = newSave();
+  assert.equal(missionUnlocked('partner-import', save.history.cleared), false);
+  assert.equal(parseSave(JSON.stringify({ ...save, variant: 'partner-import' })), null);
+  const old = { ...save, history: { attempts: 2, wins: 1, best: 87, reflection: 'Keep the graph' } };
+  const migrated = parseSave(JSON.stringify(old));
+  assert.deepEqual(migrated.history.cleared, ['launch']);
+  assert.equal(missionUnlocked('partner-import', migrated.history.cleared), true);
+  const cleared = { ...migrated, variant: 'partner-import', history: { ...migrated.history, wins: 2, cleared: ['launch', 'partner-import'] } };
+  assert.deepEqual(parseSave(JSON.stringify(cleared)), cleared);
 });

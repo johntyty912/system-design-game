@@ -163,6 +163,9 @@ dialog::backdrop { background: #0b0b12a8; backdrop-filter: blur(3px); }
 dialog p { color: var(--muted); margin: 7px 0; }
 dialog h2 { margin: 4px 0 6px; font-size: 1.6rem; line-height: 1.2; }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; }
+.campaign-missions { display: grid; gap: 8px; margin-top: 12px; }
+.campaign-missions button { display: flex; gap: 10px; align-items: center; min-height: 48px; text-align: start; }
+.mission-status { margin-inline-start: auto; color: var(--muted); font-size: .82rem; }
 .result-kicker { color: var(--highlight); font: .78rem var(--mono); }
 .result-checks { display: grid; gap: 5px 11px; grid-template-columns: 1fr 1fr; list-style: none; padding: 0; margin: 12px 0; }
 .result-checks li { padding: 7px; border: 1px solid var(--line); border-radius: 5px; font-size: .8rem; }

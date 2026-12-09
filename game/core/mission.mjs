@@ -25,6 +25,21 @@ export const mission = {
   objectives: ['bottleneck', 'read-offload', 'unique-ids', 'fixed-slo'],
 };
 
+export const partnerImport = {
+  id: 'partner-import',
+  seed: 700101,
+  burst: 4800,
+  burstWriteFraction: 0.3,
+  objectives: ['estimate-peak-writes', 'single-keyspace', 'partition-writes', 'per-operation-slo'],
+};
+
+export const campaign = [
+  { variant: 'launch', definition: mission },
+  { variant: 'partner-import', definition: partnerImport, prerequisite: 'launch' },
+];
+
+export const variants = ['launch', 'write-surge', 'partner-import'];
+
 export const options = {
   traffic: {},
   lb: { routing: ['balanced', 'sticky'] },
@@ -59,11 +74,12 @@ export function costOf(graph) {
   return graph.nodes.reduce((total, node) => total + models[node.type].cost, 0);
 }
 
-export function validateGraph(graph) {
+export function validateGraph(graph, sharedKeyspace = false) {
   const issues = [];
   const byId = new Map(graph.nodes.map((node) => [node.id, node]));
   const traffic = graph.nodes.find((node) => node.type === 'traffic');
   const visited = new Set();
+  let keyspace;
   function visit(id) {
     if (visited.has(id)) return;
     visited.add(id);
@@ -71,7 +87,17 @@ export function validateGraph(graph) {
     const targets = graph.edges.filter(([from]) => from === id).map(([, to]) => byId.get(to));
     if (['traffic', 'lb', 'shard'].includes(node.type) && !targets.length) issues.push({ code: 'missingRoute', id });
     if (node.type === 'shard' && targets.length === 1) issues.push({ code: 'singleShard', id });
-    if (node.type === 'app' && !targets.some((target) => target.type !== 'cache')) issues.push({ code: 'missingStorage', id });
+    if (node.type === 'app') {
+      const storage = targets.find((target) => target.type !== 'cache');
+      if (!storage) issues.push({ code: 'missingStorage', id });
+      else if (sharedKeyspace) {
+        const backing = storage.type === 'shard'
+          ? JSON.stringify([storage.config.key, graph.edges.filter(([from]) => from === storage.id).map(([, to]) => to).sort()])
+          : storage.id;
+        keyspace ??= backing;
+        if (backing !== keyspace) issues.push({ code: 'splitKeyspace', id });
+      }
+    }
     targets.forEach((child) => visit(child.id));
   }
   visit(traffic.id);

@@ -40,8 +40,16 @@ An automated replay of the original checkpoint found that **Revise this design**
 
 The [updated checkpoint](http://127.0.0.1:64686/) is revision `6d80545334b5cd3a3a5da1c837a76aa3333ff89ad8201ef871b74e28bbfe9d58` at build `sha256:8f1f47064910bb3a96787c7b78267ac89389fae9908073ed7203ae2c9e32df80`. All ten engine tests, the full Chromium playthrough, and Game-Anything’s launch, render, input and restart checks passed on this candidate. The original frozen checkpoint is available for comparison. No owner gameplay observations have been recorded yet.
 
+## Campaign challenge 02
+
+Partner import unlocks after clearing Short-link launch. The campaign switch keeps the player’s graph and restarts the drill with the selected mission’s seed. Existing saves with a recorded win qualify for the unlock. The new challenge introduces a 30% create mix at peak, a separate Writes chart, an explicit keyspace consistency check and per-operation success targets.
+
+At seed 700101, the original cache design completed 12,254 of 16,053 creates and missed both operation targets. A partitioned design completed all 83,407 requests at 100 ms p95 for $485 per modeled month. The cache-only, replica-only and hot-partition designs missed the write target on three tested seeds. The campaign coverage audit maps two new partial topics and additional sharding evidence. Full storage estimates and batching are pending.
+
+Build `sha256:3186ff3a2b74f14a5983d7b9113bff6facff4aecc10d348eb510eb972826ae72` passed 13 engine tests, the Chromium playthrough of both missions including unlock and save reload, the coverage audit, and Game-Anything’s launch, render, input and restart checks. The [live local preview](http://127.0.0.1:4173/) offers the updated campaign. The owner asked to continue after the previous revision. Detailed playtest observations and a formal greybox verdict are pending.
+
 ## Next milestones
 
 1. Record the owner’s first-play observations and verdict against the greybox revision.
 2. Address observed issues and capture independent visual, playability and rule-fidelity evidence.
-3. Build Academy exercises for requirement gathering and API/data modelling, then map their gameplay and verification back to the curriculum.
+3. Extend the Academy with storage sizing and API/data modelling, then map its gameplay and verification back to the curriculum.

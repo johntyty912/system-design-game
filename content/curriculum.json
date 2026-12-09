@@ -265,12 +265,12 @@
         "Change the partition key and measure how traffic skew changes shard saturation."
       ],
       "independentReferences": ["https://www.mongodb.com/docs/manual/core/sharding-choose-a-shard-key/"],
-      "missionIds": ["short-link-launch"],
-      "mechanicIds": ["shard-key-skew"],
-      "testIds": ["partition key sensitivity"],
+      "missionIds": ["short-link-launch", "partner-import"],
+      "mechanicIds": ["shard-key-skew", "single-keyspace"],
+      "testIds": ["partition key sensitivity", "partner import grades write capacity independently on fixed demand", "partner import rejects split short-code keyspaces"],
       "implementationStatus": "verified",
       "blocked": false,
-      "evidence": ["tests/simulation.test.mjs: partition key sensitivity"],
+      "evidence": ["tests/simulation.test.mjs: partition key sensitivity and partner import cases", "tests/browser.mjs: sharded partner import clears both targets"],
       "limitations": [
         "Covers skew and hot partitions. Rebalancing, cross-shard transactions and consistent hashing remain future work."
       ]
@@ -350,17 +350,18 @@
       "category": "Core concept",
       "prerequisites": [],
       "objectives": [
-        "Estimate storage and throughput, then reconcile estimates with workload measurements."
+        "Estimate peak write throughput from the request mix and compare this with primary capacity and drill telemetry.",
+        "Estimate storage from object sizes and retention."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["partner-import"],
+      "mechanicIds": ["peak-write-sizing", "per-operation-slo"],
+      "testIds": ["partner import grades write capacity independently on fixed demand"],
+      "implementationStatus": "implemented",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: peak demand and write capacity", "tests/browser.mjs: Writes telemetry and separate campaign targets"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "Peak write throughput is playable. Storage sizing remains pending."
       ]
     },
     {
@@ -1193,17 +1194,18 @@
       "category": "Pattern",
       "prerequisites": [],
       "objectives": [
-        "Separate write partitioning and batching effects under fixed demand."
+        "Partition writes under fixed demand and observe the effect of a hot key.",
+        "Compare the throughput and latency effects of batching."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.mongodb.com/docs/manual/core/sharding-choose-a-shard-key/"],
+      "missionIds": ["partner-import"],
+      "mechanicIds": ["shard-key-skew", "per-operation-slo"],
+      "testIds": ["partner import grades write capacity independently on fixed demand"],
+      "implementationStatus": "implemented",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: distributed writes versus a hot key and read offload"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "Write partitioning is playable. Write batching remains pending."
       ]
     },
     {

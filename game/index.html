@@ -14,6 +14,7 @@
       <span data-ga-copy="title">System Design Tycoon</span></a>
     <div class="top-actions">
       <span class="rank" id="rank"></span>
+      <button id="campaign" class="quiet" data-copy="campaignMenu"></button>
       <button id="locale" class="quiet" data-ga-locale-switch>EN</button>
       <button id="saves" class="quiet" data-copy="saveData"></button>
     </div>
@@ -21,9 +22,9 @@
   <main class="shell">
     <section class="mission">
       <div>
-        <div class="mission-tags"><span class="chapter" data-copy="missionNumber"></span><span id="phase" class="tag"></span></div>
-        <h1 data-ga-copy="subtitle" data-copy="missionTitle"></h1>
-        <p data-ga-goal data-copy="goal"></p>
+        <div class="mission-tags"><span class="chapter" id="mission-number"></span><span id="phase" class="tag"></span></div>
+        <h1 id="mission-title" data-ga-copy="subtitle"></h1>
+        <p id="mission-goal" data-ga-goal></p>
       </div>
       <div class="launch-controls">
         <div class="transport">
@@ -79,6 +80,7 @@
         <h2 class="panel-heading" data-copy="telemetry"></h2>
         <div class="metric-tabs" id="metric-tabs" aria-label="Telemetry">
           <button class="active" data-metric="traffic" data-copy="trafficChart"></button>
+          <button id="write-metric" data-metric="writes" data-copy="writeChart" hidden></button>
           <button data-metric="p95" data-copy="latencyShort"></button>
           <button data-metric="queue" data-copy="queue"></button>
           <button data-metric="cache" data-copy="hitRate"></button>
@@ -99,6 +101,10 @@
     <div role="status" aria-live="polite" id="notice" class="notice" hidden></div>
   </main>
   <dialog id="results" aria-labelledby="result-title"></dialog>
+  <dialog id="campaign-dialog" aria-labelledby="campaign-title">
+    <div class="dialog-head"><h2 id="campaign-title" data-copy="campaignMenu"></h2><button class="icon-button" id="close-campaign" data-copy="close"></button></div>
+    <div id="campaign-missions" class="campaign-missions"></div>
+  </dialog>
   <dialog id="save-dialog" aria-labelledby="save-title">
     <div class="dialog-head"><h2 id="save-title" data-copy="saveData"></h2><button class="icon-button" id="close-saves" data-copy="close"></button></div>
     <p data-copy="saveHint"></p>
