@@ -1,6 +1,6 @@
 # System Design Tycoon / 系統架構工程師
 
-Build a short-link service in the factory campaign and practise individual system design concepts in the Training arcade. Simulations use repeatable traffic profiles and report the results of each decision.
+Build a short-link service in the factory campaign and practise system design across 31 Training arcade games. The game covers 81 original learning objectives with repeatable simulations.
 
 ## Play on Windows
 
@@ -46,12 +46,19 @@ Open [**Training arcade**](http://127.0.0.1:4173/?mode=arcade) to play a concept
 | Shared workbench | Merge character edits and canvas property changes across two disconnected replicas. |
 | Data cluster | Balance shard load, route replica reads and reserve capacity for interactive clients. |
 | Dispatch board | Assign isolated worker pools, prioritize deadlines and respect a dependency graph. |
+| Media edge yard | Tune first-frame delay and image caching, reduce point-query reads and retain current activity revisions. |
+| Discovery studio | Keep a busy feed fresh, deduplicate headlines, match mutual likes and refresh local rankings. |
+| Web signal desk | Schedule a small crawl, stagger price checks and retry delivery without duplicates. |
+| Ledger hall | Close an auction, reserve stock and hand over a lease without accepting a stale write. |
+| Model lab | Watch GPU batches and tune vector search on a map of the candidate cells. |
+| Move relay | Replay out-of-order chess moves and restore both clocks after reconnecting. |
+| Case board | Match a plotted symptom to a published production case, then open its related game. |
 | On-call rush | Dispatch one reserve between apps and read replicas during timed faults. |
 | Incident room | Inspect logs and sampled request paths, name the root cause, and replay a repair across three incidents. |
 | Interview | Ask about demand, integrity and constraints, build a design, and answer the rubric within six minutes. |
 | Sandbox | Configure traffic, create mix and budget, edit an independent factory, and inject drill outages. |
 
-Open **Help** to search the glossary in English or Traditional Chinese. Underlined metrics and component names open the matching term. **Hints** in the inspector and report shows what to check first and lets you reveal a suggested next step. The drill pauses when Help opens.
+Open **Help** from the factory or the arcade to search the glossary in English or Traditional Chinese. Underlined metrics and component names open the matching term. **Hints** in the factory inspector and report shows what to check first and lets you reveal a next step. The drill pauses when Help opens.
 
 **On-call rush** is a [30-second live shift](http://127.0.0.1:4173/?mode=on-call) available from the title area. Watch the two fault warnings and share 11 seconds of reserve time between the spare app and the two read replicas. The shift scores actual service as it happens. Replay the same incident timing or start the next shift for a different schedule. Your best star rating is saved alongside campaign progress.
 
@@ -61,7 +68,7 @@ Traditional Chinese (Hong Kong) is the default. Select **EN** to switch. The wor
 
 ```powershell
 npm test
-npm run coverage
+npm run coverage -- --release
 ```
 
 Browser tests use Playwright from the neighboring Game-Anything installation by default. Point `TYCOON_PLAYWRIGHT` to a different local Playwright module if needed. Use the matching Chromium revision and set `PLAYWRIGHT_BROWSERS_PATH` if it is outside Playwright’s default location.
@@ -73,5 +80,15 @@ node ../my-ai-games/node_modules/game-anything/harness/cli/ga.mjs verify . --det
 ```
 
 On this Windows setup, Game-Anything’s file-identity check failed on Node 22.16.0 and worked on 22.23.2. The plain-web preview and unit tests have no dependency on the framework’s HTTP server.
+
+## Headless Traffic gate arena
+
+The arena runs the same bucket, overload and win rules as the browser game. Policies see the current wave and balances. The headless scenarios vary by seed with disjoint training, validation and held-out ranges.
+
+```powershell
+npm run arena:build
+npm run arena:build -- --check
+node ../my-ai-games/node_modules/game-anything/harness/cli/ga.mjs arena qa/traffic-arena --policies random,informed --split heldout --n 64 --difficulty 1
+```
 
 See the [model assumptions](docs/SIMULATION_ASSUMPTIONS.md), [curriculum matrix](content/curriculum.json), [coverage notes](docs/CURRICULUM.md) and [current verification status](docs/PROGRESS.md).

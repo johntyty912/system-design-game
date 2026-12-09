@@ -109,3 +109,20 @@ Build `sha256:c019474478914a983cee567359943712933df6b2fdff690fac72e007f499b9f9` 
 Design desk checks requirements, preparation order and an exercise choice against measured pressure. The timed interview report adds a walkthrough of the workload, design choice and benchmark. Message station replays ordered chat and live comments after reconnect. Shared workbench compares snapshot replacement with convergent document and canvas edits. Data cluster adds five partition, replica and admission scenarios. Dispatch board adds four deadline, backlog or dependency schedules.
 
 Build `sha256:017aeb9f067f287129cb0665e249e63aa59228f4a2d5acef07f54db1dfffd4d9` passed 48 rule tests and all 24 arcade flows in Chromium. The curriculum audit marks 61 of 81 entries verified.
+
+## Full curriculum playtest build
+
+Media edge yard, Discovery studio, Web signal desk and Ledger hall bring the first checkpoint to 28 arcade games and 77 verified curriculum records at Git revision `b7bba65`. The final batch adds Model lab, Move relay and Case board. Players can compare GPU timelines and vector search matches, restore a chess board and its clocks, and match simulated signals to published production cases. The arcade opens the bilingual glossary directly.
+
+| Verification | Result |
+| --- | --- |
+| `npm test` | 56 passing tests |
+| `npm run test:browser` | Campaign, Sandbox, Interview, Incident room, On-call rush and all 31 arcade flows exercised in Chromium. Includes save/reload, bilingual glossary and tablet layouts. |
+| `npm run coverage -- --release` | 81 verified records, 0 orphan topics, 0 unresolved objectives. The matrix records the 32 unavailable full sources and corresponding original scenarios. |
+| `ga assets check .` and `ga spec-check . --lint` | Five generated art files accounted for and requirements lint passed. |
+| `ga verify . --only launch,render,input,restart --details` | All four checks passed on `sha256:c0efb7cca720be2c78d66f45870afd6cf145bde1b49e084c2a5a0c66b110c72d`. |
+| Campaign grading performance | Nine submitted runs per representative 7–9 node graph on this Windows host. Median wall time 43–74 ms. The cases each attempted roughly 82,000 requests. |
+
+The headless Traffic gate arena uses the browser quota reducer and locks the chosen limit scope after the first wave. Its Game-Anything snapshot replay and hidden-wave leak check passed. The difficulty-1 informed policy won 16/16 training, 16/16 validation and 64/64 held-out episodes. The framework’s random policy won 0/16, 0/16 and 1/64 on the same splits. Held-out Wilson intervals are 94.3–100% and 0.3–8.3%, respectively. This benchmark covers Traffic gate.
+
+The human release gates remain open. The owner approved the factory-floor art and gave feedback on the earlier game loop. The 31-game build still needs an owner greybox verdict, a first-time playtest with recorded observations and an independent technical explanation review. Open the [arcade playtest](http://127.0.0.1:4173/?mode=arcade). Chromium screenshots are under `qa/visual-arcade/`.

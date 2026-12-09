@@ -4,7 +4,7 @@ The public index was checked on December 9, 2026. The [machine-readable matrix](
 
 Access statuses are `public-page` for observed pages without a captured paywall, `premium-preview` for pages with a visible article unlock notice and `practice-metadata` for cases with a title and no written breakdown. Course media and authenticated practice were unavailable. Public previews were checked for metadata. New gameplay uses original scenarios and independent technical references.
 
-| Campaign world | Curriculum sections | Planned player work |
+| Learning track | Curriculum sections | Player work |
 | --- | --- | --- |
 | Engineer Academy | Orientation, API and data modelling, estimation | Translate a brief into workload targets and validate interfaces |
 | Infrastructure City | Networking, caching, sharding, consistency, indexes | Trace requests and tune reachable service capacity |
@@ -14,4 +14,4 @@ Access statuses are `public-page` for observed pages without a captured paywall,
 | Advanced Engineering | All five advanced topics | Tune indexing, lag, read amplification or approximation error |
 | Production War Room | Six published cases | Investigate and recover original incidents with comparable constraints |
 
-Run `npm run coverage` to list unassigned topics, unavailable full sources, missing evidence for verified topics and broken mission links. Run `npm run coverage -- --release` to enforce the release gate. The overview sections also name technologies such as queues, load balancing, distributed locks and CDN. These are tracked within the technology overview objective and will be split into standalone game objectives as the Technology Lab is designed.
+Run `npm run coverage` to list unassigned topics, unavailable full sources, missing evidence and broken mission links. `npm run coverage -- --release` passes with 81 verified records, zero orphan topics and zero unresolved learning objectives. For the 32 records whose full source was unavailable, the matrix describes the original exercise and the evidence used to verify its objective.

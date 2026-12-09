@@ -1030,14 +1030,14 @@
         "Validate ordered moves and recover clock state after reconnect."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["move-relay"],
+      "mechanicIds": ["ordered-packets-and-authoritative-clock-after-reconnect"],
+      "testIds": ["move relay rejects unordered packets and restores authoritative clocks"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: deterministic scenario measurements and failure paths","tests/browser.mjs: play the visual board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "Four scripted, prevalidated moves isolate transport and reconnect behavior."
       ]
     },
     {
@@ -1051,15 +1051,15 @@
       "objectives": [
         "Allocate inference capacity and compare first-token latency against spend."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://docs.vllm.ai/en/stable/benchmarking/cli/"],
+      "missionIds": ["model-lab"],
+      "mechanicIds": ["prefill-batching-and-worker-budget"],
+      "testIds": ["model lab trades first-token latency and vector recall against bounded work"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: deterministic scenario measurements and failure paths","tests/browser.mjs: play the visual board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "Synthetic admission, batched prefill and first-token timing. Model inference and token generation are represented as bounded work."
       ]
     },
     {
@@ -1505,15 +1505,15 @@
       "objectives": [
         "Tune retrieval recall and latency against a fixed query workload."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://github.com/facebookresearch/faiss/wiki/FAQ"],
+      "missionIds": ["model-lab"],
+      "mechanicIds": ["nearest-centroid-probes-and-exact-recall"],
+      "testIds": ["model lab trades first-token latency and vector recall against bounded work"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: deterministic scenario measurements and failure paths","tests/browser.mjs: play the visual board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "Queries probe fixed cells in a small two-dimensional fixture. The scorer checks top-three results against an exhaustive ranking."
       ]
     },
     {
@@ -1593,15 +1593,15 @@
       "objectives": [
         "Select a production incident by the underlying pattern and explain the selection."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://discord.com/blog/how-discord-stores-trillions-of-messages","https://slack.engineering/scaling-slacks-job-queue/","https://engineering.atspotify.com/2026/7/indexing-the-data-lake-for-online-point-queries"],
+      "missionIds": ["case-board"],
+      "mechanicIds": ["evidence-driven-production-pattern-match"],
+      "testIds": ["case board requires a published pattern and a supporting measurement"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: deterministic scenario measurements and failure paths","tests/browser.mjs: play the visual board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "Original simulations produce the plotted measurements. Each choice links the primary engineering article and a practice exercise."
       ]
     },
     {

@@ -32,6 +32,52 @@ import { evaluateMedia, mediaDefaults } from '../game/core/media-yard.mjs';
 import { discoveryDefaults, evaluateDiscovery } from '../game/core/discovery-studio.mjs';
 import { evaluateWebSignal, webDefaults } from '../game/core/web-signal.mjs';
 import { evaluateLedger, ledgerDefaults } from '../game/core/ledger-hall.mjs';
+import { evaluateModel } from '../game/core/model-lab.mjs';
+import { beginMoveRelay, clearedMatch, matchClocks, receiveMove, reconnectMatch } from '../game/core/move-relay.mjs';
+import { caseEvidence, caseRounds, reviewCase, studies } from '../game/core/case-board.mjs';
+
+test('model lab trades first-token latency and vector recall against bounded work', () => {
+  const baseline = evaluateModel('inference', { workers: 1, batch: 1 });
+  const tuned = evaluateModel('inference', { workers: 2, batch: 2 });
+  assert.equal(tuned.passed, true);
+  assert.equal(tuned.credits, 8);
+  assert.ok(baseline.ttft > tuned.ttft);
+  assert.ok(evaluateModel('inference', { workers: 3, batch: 4 }).ttft < tuned.ttft);
+  assert.equal(evaluateModel('inference', { workers: 3, batch: 4 }).passed, false);
+  const [shallow, balanced, exhaustive] = [1, 2, 3].map((probes) => evaluateModel('vectors', { probes }));
+  assert.ok(shallow.recall < balanced.recall);
+  assert.equal(balanced.passed, true);
+  assert.equal(exhaustive.recall, 100);
+  assert.ok(exhaustive.latency > balanced.latency);
+  assert.equal(exhaustive.passed, false);
+});
+
+test('move relay rejects unordered packets and restores authoritative clocks', () => {
+  const start = beginMoveRelay();
+  assert.equal(receiveMove(start, 2).next, 1);
+  const once = receiveMove(start, 1);
+  assert.equal(receiveMove(once, 1).status, 'duplicate');
+  const beforeGap = receiveMove(once, 2);
+  assert.equal(receiveMove(beforeGap, 3), beforeGap);
+  assert.equal(receiveMove(beforeGap, 4).status, 'gap');
+  const synced = receiveMove(reconnectMatch(beforeGap, 'server'), 4);
+  assert.equal(synced.board.f3, '♘');
+  assert.equal(synced.board.c6, '♞');
+  assert.deepEqual(matchClocks(synced), { white: 11, black: 12 });
+  assert.equal(clearedMatch(synced), true);
+  assert.equal(clearedMatch(receiveMove(reconnectMatch(beforeGap, 'local'), 4)), false);
+});
+
+test('case board requires a published pattern and a supporting measurement', () => {
+  for (const id of caseRounds) {
+    const { reason, url } = studies[id];
+    assert.equal(reviewCase(id, id, reason).passed, true);
+    assert.equal(reviewCase(id, id, '').passed, false);
+    assert.equal(reviewCase(id, '', reason).passed, false);
+    assert.ok(caseEvidence(id).some(({ value }) => value > 0));
+    assert.equal(new URL(url).protocol, 'https:');
+  }
+});
 
 test('web signal desk bounds crawl pressure, price delay and notification duplicates', () => {
   const measure = (id, config) => evaluateWebSignal(id, { ...webDefaults, ...config });

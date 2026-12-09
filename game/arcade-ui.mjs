@@ -27,6 +27,9 @@ import { evaluateMedia, mediaCases, mediaDefaults, mediaOptions } from './core/m
 import { discoveryCases, discoveryDefaults, discoveryOptions, evaluateDiscovery } from './core/discovery-studio.mjs';
 import { evaluateWebSignal, webCases, webDefaults, webOptions } from './core/web-signal.mjs';
 import { evaluateLedger, ledgerCases, ledgerDefaults, ledgerOptions } from './core/ledger-hall.mjs';
+import { connectModelLab } from './model-lab-ui.mjs';
+import { connectMoveRelay } from './move-relay-ui.mjs';
+import { connectCaseBoard } from './case-board-ui.mjs';
 
 const games = [
   ['desk', 'deskTitle', 'deskSkill', 'planning'],
@@ -48,6 +51,9 @@ const games = [
   ['discovery', 'discoveryTitle', 'discoverySkill', 'traffic'],
   ['web', 'webTitle', 'webSkill', 'traffic'],
   ['ledger', 'ledgerTitle', 'ledgerSkill', 'planning'],
+  ['model', 'modelTitle', 'modelSkill', 'storage'],
+  ['move', 'moveTitle', 'moveSkill', 'recovery'],
+  ['cases', 'caseTitle', 'caseSkill', 'planning'],
 ];
 const titles = { menu: 'arcadeTitle', ...Object.fromEntries(games.map(([id, title]) => [id, title])) };
 const categories = ['all', 'planning', 'traffic', 'storage', 'data', 'recovery'];
@@ -115,6 +121,9 @@ export function connectArcade({ t, format, pause, launch }) {
     options: webOptions, evaluate: evaluateWebSignal, scene: 'city-scene' });
   const renderLedger = connectOutcomeBoard(labApi, { prefix: 'ledger', cases: ledgerCases, defaults: ledgerDefaults,
     options: ledgerOptions, evaluate: evaluateLedger, scene: 'freight-scene' });
+  const renderModel = connectModelLab(labApi);
+  const renderMove = connectMoveRelay(labApi);
+  const renderCases = connectCaseBoard(labApi);
 
   function record(id) {
     if (completed.has(id)) return;
@@ -241,6 +250,9 @@ export function connectArcade({ t, format, pause, launch }) {
     else if (view === 'discovery') renderDiscovery();
     else if (view === 'web') renderWeb();
     else if (view === 'ledger') renderLedger();
+    else if (view === 'model') renderModel();
+    else if (view === 'move') renderMove();
+    else if (view === 'cases') renderCases();
     else body.innerHTML = `<img class="arcade-hero" src="./assets/training-floor.webp" alt="" width="1440" height="480">
       <div class="arcade-categories" role="group" aria-label="${t('arcadeCategories')}">${categories.map((id) =>
         `<button type="button" data-arcade-category="${id}" aria-pressed="${id === category}">${t('arcadeGroup_' + id)}</button>`).join('')}</div>

@@ -144,6 +144,7 @@ button.node:not(:disabled):hover, .node[aria-pressed="true"] { border-color: #e5
 .inspect-field input { min-height: 30px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); padding-inline: 8px; }
 .incident-evidence { display: grid; gap: 7px; margin-block: 8px; padding-inline-start: 18px; font-size: .82rem; }
 #arcade-dialog { width: min(780px, calc(100% - 26px)); }
+.arcade-head-actions { display: flex; align-items: center; gap: 6px; }
 #arcade-dialog[data-arcade-view="menu"] { width: min(930px, calc(100% - 26px)); background: #17212a; }
 .arcade-hero { width: 100%; height: auto; max-height: min(31vh, 220px); object-fit: cover; object-position: 50% 68%; display: block; border: 1px solid #566066; border-radius: 7px; }
 .arcade-grid, .packing-racks { display: grid; gap: 10px; margin-block: 12px; }
@@ -179,6 +180,9 @@ button.node:not(:disabled):hover, .node[aria-pressed="true"] { border-color: #e5
 [data-arcade-view="discovery"] > .arcade-cover { background: #172a39 url('./assets/city-district.webp') 30% 45% / 230% auto no-repeat; }
 [data-arcade-view="web"] > .arcade-cover { background: #172a39 url('./assets/city-district.webp') 88% 70% / 245% auto no-repeat; }
 [data-arcade-view="ledger"] > .arcade-cover { background: #172a39 url('./assets/freight-dock.webp') 8% 43% / 270% auto no-repeat; }
+[data-arcade-view="model"] > .arcade-cover { background: #172a39 url('./assets/hash-carousel-v2.webp') 30% 62% / 190% auto no-repeat; }
+[data-arcade-view="move"] > .arcade-cover { background: #172a39 url('./assets/seat-venue.webp') 18% 67% / 245% auto no-repeat; }
+[data-arcade-view="cases"] > .arcade-cover { background: #172a39 url('./assets/city-district.webp') 15% 32% / 195% auto no-repeat; }
 .arcade-tile-caption { display: grid; gap: 3px; padding: 9px 20px 10px 10px; }
 .arcade-tile strong { font-size: 1.02rem; }
 .arcade-skill { color: var(--amber); font-size: .72rem; }
@@ -469,6 +473,42 @@ button.sync-block[aria-pressed="true"], .sync-conflict button[aria-pressed="true
 .media-trace > div { display: grid; gap: 3px; min-width: 44px; border: 1px solid #678090; border-radius: 5px; text-align: center;
   padding: 5px; background: #254758; font: .8rem var(--mono); }
 .media-trace > div small { color: #bfecdd; }
+.model-idle, .vector-field, .gpu-rack { height: 138px; border: 1px solid #677c89; border-radius: 8px; margin-block: 8px; }
+.model-idle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; align-content: center; padding: 14px 16%;
+  background: linear-gradient(#111e26a0, #111e26ec), url('./assets/hash-carousel-v2.webp') 50% 34% / cover; }
+.model-idle i { height: 15px; border: 1px solid #8ccdb1; background: repeating-linear-gradient(90deg, #3e9275 0 8px, #12252b 9px 13px); border-radius: 3px; }
+.model-idle.vectors i { justify-self: center; width: 12px; height: 12px; border-radius: 50%; background: #97dfbb; }
+.model-idle.vectors i:nth-child(3n + 2) { transform: translateX(16px); background: #ecc266; border-color: #fff1ca; }
+.vector-field { position: relative; background: repeating-linear-gradient(90deg, transparent 0 calc(33.33% - 1px), #5a7482 calc(33.33% - 1px) 33.33%), #162933; }
+.vector-field i, .vector-field b { position: absolute; transform: translate(-50%,-50%); }
+.vector-field i { width: 12px; height: 12px; background: #718494; border-radius: 50%; }
+.vector-field i.visited { background: #86d8bb; }
+.vector-field i.match { background: #a1e9ce; border: 2px solid white; }
+.vector-field b { color: #ffd16e; font: 700 25px/1 monospace; }
+.gpu-rack { padding: 9px; display: grid; align-content: center; gap: 7px; background: #15262f; }
+.gpu-rack > div { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 6px; }
+.gpu-track { position: relative; height: 27px; border-radius: 3px; background: repeating-linear-gradient(90deg,#202f39 0 calc(10% - 1px),#4f6572 calc(10% - 1px) 10%); }
+.gpu-track b { position: absolute; top: 2px; bottom: 2px; display: grid; place-content: center; border: 1px solid #c9f6d6;
+  background: #87cf9f; color: #112c26; border-radius: 3px; }
+.move-layout { display: grid; grid-template-columns: minmax(0, 288px) 1fr; gap: 14px; }
+.move-board { display: grid; grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1; border: 3px solid #7e909b; border-radius: 5px; overflow: hidden; }
+.move-board span { display: grid; place-content: center; font: clamp(17px, 4vw, 27px)/1 'Segoe UI Symbol', sans-serif; color: #111923; }
+.move-board .light-square { background: #d4cead; }
+.move-board .dark-square { background: #7b9d88; }
+.move-clocks, .move-packets { display: flex; flex-wrap: wrap; gap: 7px; }
+.move-clocks strong { padding: .3rem .6rem; background: #263740; border: 1px solid #5a7282; border-radius: 5px; }
+.move-clocks .is-turn { border-color: #ffd16e; color: #ffd16e; }
+.move-controls > p { margin: 8px 0; }
+.case-evidence { padding: 10px 15px; margin-block: 7px; background: linear-gradient(90deg,#172832f5,#172832aa),url('./assets/city-district.webp') center 47% / cover;
+  border: 1px solid #677c89; border-radius: 8px; }
+.case-evidence-spotify { background-image: linear-gradient(90deg,#172832f5,#172832aa),url('./assets/freight-dock.webp'); }
+.case-evidence-slack { background-image: linear-gradient(90deg,#172832f5,#172832aa),url('./assets/training-floor.webp'); }
+.case-bars { display: flex; align-items: end; justify-content: space-around; gap: 4px; min-height: 111px; padding-top: 5px; }
+.case-bars > div { min-width: 10px; flex: 0 1 35px; display: grid; gap: 3px; text-align: center; }
+.case-bars i { background: #89d4b2; border-radius: 4px 4px 0 0; border-bottom: 1px solid #dbf8cb; }
+.case-evidence ~ .city-knobs a { color: #b9ecf8; align-self: center; }
+@media (max-width: 510px) { .move-layout { grid-template-columns: 1fr; } .move-board { max-width: 240px; } }
 .inspect-controls { display: flex; align-items: stretch; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .inspect-controls button { min-height: 28px; font-size: .75rem; flex: 1 1 auto; }
 .inspect-group { margin-top: 9px; border-top: 1px solid var(--line); padding-top: 6px; }

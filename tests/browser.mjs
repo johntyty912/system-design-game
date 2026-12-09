@@ -552,6 +552,46 @@ try {
   await page.locator('[data-ledger-action]').press('Enter');
   assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /帳目對數成功/);
   await shot('ledger-hall-zh-HK');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="model"]').press('Enter');
+  await page.locator('[data-model-setting="workers"]').selectOption('2');
+  await page.locator('[data-model-setting="batch"]').selectOption('2');
+  await page.locator('[data-model-action]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /效能達標/);
+  await page.locator('#model-case').selectOption('vectors');
+  await page.locator('[data-model-setting="probes"]').selectOption('2');
+  await page.locator('[data-model-action]').press('Enter');
+  assert.equal(await page.locator('.vector-field .match').count(), 3);
+  await page.locator('#arcade-dialog [data-guide-open="glossary"]').press('Enter');
+  await page.locator('#term-search').fill('召回');
+  assert.equal(await page.locator('[data-term="vectorRecall"]').count(), 1);
+  await page.locator('#close-guide').press('Enter');
+  assert.equal(await page.locator('#arcade-dialog').isVisible(), true);
+  await shot('model-lab-zh-HK');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="move"]').press('Enter');
+  await page.locator('[data-move-packet="0"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /棋步跳咗號/);
+  for (const index of [1, 0, 2]) await page.locator(`[data-move-packet="${index}"]`).press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /已經落咗/);
+  await page.locator('[data-move-sync="server"]').press('Enter');
+  await page.locator('[data-move-packet="3"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /棋盤同兩邊棋鐘一致/);
+  await shot('move-relay-zh-HK');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="cases"]').press('Enter');
+  await page.locator('#case-source').selectOption('discord');
+  await page.locator('#case-reason').selectOption('partition');
+  await page.locator('[data-case-check]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /配對成功/);
+  assert.match(await page.locator('#arcade-body a').getAttribute('href'), /discord.com/);
+  await shot('case-board-zh-HK');
+  await page.locator('#arcade-body [data-arcade-view="cluster"]').press('Enter');
+  assert.equal(await page.locator('#arcade-title').textContent(), '資料叢集');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  for (const id of ['model', 'move', 'cases']) {
+    assert.ok(await page.locator(`[data-arcade-view="${id}"] .tile-cleared`).isVisible());
+  }
   await page.locator('#close-arcade').press('Enter');
   await page.locator('#locale').press('Enter');
   await page.locator('#campaign').click();
@@ -576,7 +616,8 @@ try {
     ['search', '搜尋探射燈'], ['contract', '短連結票務枱'], ['city', '城市調度'], ['score', '排行榜接力'],
     ['stream', '串流時鐘'], ['order', '訂單救援'], ['log', '日誌接力'], ['alarm', '警報控制台'], ['shelf', '常用快取架'], ['gateway', '閘道路線站'], ['desk', '設計工作枱'],
     ['inbox', '訊息轉運站'], ['shared', '協作工作枱'], ['cluster', '資料叢集'], ['schedule', '排程調度台'],
-    ['media', '媒體邊緣站'], ['discovery', '發現工作室'], ['web', '網頁訊號枱'], ['ledger', '交易結算所']]) {
+    ['media', '媒體邊緣站'], ['discovery', '發現工作室'], ['web', '網頁訊號枱'], ['ledger', '交易結算所'],
+    ['model', '模型實驗室'], ['move', '棋步接力'], ['cases', '案例調查板']]) {
     await reference.goto(root + '?locale=zh-HK&mode=' + mode);
     await reference.locator('#arcade-dialog[open]').waitFor();
     assert.equal(await reference.locator('#arcade-title').textContent(), title);
@@ -637,7 +678,7 @@ try {
   assert.deepEqual(errors, []);
   console.log(`Browser flow passed. Launch p95 ${result.metrics.p95} ms, ${result.metrics.completed} completed, ${result.metrics.monthlyCost} USD/month.`);
   console.log(`Partner import passed with ${partnerResult.metrics.creates} creates and ${partnerResult.metrics.redirects} redirects at ${partnerResult.metrics.p95} ms p95, ${partnerResult.metrics.monthlyCost} USD/month.`);
-  console.log('Archive shelf, Batch window, Sandbox, Incident room, Interview and all 28 arcade games passed their browser flows.');
+  console.log('Archive shelf, Batch window, Sandbox, Incident room, Interview and all 31 arcade games passed their browser flows.');
   console.log('On-call playthrough passed from warning through dispatch, report and the next shift.');
 } finally {
   await browser?.close();

@@ -234,6 +234,44 @@ export const terms = {
       '用同一個 Seed 比較改動前後，就可以喺同一組需求下評估架構差異。'],
     aliases: 'random seed reproducibility 種子 重現',
   },
+  firstToken: {
+    en: ['Time to first token (TTFT)', 'How long a caller waits before receiving the first part of a streamed reply.',
+      'In Model lab, waiting in the queue and reading the prompt both count toward TTFT.'],
+    'zh-HK': ['TTFT · 首個 token 等候時間', '由發出請求到收到串流回覆第一部分嘅時間。',
+      '喺模型實驗室，排隊同處理提示詞嘅時間都計入 TTFT。'],
+    aliases: 'first token inference prefill 首字延遲 首字 推理 預填',
+    source: 'https://docs.vllm.ai/en/stable/benchmarking/cli/',
+  },
+  vectorRecall: {
+    en: ['Recall', 'The share of true matches returned by a search.',
+      'If an exact search finds A, B and C, results A, C and D have recall of 2/3.'],
+    'zh-HK': ['Recall · 召回率', '搜尋結果搵返幾多真正配對。',
+      '精確搜尋得出 A、B、C。如果你搵到 A、C、D，召回率就係三分之二。'],
+    aliases: 'top-k nearest neighbors vector probes 向量 近鄰 召回',
+    source: 'https://github.com/facebookresearch/faiss/wiki/FAQ',
+  },
+  idempotency: {
+    en: ['Idempotency', 'Repeating an operation has the same intended effect as performing it once.',
+      'Order recovery uses a stable operation key so replaying a checkout step won’t repeat the charge.'],
+    'zh-HK': ['Idempotency · 冪等性', '同一個操作重做幾次，效果同做一次一樣。',
+      '訂單救援用固定操作鍵，等重播結帳步驟時只扣一次錢。'],
+    aliases: 'idempotent operation key deduplicate retry 冪等 去重 重試',
+  },
+  watermark: {
+    en: ['Watermark', 'A stream’s estimate that most events up to a given event time have arrived.',
+      'In Stream clock, a later watermark can catch more late events before the window closes.'],
+    'zh-HK': ['Watermark · 水位線', '估計某個事件時間之前嘅資料大部分已經到達。',
+      '喺串流時鐘，推遲推進水位線，截數前就可以接收多啲遲到事件。'],
+    aliases: 'stream event time late arrival window 水位 遲到 串流 事件時間',
+    source: 'https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/debugging/debugging_event_time/',
+  },
+  fencing: {
+    en: ['Fencing token', 'A rising ownership number that a resource can use to reject an old owner’s request.',
+      'After Ledger hall hands over ownership to token 2, the resource rejects a late write carrying token 1.'],
+    'zh-HK': ['Fencing token · 遞增令牌', '資源用一路遞增嘅擁有權編號去擋住舊持有人嘅請求。',
+      '交易結算所交接到令牌 2 後，資源會拒絕帶住令牌 1 嘅遲到寫入。'],
+    aliases: 'lease owner token 租約 令牌 拒絕過期寫入',
+  },
 };
 
 export function localizedTerm(id, locale) {
