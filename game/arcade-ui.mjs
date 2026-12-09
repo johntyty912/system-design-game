@@ -22,6 +22,11 @@ import { connectMessageStation } from './message-station-ui.mjs';
 import { connectSharedBoard } from './shared-board-ui.mjs';
 import { connectDataCluster } from './data-cluster-ui.mjs';
 import { connectWorkSchedule } from './work-schedule-ui.mjs';
+import { connectOutcomeBoard } from './outcome-board.mjs';
+import { evaluateMedia, mediaCases, mediaDefaults, mediaOptions } from './core/media-yard.mjs';
+import { discoveryCases, discoveryDefaults, discoveryOptions, evaluateDiscovery } from './core/discovery-studio.mjs';
+import { evaluateWebSignal, webCases, webDefaults, webOptions } from './core/web-signal.mjs';
+import { evaluateLedger, ledgerCases, ledgerDefaults, ledgerOptions } from './core/ledger-hall.mjs';
 
 const games = [
   ['desk', 'deskTitle', 'deskSkill', 'planning'],
@@ -39,6 +44,10 @@ const games = [
   ['shared', 'sharedTitle', 'sharedSkill', 'data'],
   ['cluster', 'clusterTitle', 'clusterSkill', 'storage'],
   ['schedule', 'scheduleTitle', 'scheduleSkill', 'planning'],
+  ['media', 'mediaTitle', 'mediaSkill', 'storage'],
+  ['discovery', 'discoveryTitle', 'discoverySkill', 'traffic'],
+  ['web', 'webTitle', 'webSkill', 'traffic'],
+  ['ledger', 'ledgerTitle', 'ledgerSkill', 'planning'],
 ];
 const titles = { menu: 'arcadeTitle', ...Object.fromEntries(games.map(([id, title]) => [id, title])) };
 const categories = ['all', 'planning', 'traffic', 'storage', 'data', 'recovery'];
@@ -98,6 +107,14 @@ export function connectArcade({ t, format, pause, launch }) {
   const renderShared = connectSharedBoard(labApi);
   const renderCluster = connectDataCluster(labApi);
   const renderSchedule = connectWorkSchedule(labApi);
+  const renderMedia = connectOutcomeBoard(labApi, { prefix: 'media', cases: mediaCases, defaults: mediaDefaults,
+    options: mediaOptions, evaluate: evaluateMedia, scene: 'freight-scene' });
+  const renderDiscovery = connectOutcomeBoard(labApi, { prefix: 'discovery', cases: discoveryCases, defaults: discoveryDefaults,
+    options: discoveryOptions, evaluate: evaluateDiscovery, scene: 'city-scene' });
+  const renderWeb = connectOutcomeBoard(labApi, { prefix: 'web', cases: webCases, defaults: webDefaults,
+    options: webOptions, evaluate: evaluateWebSignal, scene: 'city-scene' });
+  const renderLedger = connectOutcomeBoard(labApi, { prefix: 'ledger', cases: ledgerCases, defaults: ledgerDefaults,
+    options: ledgerOptions, evaluate: evaluateLedger, scene: 'freight-scene' });
 
   function record(id) {
     if (completed.has(id)) return;
@@ -220,6 +237,10 @@ export function connectArcade({ t, format, pause, launch }) {
     else if (view === 'shared') renderShared();
     else if (view === 'cluster') renderCluster();
     else if (view === 'schedule') renderSchedule();
+    else if (view === 'media') renderMedia();
+    else if (view === 'discovery') renderDiscovery();
+    else if (view === 'web') renderWeb();
+    else if (view === 'ledger') renderLedger();
     else body.innerHTML = `<img class="arcade-hero" src="./assets/training-floor.webp" alt="" width="1440" height="480">
       <div class="arcade-categories" role="group" aria-label="${t('arcadeCategories')}">${categories.map((id) =>
         `<button type="button" data-arcade-category="${id}" aria-pressed="${id === category}">${t('arcadeGroup_' + id)}</button>`).join('')}</div>

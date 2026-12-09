@@ -175,6 +175,10 @@ button.node:not(:disabled):hover, .node[aria-pressed="true"] { border-color: #e5
 [data-arcade-view="shared"] > .arcade-cover { background: #172a39 url('./assets/hash-carousel-v2.webp') center 43% / 160% auto no-repeat; }
 [data-arcade-view="cluster"] > .arcade-cover { background: #172a39 url('./assets/training-floor.webp') 47% 49% / 280% auto no-repeat; }
 [data-arcade-view="schedule"] > .arcade-cover { background: #172a39 url('./assets/city-district.webp') 42% 66% / 290% auto no-repeat; }
+[data-arcade-view="media"] > .arcade-cover { background: #172a39 url('./assets/freight-dock.webp') 82% 35% / 185% auto no-repeat; }
+[data-arcade-view="discovery"] > .arcade-cover { background: #172a39 url('./assets/city-district.webp') 30% 45% / 230% auto no-repeat; }
+[data-arcade-view="web"] > .arcade-cover { background: #172a39 url('./assets/city-district.webp') 88% 70% / 245% auto no-repeat; }
+[data-arcade-view="ledger"] > .arcade-cover { background: #172a39 url('./assets/freight-dock.webp') 8% 43% / 270% auto no-repeat; }
 .arcade-tile-caption { display: grid; gap: 3px; padding: 9px 20px 10px 10px; }
 .arcade-tile strong { font-size: 1.02rem; }
 .arcade-skill { color: var(--amber); font-size: .72rem; }
@@ -461,6 +465,10 @@ button.sync-block[aria-pressed="true"], .sync-conflict button[aria-pressed="true
 .schedule-jobs { display: flex; gap: 5px; flex-wrap: wrap; list-style: none; padding: 0; margin-block: 7px; }
 .schedule-jobs li { border: 1px solid #637f8b; border-radius: 5px; padding: 4px; font: .76rem var(--mono); }
 .schedule-jobs li[data-priority="true"] { border-color: #ae8b56; }
+.media-trace { display: flex; flex-wrap: wrap; gap: 7px; margin-block: 7px; }
+.media-trace > div { display: grid; gap: 3px; min-width: 44px; border: 1px solid #678090; border-radius: 5px; text-align: center;
+  padding: 5px; background: #254758; font: .8rem var(--mono); }
+.media-trace > div small { color: #bfecdd; }
 .inspect-controls { display: flex; align-items: stretch; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .inspect-controls button { min-height: 28px; font-size: .75rem; flex: 1 1 auto; }
 .inspect-group { margin-top: 9px; border-top: 1px solid var(--line); padding-top: 6px; }

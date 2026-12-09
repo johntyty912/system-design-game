@@ -526,6 +526,32 @@ try {
   await page.locator('[data-schedule-action="drain"]').press('Enter');
   assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /排程同限期要求達標/);
   await shot('dispatch-board-zh-HK');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="media"]').press('Enter');
+  await page.locator('[data-media-setting="encoders"]').selectOption('2');
+  await page.locator('[data-media-setting="cache"]').selectOption('3');
+  await page.locator('[data-media-action]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /媒體負載達標/);
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="discovery"]').press('Enter');
+  await page.locator('[data-discovery-setting="fanout"]').selectOption('hybrid');
+  await page.locator('[data-discovery-action]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /搜尋同派發要求達標/);
+  await shot('discovery-studio-zh-HK');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="web"]').press('Enter');
+  await page.locator('[data-web-setting="seen"]').selectOption('on');
+  await page.locator('[data-web-setting="perOrigin"]').selectOption('2');
+  await page.locator('[data-web-action]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /情境達標/);
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="ledger"]').press('Enter');
+  await page.locator('#ledger-case').selectOption('inventory');
+  await page.locator('[data-ledger-setting="atomic"]').selectOption('locked');
+  await page.locator('[data-ledger-setting="scope"]').selectOption('row');
+  await page.locator('[data-ledger-action]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /帳目對數成功/);
+  await shot('ledger-hall-zh-HK');
   await page.locator('#close-arcade').press('Enter');
   await page.locator('#locale').press('Enter');
   await page.locator('#campaign').click();
@@ -549,7 +575,8 @@ try {
     ['belt', '任務救援'], ['bridge', '訊號橋'], ['seats', '搶位開售'], ['freight', '媒體貨運'], ['sync', '分塊接力'],
     ['search', '搜尋探射燈'], ['contract', '短連結票務枱'], ['city', '城市調度'], ['score', '排行榜接力'],
     ['stream', '串流時鐘'], ['order', '訂單救援'], ['log', '日誌接力'], ['alarm', '警報控制台'], ['shelf', '常用快取架'], ['gateway', '閘道路線站'], ['desk', '設計工作枱'],
-    ['inbox', '訊息轉運站'], ['shared', '協作工作枱'], ['cluster', '資料叢集'], ['schedule', '排程調度台']]) {
+    ['inbox', '訊息轉運站'], ['shared', '協作工作枱'], ['cluster', '資料叢集'], ['schedule', '排程調度台'],
+    ['media', '媒體邊緣站'], ['discovery', '發現工作室'], ['web', '網頁訊號枱'], ['ledger', '交易結算所']]) {
     await reference.goto(root + '?locale=zh-HK&mode=' + mode);
     await reference.locator('#arcade-dialog[open]').waitFor();
     assert.equal(await reference.locator('#arcade-title').textContent(), title);
@@ -610,7 +637,7 @@ try {
   assert.deepEqual(errors, []);
   console.log(`Browser flow passed. Launch p95 ${result.metrics.p95} ms, ${result.metrics.completed} completed, ${result.metrics.monthlyCost} USD/month.`);
   console.log(`Partner import passed with ${partnerResult.metrics.creates} creates and ${partnerResult.metrics.redirects} redirects at ${partnerResult.metrics.p95} ms p95, ${partnerResult.metrics.monthlyCost} USD/month.`);
-  console.log('Archive shelf, Batch window, Sandbox, Incident room, Interview and all 24 arcade games passed their browser flows.');
+  console.log('Archive shelf, Batch window, Sandbox, Incident room, Interview and all 28 arcade games passed their browser flows.');
   console.log('On-call playthrough passed from warning through dispatch, report and the next shift.');
 } finally {
   await browser?.close();

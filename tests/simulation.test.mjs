@@ -28,9 +28,72 @@ import { inboxCases, inboxReport, inboxStep, startInbox } from '../game/core/mes
 import { sharedCases, sharedReport, sharedStep, startSharedBoard } from '../game/core/shared-board.mjs';
 import { clusterCases, evaluateCluster } from '../game/core/data-cluster.mjs';
 import { scheduleCases, scheduleReport, scheduleStep, startSchedule } from '../game/core/work-schedule.mjs';
+import { evaluateMedia, mediaDefaults } from '../game/core/media-yard.mjs';
+import { discoveryDefaults, evaluateDiscovery } from '../game/core/discovery-studio.mjs';
+import { evaluateWebSignal, webDefaults } from '../game/core/web-signal.mjs';
+import { evaluateLedger, ledgerDefaults } from '../game/core/ledger-hall.mjs';
+
+test('web signal desk bounds crawl pressure, price delay and notification duplicates', () => {
+  const measure = (id, config) => evaluateWebSignal(id, { ...webDefaults, ...config });
+  assert.equal(measure('crawl', { seen: 'on', perOrigin: 2 }).passed, true);
+  assert.ok(measure('crawl', { perOrigin: 2 }).repeats > 0);
+  assert.equal(measure('crawl', { seen: 'on', perOrigin: 3 }).passed, false);
+  assert.equal(measure('poll', { interval: 2, stagger: 'staggered' }).maxDelay, 1);
+  assert.equal(measure('poll', { interval: 2, stagger: 'staggered' }).passed, true);
+  assert.ok(measure('poll', { interval: 2 }).dropped > 0);
+  assert.equal(measure('notify', { preference: 'honor', stable: 'yes' }).passed, true);
+  assert.equal(measure('notify', { preference: 'honor' }).repeats, 1);
+  assert.equal(measure('notify', { preference: 'honor', stable: 'yes', retries: 0 }).passed, false);
+});
+
+test('ledger hall preserves ordered effects, inventory and fenced ownership', () => {
+  const measure = (id, config) => evaluateLedger(id, { ...ledgerDefaults, ...config });
+  assert.equal(measure('auction', { order: 'sequence', dedupe: 'on' }).passed, true);
+  assert.equal(measure('auction', { order: 'sequence' }).grants, 2);
+  assert.equal(measure('trade', { order: 'sequence', atomic: 'locked' }).cash, 90);
+  assert.equal(measure('trade', { order: 'sequence', atomic: 'locked' }).passed, true);
+  assert.equal(measure('trade', { atomic: 'locked' }).passed, false);
+  assert.equal(measure('inventory', { atomic: 'locked', scope: 'row' }).passed, true);
+  assert.equal(measure('inventory', { atomic: 'locked' }).tail, 8);
+  assert.ok(measure('inventory', { scope: 'row' }).oversold > 0);
+  assert.equal(measure('donations', { atomic: 'locked', dedupe: 'on' }).raised, 30);
+  assert.equal(measure('donations', { dedupe: 'on' }).passed, false);
+  assert.equal(measure('lease', { ttl: 2, fence: 'on' }).passed, true);
+  assert.equal(measure('lease', { ttl: 2 }).blocked, 0);
+  assert.equal(measure('lease', { fence: 'on' }).passed, false);
+});
 import { createRun, evaluate, stepRun, summarize, workloadAt } from '../game/core/simulation.mjs';
 import { missionUnlocked, newSave, parseSave } from '../game/core/save.mjs';
 import { build } from './designs.mjs';
+
+test('media yard verifies playback, write isolation, lookup amplification and activity history', () => {
+  const measure = (id, config) => evaluateMedia(id, { ...mediaDefaults, ...config });
+  assert.equal(measure('video', { encoders: 2, cache: 3 }).passed, true);
+  assert.ok(measure('video', { encoders: 1, cache: 3 }).startup > 3);
+  assert.equal(measure('video', { encoders: 2, cache: 0 }).passed, false);
+  assert.equal(measure('photo', { cache: 3, separate: 'split' }).passed, true);
+  assert.ok(measure('photo', { cache: 3, separate: 'shared' }).missed > 0);
+  assert.equal(measure('lake', { index: 'catalogue' }).amplification, 3);
+  assert.ok(measure('lake', { index: 'walk' }).amplification > 4);
+  const versioned = measure('activity', { retention: 9, revisions: 'version' });
+  assert.equal(versioned.passed, true);
+  assert.equal(versioned.ignored, 2);
+  assert.equal(measure('activity', { retention: 9, revisions: 'arrival' }).passed, false);
+});
+
+test('discovery studio checks skew, news freshness, concurrent likes and review abuse', () => {
+  const measure = (id, config) => evaluateDiscovery(id, { ...discoveryDefaults, ...config });
+  assert.equal(measure('feed', { fanout: 'hybrid' }).passed, true);
+  assert.ok(measure('feed', { fanout: 'push' }).stale > 0);
+  assert.ok(measure('feed', { fanout: 'pull' }).readCost > 11);
+  assert.equal(measure('news', { refresh: 1, dedupe: 'on' }).passed, true);
+  assert.ok(measure('news', { refresh: 2, dedupe: 'on' }).stale > 0);
+  assert.ok(measure('news', { refresh: 1, dedupe: 'off' }).repeats > 0);
+  assert.equal(measure('matches', { radius: 2, match: 'atomic' }).passed, true);
+  assert.ok(measure('matches', { radius: 2, match: 'split' }).repeats > 0);
+  assert.equal(measure('reviews', { cap: 1, refresh: 1, radius: 2 }).passed, true);
+  assert.equal(measure('reviews', { cap: 1, refresh: 1, radius: 4 }).passed, false);
+});
 
 test('data cluster exposes partition heat, quorum, stale replicas and client isolation', () => {
   const safe = { key: 'record', read: 'safe', query: 'index', bulk: 12, isolate: false };

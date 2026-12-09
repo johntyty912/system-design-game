@@ -480,14 +480,14 @@
         "Choose feed fan-out based on producer skew and freshness targets."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["discovery-studio"],
+      "mechanicIds": ["producer-skew-and-hybrid-fanout"],
+      "testIds": ["discovery studio checks skew, news freshness, concurrent likes and review abuse"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: isolate the decisions affecting each discovery workload", "tests/browser.mjs: balance feed fan-out against read capacity"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The original exercise uses fixed synthetic producers, rankings and a small local dataset."
       ]
     },
     {
@@ -502,14 +502,14 @@
         "Tune candidate retrieval and store mutual matches under concurrent likes."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["discovery-studio"],
+      "mechanicIds": ["nearby-candidates-and-atomic-pair-key"],
+      "testIds": ["discovery studio checks skew, news freshness, concurrent likes and review abuse"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: isolate the decisions affecting each discovery workload", "tests/browser.mjs: balance feed fan-out against read capacity"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The original exercise uses fixed synthetic producers, rankings and a small local dataset."
       ]
     },
     {
@@ -589,15 +589,15 @@
       "objectives": [
         "Allocate transcode and cache capacity to keep startup latency in bounds."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html"],
+      "missionIds": ["media-edge-yard"],
+      "mechanicIds": ["transcode-capacity-and-startup-latency"],
+      "testIds": ["media yard verifies playback, write isolation, lookup amplification and activity history"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: simulate all four media workload profiles", "tests/browser.mjs: allocate transcoders and edge cache"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The original exercises use synthetic transfer units and a small scripted workload."
       ]
     },
     {
@@ -678,14 +678,14 @@
         "Deduplicate a frontier and bound per-origin request pressure."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["web-signal-desk"],
+      "mechanicIds": ["visited-url-frontier-and-origin-cap"],
+      "testIds": ["web signal desk bounds crawl pressure, price delay and notification duplicates"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: verify the fixture and failure modes", "tests/browser.mjs: process the visual signal board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "All origins, updates and recipients are simulated. The exercise issues no external requests."
       ]
     },
     {
@@ -765,15 +765,15 @@
       "objectives": [
         "Keep image delivery responsive while isolating media writes."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html"],
+      "missionIds": ["media-edge-yard"],
+      "mechanicIds": ["image-cache-and-write-isolation"],
+      "testIds": ["media yard verifies playback, write isolation, lookup amplification and activity history"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: simulate all four media workload profiles", "tests/browser.mjs: allocate transcoders and edge cache"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The original exercises use synthetic transfer units and a small scripted workload."
       ]
     },
     {
@@ -787,15 +787,15 @@
       "objectives": [
         "Retain activity histories and reconcile delayed uploads across devices."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://docs.dropboxapi.com/dropbox-api/docs/file-access"],
+      "missionIds": ["media-edge-yard"],
+      "mechanicIds": ["activity-retention-and-version-order"],
+      "testIds": ["media yard verifies playback, write isolation, lookup amplification and activity history"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: simulate all four media workload profiles", "tests/browser.mjs: allocate transcoders and edge cache"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The original exercises use synthetic transfer units and a small scripted workload."
       ]
     },
     {
@@ -832,14 +832,14 @@
         "Order concurrent bids and settle exactly once at close."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["ledger-hall"],
+      "mechanicIds": ["server-sequenced-bids-and-idempotent-settlement"],
+      "testIds": ["ledger hall preserves ordered effects, inventory and fenced ownership"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: deterministic scenario measurements and failure paths","tests/browser.mjs: play the visual board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The original fixture uses synthetic bids and a duplicate settlement event."
       ]
     },
     {
@@ -875,15 +875,15 @@
       "objectives": [
         "Deduplicate syndicated stories and maintain ranking freshness."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://support.google.com/news/publisher-center/answer/9606800?hl=en-gb"],
+      "missionIds": ["discovery-studio"],
+      "mechanicIds": ["canonical-story-id-and-refresh"],
+      "testIds": ["discovery studio checks skew, news freshness, concurrent likes and review abuse"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: isolate the decisions affecting each discovery workload", "tests/browser.mjs: balance feed fan-out against read capacity"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The original exercise uses fixed synthetic producers, rankings and a small local dataset."
       ]
     },
     {
@@ -898,14 +898,14 @@
         "Schedule polling against quotas and measure change detection delay."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["web-signal-desk"],
+      "mechanicIds": ["staggered-polling-under-shared-quota"],
+      "testIds": ["web signal desk bounds crawl pressure, price delay and notification duplicates"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: verify the fixture and failure modes", "tests/browser.mjs: process the visual signal board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "All origins, updates and recipients are simulated. The exercise issues no external requests."
       ]
     },
     {
@@ -920,14 +920,14 @@
         "Set delivery preferences and cap retries while tracking duplicate sends."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["web-signal-desk"],
+      "mechanicIds": ["opt-outs-retry-policy-and-stable-delivery-key"],
+      "testIds": ["web signal desk bounds crawl pressure, price delay and notification duplicates"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: verify the fixture and failure modes", "tests/browser.mjs: process the visual signal board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "All origins, updates and recipients are simulated. The exercise issues no external requests."
       ]
     },
     {
@@ -942,14 +942,14 @@
         "Process market orders while preserving balances and execution order."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["ledger-hall"],
+      "mechanicIds": ["sequenced-cash-reservation"],
+      "testIds": ["ledger hall preserves ordered effects, inventory and fenced ownership"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: deterministic scenario measurements and failure paths","tests/browser.mjs: play the visual board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "This paper-trade fixture uses synthetic balances and fixed prices."
       ]
     },
     {
@@ -1461,15 +1461,15 @@
       "objectives": [
         "Use leases and fencing to prevent split ownership during recovery."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://zookeeper.apache.org/doc/current/recipes.html"],
+      "missionIds": ["ledger-hall"],
+      "mechanicIds": ["lease-handover-and-monotone-fencing"],
+      "testIds": ["ledger hall preserves ordered effects, inventory and fenced ownership"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: deterministic scenario measurements and failure paths","tests/browser.mjs: play the visual board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The original fixture models one contested resource and a late write."
       ]
     },
     {
@@ -1615,15 +1615,15 @@
       "objectives": [
         "Verify reservation correctness and tail latencies under inventory contention."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://shopify.engineering/scaling-inventory-reservations"],
+      "missionIds": ["ledger-hall"],
+      "mechanicIds": ["per-item-atomic-holds-with-expiry"],
+      "testIds": ["ledger hall preserves ordered effects, inventory and fenced ownership"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: deterministic scenario measurements and failure paths","tests/browser.mjs: play the visual board"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The toy model compares row and whole-store contention and reclaims an unpaid hold."
       ]
     },
     {
@@ -1703,15 +1703,15 @@
       "objectives": [
         "Serve point lookups over large storage and measure fetch amplification."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://engineering.atspotify.com/2026/7/indexing-the-data-lake-for-online-point-queries"],
+      "missionIds": ["media-edge-yard"],
+      "mechanicIds": ["file-extent-pointer-and-fetch-amplification"],
+      "testIds": ["media yard verifies playback, write isolation, lookup amplification and activity history"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: simulate all four media workload profiles", "tests/browser.mjs: allocate transcoders and edge cache"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The original exercises use synthetic transfer units and a small scripted workload."
       ]
     },
     {
@@ -1748,14 +1748,14 @@
         "Store reviews and rank local venues while limiting abuse and stale indexes."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["discovery-studio"],
+      "mechanicIds": ["local-radius", "per-author-review-cap", "index-refresh"],
+      "testIds": ["discovery studio checks skew, news freshness, concurrent likes and review abuse"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: isolate review abuse, local relevance and freshness", "tests/browser.mjs: play the discovery board"],
       "limitations": [
-        "Public listing provides the label. Full guided practice was unavailable and is outside the source material used."
+        "The public listing supplies the title. The original exercise ranks three synthetic venues by accepted reviews."
       ]
     },
     {
@@ -1792,14 +1792,14 @@
         "Handle concurrent donation writes and reconcile repeated payment callbacks."
       ],
       "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "missionIds": ["ledger-hall"],
+      "mechanicIds": ["atomic-ledger-with-stable-payment-key"],
+      "testIds": ["ledger hall preserves ordered effects, inventory and fenced ownership"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: deterministic scenario measurements and failure paths","tests/browser.mjs: play the visual board"],
       "limitations": [
-        "Public listing provides the label. Full guided practice was unavailable and is outside the source material used."
+        "The public listing supplies the title. The callback workload and reconciliation exercise are original."
       ]
     },
     {

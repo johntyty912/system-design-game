@@ -27,6 +27,10 @@ export const arcadeLessons = [
   { id: 'shared-workbench', objectives: ['merge-offline-document-edits', 'converge-despite-delayed-canvas-updates'] },
   { id: 'data-cluster', objectives: ['spread-a-hot-partition', 'route-reads-under-lag', 'keep-available-quorum-and-isolate-clients'] },
   { id: 'dispatch-board', objectives: ['schedule-work-with-deadlines', 'isolate-worker-pools', 'respect-job-dependencies'] },
+  { id: 'media-edge-yard', objectives: ['keep-playback-startup-low', 'isolate-media-uploads', 'reduce-point-query-fetches', 'retain-newest-activity-revisions'] },
+  { id: 'discovery-studio', objectives: ['sustain-feed-fanout', 'deduplicate-ranked-stories', 'match-nearby-pairs', 'moderate-and-refresh-local-rankings'] },
+  { id: 'web-signal-desk', objectives: ['deduplicate-a-bounded-crawl', 'schedule-quota-limited-polls', 'honor-preferences-and-retry-sends'] },
+  { id: 'ledger-hall', objectives: ['order-bids-and-settle', 'keep-trade-balances-valid', 'reserve-inventory-and-expire-holds', 'reconcile-donation-callbacks', 'fence-expired-lease-holders'] },
 ];
 export const bytesPerRecord = 2000;
 export const diskShop = { 0: 0, 32: 35, 64: 65, 128: 115 };
