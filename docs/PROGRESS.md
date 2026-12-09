@@ -58,9 +58,9 @@ Build `sha256:c02e5d3d01fa0a4a4730b594e6ac113428c85746b48fe9c57978d79fc57b0cd5` 
 
 The owner reported that one clear was enough to make the original loop feel repetitive. The [live shift](http://127.0.0.1:4173/?mode=on-call) adds a separate 30-second dispatch challenge with varying fault timing. Two reserve groups share a limited supply with a startup delay. A later schedule can overlap app and cache outages, so switching priorities changes the outcome. The report shows losses for each fault window and two ways to earn bonus stars. The owner’s reaction to this replay loop is pending.
 
-Seed 700301 showed 15,848 failed graded requests without reserves and 118 with timed dispatch. On the overlapping seed 700303, the read-priority policy lost 117 requests and passed. App priority lost 4,122 requests and missed the target. These automated policy results exercise the shared capacity constraint.
+Seed 700301 showed 15,848 failed graded requests without reserves and 118 with timed dispatch. On the second shift, seed 700302, overlapping faults force a priority decision. The read-priority policy lost 149 requests and passed. App priority lost 3,957 requests and missed the target. These automated policy results exercise the shared capacity constraint.
 
-Build `sha256:a121f314e8751645e7400bdbe455794bc6cf6fbf21ae8d1cad461f9d59f364bb` passed 19 unit and simulation tests and Game-Anything’s launch, render, input and restart checks. Chromium exercised warning, two dispatches, automatic grading, a differently ordered next shift and return to the campaign. A separate real-time run confirmed that the game completes without the step button, stores the star record and retains the saved campaign graph. Local evidence is under `qa/on-call-rush/`.
+Chromium exercised warning, two dispatches, automatic grading, an overlapping next shift and return to the campaign on build `sha256:41eec2d48063791bc6aac9ec980d83f8020221dae13f967d7dcee5a4f4cbe10f`. The on-call tests cover the alternate priorities and the first release candidate passed Game-Anything’s launch, render, input and restart checks. A separate real-time run confirmed automatic grading and persistence of the star record. Local evidence is under `qa/on-call-rush/`.
 
 ## Next milestones
 

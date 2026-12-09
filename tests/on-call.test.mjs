@@ -36,7 +36,7 @@ test('the on-call shift needs both reserve groups and cannot be submitted early'
 });
 
 test('overlapping faults reward choosing the reserve that protects the downstream bottleneck', () => {
-  const seed = onCall.seed + 2;
+  const seed = onCall.seed + 1;
   const { faults } = reset(seed, undefined, onCall.variant).run.shift;
   assert.ok(faults[1].from < faults[0].to);
   assert.notDeepEqual(faults, reset(seed - 1, undefined, onCall.variant).run.shift.faults);

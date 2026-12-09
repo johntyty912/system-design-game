@@ -229,7 +229,9 @@ try {
   assert.equal(await shift.locator('.shift-impact li').count(), 2);
   await shift.screenshot({ path: `${evidence}/shift-result-zh-HK.png` });
   await shift.locator('[data-result="next-shift"]').press('Enter');
-  assert.equal((await shiftState()).run.shift.faults[0].id, 'cache-1');
+  const [firstFault, secondFault] = (await shiftState()).run.shift.faults;
+  assert.equal(firstFault.id, 'cache-1');
+  assert.ok(secondFault.from < firstFault.to);
   await shift.locator('#shift-entry').press('Enter');
   assert.equal((await shiftState()).variant, 'launch');
   assert.deepEqual((await shiftState()).graph, originalGraph);

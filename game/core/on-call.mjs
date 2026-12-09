@@ -23,7 +23,7 @@ export function createShift(seed) {
   const index = (seed - onCall.seed) >>> 0;
   const order = index % 2 ? ['cache-1', 'app-1'] : ['app-1', 'cache-1'];
   const first = 90 + index % 6;
-  const second = index % 3 === 2 ? first + 34 : 194 + index % 12;
+  const second = index % 3 === 1 ? first + 34 : 194 + index % 12;
   const faults = order.map((id, position) => {
     const from = position ? second : first;
     return { id, from, to: from + 40, errors: 0 };
