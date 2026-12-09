@@ -1,8 +1,8 @@
 export const beltShifts = {
-  relay: { turns: 12, limit: 4, faults: [{ worker: 0, turn: 3, length: 2 }], jobs: [
+  relay: { turns: 12, limit: 4, lagLimit: 4, faults: [{ worker: 0, turn: 3, length: 2 }], jobs: [
     ['A', 0, 2, 7], ['B', 0, 3, 6], ['C', 1, 1, 5], ['D', 2, 2, 8], ['E', 3, 2, 10], ['F', 5, 1, 10],
   ] },
-  crunch: { turns: 14, limit: 4, faults: [{ worker: 1, turn: 4, length: 2 }, { worker: 0, turn: 8, length: 2 }], jobs: [
+  crunch: { turns: 14, limit: 4, lagLimit: 5, faults: [{ worker: 1, turn: 4, length: 2 }, { worker: 0, turn: 8, length: 2 }], jobs: [
     ['A', 0, 3, 5], ['B', 0, 3, 7], ['C', 1, 1, 6], ['D', 2, 1, 8], ['E', 3, 2, 10], ['F', 5, 3, 13], ['G', 8, 2, 13],
   ] },
 };
@@ -16,7 +16,7 @@ function enqueue(state, job, first = false) {
 export function startBelt(shift, ack = 'early', dedupe = false) {
   const jobs = shift.jobs.map(([id, arrival, length, due]) => ({ id, arrival, length, due }));
   const state = { shift, ack, dedupe, jobs, turn: 0, waiting: [], workers: [null, null], offline: [0, 0],
-    doneAt: {}, overflow: [], lost: [], duplicates: 0, deduped: 0, requeued: 0 };
+    doneAt: {}, firstClaim: {}, overflow: [], lost: [], duplicates: 0, deduped: 0, requeued: 0 };
   jobs.filter(({ arrival }) => arrival === 0).forEach((job) => enqueue(state, job));
   return state;
 }
@@ -25,6 +25,7 @@ export function assignBelt(state, worker, id) {
   const index = state.waiting.findIndex((job) => job.id === id);
   if (![0, 1].includes(worker) || index === -1 || state.turn === state.shift.turns || state.workers[worker] || state.offline[worker] > state.turn) return false;
   const [job] = state.waiting.splice(index, 1);
+  state.firstClaim[job.id] ??= state.turn;
   state.workers[worker] = { job, remaining: job.length };
   return true;
 }
@@ -69,8 +70,9 @@ export function beltReport(state) {
   const finished = state.turn === state.shift.turns;
   const done = Object.keys(state.doneAt).length;
   const late = state.jobs.filter(({ id, due }) => (state.doneAt[id] ?? state.turn) > due).length;
-  const maxQueue = state.shift.limit;
-  return { finished, done, late, maxQueue, total: state.jobs.length, duplicates: state.duplicates, deduped: state.deduped, requeued: state.requeued,
+  const lag = Math.max(0, ...state.jobs.map(({ id, arrival }) => (state.firstClaim[id] ?? state.turn) - arrival));
+  const { limit: maxQueue, lagLimit } = state.shift;
+  return { finished, done, late, lag, lagLimit, maxQueue, total: state.jobs.length, duplicates: state.duplicates, deduped: state.deduped, requeued: state.requeued,
     dropped: state.lost.length + state.overflow.length, passed: finished && done === state.jobs.length &&
-      !late && !state.duplicates && !state.lost.length && !state.overflow.length && !state.workers.some(Boolean) };
+      !late && lag <= lagLimit && !state.duplicates && !state.lost.length && !state.overflow.length && !state.workers.some(Boolean) };
 }

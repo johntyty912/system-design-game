@@ -15,9 +15,44 @@ import { freightReport, freightShifts, freightStep, startFreight } from '../game
 import { planSync, publishSync, refreshSync, startSync, syncCases } from '../game/core/chunk-sync.mjs';
 import { searchCases, searchReport, searchStep, startSearch } from '../game/core/search-lab.mjs';
 import { contractCases, contractReport, contractStep, startContract } from '../game/core/link-contract.mjs';
+import { dispatchCity, rideBatches, searchCity, venueCases } from '../game/core/city-grid.mjs';
+import { rankCases, rankReplay, trendCases, trendScore } from '../game/core/scoreboard.mjs';
 import { createRun, evaluate, stepRun, summarize, workloadAt } from '../game/core/simulation.mjs';
 import { missionUnlocked, newSave, parseSave } from '../game/core/save.mjs';
 import { build } from './designs.mjs';
+
+test('scoreboard relay bounds sketch error and merges fresh ranks across partitions', () => {
+  const compact = trendScore(trendCases.clips, 2, 4);
+  assert.equal(compact.passed, true);
+  assert.equal(compact.memory, 8);
+  assert.ok(compact.error > 0);
+  assert.equal(trendScore(trendCases.clips, 2, 0).passed, false);
+  assert.equal(trendScore(trendCases.clips, 1, 4).passed, false);
+  assert.equal(trendScore(trendCases.tournament, 3, 0).error, 0);
+  assert.equal(trendScore(trendCases.tournament, 3, 9).passed, true);
+  const finals = rankCases.finals;
+  assert.equal(rankReplay(finals, 1, 3).passed, true);
+  assert.ok(rankReplay(finals, 2, 3).history.at(-1).stale > 0);
+  assert.ok(rankReplay(finals, 1, 2).history.at(-1).stale > 0);
+  assert.deepEqual(rankReplay(finals, 1, 3).history[2].shown.map(([key]) => key), ['C', 'B', 'A']);
+});
+
+test('city dispatch verifies proximity budgets, fresh locations and unique assignments', () => {
+  const cafe = venueCases.cafe;
+  assert.equal(searchCity(cafe, 1, 2, true).passed, false);
+  assert.ok(searchCity(cafe, 2, 0, true).candidates.length > cafe.scanLimit);
+  assert.equal(searchCity(cafe, 2, 2, false).passed, false);
+  assert.ok(searchCity(cafe, 2, 1, true).lookups > cafe.lookupLimit);
+  assert.equal(searchCity(cafe, 2, 2, true).passed, true);
+  assert.equal(searchCity(venueCases.market, 3, 3, true).passed, true);
+  assert.equal(dispatchCity(rideBatches[0], ['A', 'A'], false, false).duplicate, 1);
+  const atomic = dispatchCity(rideBatches[0], ['A', 'A'], false, true);
+  assert.equal(atomic.duplicate, 0);
+  assert.equal(atomic.missed, 1);
+  assert.equal(dispatchCity(rideBatches[1], ['B', 'C'], false, true).stale, 2);
+  const pairs = [['A', 'B'], ['B', 'C'], ['A', 'C']];
+  for (const [index, batch] of rideBatches.entries()) assert.ok(dispatchCity(batch, pairs[index], index === 1, true).passed);
+});
 
 test('link ticket desk tests prefetch, lost replies and primary-key lookup costs', () => {
   const passing = { createMethod: 'POST', lookupMethod: 'GET', retry: 'token', keyBy: 'code' };
@@ -156,6 +191,8 @@ test('job rescue compares lost, retried and deduplicated work during worker faul
     return beltReport(state);
   }
   assert.equal(replay(beltShifts.relay, relay, true).passed, true);
+  assert.equal(replay(beltShifts.relay, relay, true).lag, 4);
+  assert.equal(replay({ ...beltShifts.relay, lagLimit: 3 }, relay, true).passed, false);
   assert.ok(replay(beltShifts.crunch, crunch, true).deduped > 0);
   assert.equal(replay(beltShifts.crunch, crunch, true).passed, true);
   const duplicate = startBelt(beltShifts.relay, 'late', false);
@@ -166,6 +203,7 @@ test('job rescue compares lost, retried and deduplicated work during worker faul
   beltStep(duplicate);
   assert.equal(duplicate.duplicates, 1);
   const early = startBelt(beltShifts.relay, 'early');
+  assert.equal(assignBelt(early, 1, 'C'), false);
   assert.ok(assignBelt(early, 0, 'B'));
   for (let n = 0; n < 3; n += 1) beltStep(early);
   assert.deepEqual(early.lost, ['B']);
@@ -188,6 +226,9 @@ test('cache carousel moves only the new cache keys and exposes load and modulo t
     assert.equal(good.ring.moved.length, good.ring.loads[3]);
     assert.equal(good.ring.loads.reduce((sum, keys) => sum + keys, 0), good.keys.length);
     assert.ok(good.ring.moved.every((id) => good.ring.owners[id] === 3));
+    assert.equal(good.ring.replay.attempts, 72);
+    assert.equal(good.ring.replay.misses, good.ring.moved.length);
+    assert.equal(good.modulo.replay.misses, good.modulo.moved.length);
   }
 });
 

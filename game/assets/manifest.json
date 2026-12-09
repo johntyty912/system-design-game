@@ -28,6 +28,13 @@
       "size": { "w": 1200, "h": 400 },
       "derivedFrom": "training-floor.webp",
       "source": { "kind": "generated", "provider": "OpenAI ImageGen", "license": "OpenAI terms", "prompt": "Industrial data freight dock with a control route and a direct conveyor between the client depot and storage vault." }
+    },
+    {
+      "path": "city-district.webp",
+      "kind": "background",
+      "size": { "w": 1200, "h": 400 },
+      "derivedFrom": "training-floor.webp",
+      "source": { "kind": "generated", "provider": "OpenAI ImageGen", "license": "OpenAI terms", "prompt": "Orthogonal miniature dusk district of slate factories, street crosswalks and a narrow canal in the arcade illustration’s materials and palette." }
     }
   ]
 }

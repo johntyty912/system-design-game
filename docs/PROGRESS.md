@@ -91,3 +91,9 @@ Media freight adds two visual lane-routing scenarios. In the studio scenario, a 
 Search spotlights and Link ticket desk add four more scenarios. The search catalogue meets its targets with a two-wave refresh and seven units of refresh work. The alerts workload needs an immediate refresh. The link exercise preserves separate create operations targeting the same URL, replays a response by request key, and completes the partner lookups in two storage probes.
 
 Build `sha256:4b7d1b274e349a723e7c624013b7292b92583c2c99a5d4a356211835298e4cc3` passed 35 rule tests, the bilingual Chromium playthrough of all 11 arcade games, the asset manifest check and requirements lint. The coverage audit now marks 20 of 81 entries verified. Full curriculum, owner feedback and release packaging remain open.
+
+## District maps and rankings
+
+City dispatch adds venue search with visible distance bands and a pickup board for choosing drivers and refreshing stale locations. Scoreboard relay adds popularity windows, approximate counters and a live top-three merge across partitions. Cache carousel reports cold misses after rebalancing. Job rescue shows claim delay for work released at scheduled turns.
+
+Build `sha256:a18cee3d437f08f2d20f7880decd9e9347596a7441442030924c3b087fb470a2` passed 37 rule tests, the Chromium playthrough of all 13 arcade games, and the generated asset manifest check. The coverage audit marks 28 of 81 entries verified. Evidence lives under `qa/visual-arcade/`.

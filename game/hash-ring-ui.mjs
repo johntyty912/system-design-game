@@ -45,6 +45,7 @@ export function connectHashRing({ body, t, choice, solved, record, returnButton 
         ${result ? `<div class="ring-actions" role="group" aria-label="${t('ringCompare')}">${['ring', 'modulo'].map((mode) =>
           `<button type="button" data-ring-method="${mode}" aria-pressed="${method === mode}">${t('ringMethod_' + mode)}</button>`).join('')}</div>
           <p class="ring-comparison">${t('ringCompareValues', { ring: result.ring.moved.length, modulo: result.modulo.moved.length })}</p>
+          <p class="ring-comparison">${t('ringReplayMisses', current.replay)}</p>
           <p role="status" class="${result.passed ? 'lab-cleared' : 'lab-missed'}">${t(result.passed ? 'ringPassed' : 'ringMissed')}</p>
           <button type="button" data-ring-action="retry">${t('ringRetry')}</button>` : `
           <button type="button" class="primary" data-ring-action="install" ${selected === undefined ? 'disabled' : ''}>${t('ringInstall')}</button>

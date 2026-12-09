@@ -5,15 +5,17 @@ export const archivePuzzles = {
 };
 export const arcadeLessons = [
   { id: 'traffic-gate', objectives: ['scope-a-token-bucket', 'protect-customers-during-a-burst'] },
-  { id: 'cache-carousel', objectives: ['measure-ring-load', 'compare-key-movement-with-modulo'] },
+  { id: 'cache-carousel', objectives: ['measure-ring-load', 'compare-key-movement-with-modulo', 'replay-cold-cache-misses'] },
   { id: 'index-sprint', objectives: ['match-index-to-query', 'measure-read-write-storage-tradeoffs'] },
-  { id: 'job-rescue', objectives: ['bound-a-waiting-queue', 'requeue-unacknowledged-jobs', 'suppress-duplicate-effects'] },
+  { id: 'job-rescue', objectives: ['bound-a-waiting-queue', 'requeue-unacknowledged-jobs', 'suppress-duplicate-effects', 'bound-claim-lag'] },
   { id: 'signal-bridge', objectives: ['choose-during-a-partition', 'measure-stale-and-unavailable-results'] },
   { id: 'seat-rush', objectives: ['hold-expiring-reservations', 'compare-lock-scope', 'bound-admission'] },
   { id: 'media-freight', objectives: ['bypass-api-data-transfer', 'balance-upload-slack-and-credits'] },
   { id: 'chunk-relay', objectives: ['reuse-content-chunks', 'reject-publish-against-old-revision'] },
   { id: 'search-spotlights', objectives: ['compare-posting-lookup-and-scan', 'tune-index-refresh-and-query-freshness'] },
   { id: 'link-ticket-desk', objectives: ['use-safe-read-semantics', 'replay-create-by-request-key', 'match-primary-key-to-lookup'] },
+  { id: 'city-dispatch', objectives: ['bound-a-proximity-query', 'filter-nearby-results', 'check-location-age-and-reserve-drivers'] },
+  { id: 'scoreboard-relay', objectives: ['aggregate-top-k-over-a-window', 'bound-approximation-error', 'merge-sharded-ranking'] },
 ];
 export const bytesPerRecord = 2000;
 export const diskShop = { 0: 0, 32: 35, 64: 65, 128: 115 };

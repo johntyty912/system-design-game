@@ -633,15 +633,15 @@
       "objectives": [
         "Choose counters and windowing that keep ranking error within tolerance."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://dimacs.rutgers.edu/~graham/pubs/papers/encalgs-cm.pdf"],
+      "missionIds": ["scoreboard-relay"],
+      "mechanicIds": ["windowed-event-stream", "top-three-ranking", "error-tolerance"],
+      "testIds": ["scoreboard relay bounds sketch error and merges fresh ranks across partitions"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare bounded counters and shard merge accuracy", "tests/browser.mjs: complete trend and ranking boards"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "Trending keys come from a fixed visible catalogue. The selected window is applied before counting."
       ]
     },
     {
@@ -655,15 +655,15 @@
       "objectives": [
         "Match fresh driver positions while preventing duplicate assignments."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://postgis.net/docs/using_postgis_query.html", "https://www.uber.com/us/en/blog/visualizing-city-cores-with-h3/"],
+      "missionIds": ["city-dispatch"],
+      "mechanicIds": ["location-snapshot-age", "atomic-driver-claim", "distance-based-matching"],
+      "testIds": ["city dispatch verifies proximity budgets, fresh locations and unique assignments"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: venue distance, precision and candidate budgets plus stale and duplicate rides", "tests/browser.mjs: complete venue and pickup scenarios"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The ride batches model reported and current driver locations on a small street grid, with fresh checks and atomic claims."
       ]
     },
     {
@@ -743,15 +743,15 @@
       "objectives": [
         "Retrieve nearby venues within distance and relevance targets."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://postgis.net/docs/using_postgis_query.html", "https://www.uber.com/us/en/blog/visualizing-city-cores-with-h3/"],
+      "missionIds": ["city-dispatch"],
+      "mechanicIds": ["venue-proximity", "category-filter", "candidate-budget"],
+      "testIds": ["city dispatch verifies proximity budgets, fresh locations and unique assignments"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: venue distance, precision and candidate budgets plus stale and duplicate rides", "tests/browser.mjs: complete venue and pickup scenarios"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The venue scenarios use synthetic categories and Manhattan street distance without textual ranking."
       ]
     },
     {
@@ -809,15 +809,15 @@
       "objectives": [
         "Rebalance a cache cluster and measure key movement and misses."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://people.csail.mit.edu/karger/Papers/web.pdf"],
+      "missionIds": ["cache-carousel"],
+      "mechanicIds": ["cold-cache-replay", "key-rebalancing"],
+      "testIds": ["cache carousel moves only the new cache keys and exposes load and modulo trade-offs"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: scored workload and edge cases", "tests/browser.mjs: reference replay and learning metrics"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise replays two reads per key. A moved key misses once and warms its new cache."
       ]
     },
     {
@@ -853,15 +853,15 @@
       "objectives": [
         "Claim and retry delayed jobs with bounded duplication and lag."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.rabbitmq.com/docs/confirms"],
+      "missionIds": ["job-rescue"],
+      "mechanicIds": ["delayed-job-release", "first-claim-lag", "deduplicated-retry"],
+      "testIds": ["job rescue compares lost, retried and deduplicated work during worker faults"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: scored workload and edge cases", "tests/browser.mjs: reference replay and learning metrics"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The scheduler has fixed release turns and measures delay to the first successful worker claim."
       ]
     },
     {
@@ -1483,15 +1483,15 @@
       "objectives": [
         "Compare search radius, precision and candidate scan cost."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://postgis.net/docs/using_postgis_query.html", "https://www.uber.com/us/en/blog/visualizing-city-cores-with-h3/"],
+      "missionIds": ["city-dispatch"],
+      "mechanicIds": ["cell-bounding-query", "manhattan-filter", "candidate-and-cell-work"],
+      "testIds": ["city dispatch verifies proximity budgets, fresh locations and unique assignments"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: venue distance, precision and candidate budgets plus stale and duplicate rides", "tests/browser.mjs: complete venue and pickup scenarios"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise compares square grid buckets and exact distance filtering on a fixed 8 by 5 district."
       ]
     },
     {
@@ -1549,15 +1549,15 @@
       "objectives": [
         "Compare exact and approximate counting against memory and error limits."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://dimacs.rutgers.edu/~graham/pubs/papers/encalgs-cm.pdf"],
+      "missionIds": ["scoreboard-relay"],
+      "mechanicIds": ["exact-count-map", "count-min-sketch", "memory-budget"],
+      "testIds": ["scoreboard relay bounds sketch error and merges fresh ranks across partitions"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare bounded counters and shard merge accuracy", "tests/browser.mjs: complete trend and ranking boards"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The sketch uses two hash rows in a fixed synthetic stream, with overhead measured in model slots."
       ]
     },
     {
@@ -1769,15 +1769,15 @@
       "objectives": [
         "Order scores across partitions and measure rank freshness."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://redis.io/docs/latest/develop/data-types/sorted-sets/"],
+      "missionIds": ["scoreboard-relay"],
+      "mechanicIds": ["shard-sorted-score-merge", "rank-refresh", "page-depth"],
+      "testIds": ["scoreboard relay bounds sketch error and merges fresh ranks across partitions"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare bounded counters and shard merge accuracy", "tests/browser.mjs: complete trend and ranking boards"],
       "limitations": [
-        "Public listing provides the label. Full guided practice was unavailable and is outside the source material used."
+        "Public listing provides the title. The original exercise uses three single-owner partitions and an intermittently refreshed top-three aggregate."
       ]
     },
     {

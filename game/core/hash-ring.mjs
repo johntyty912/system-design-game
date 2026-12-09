@@ -31,6 +31,20 @@ function movement(before, owners, count) {
   return { owners, loads, moved, peak: Math.max(...loads) };
 }
 
+function replayReads(before, after, count) {
+  const caches = Array.from({ length: count }, () => new Set());
+  before.forEach((cache, key) => caches[cache].add(key));
+  let misses = 0;
+  for (let pass = 0; pass < 2; pass += 1) {
+    after.forEach((cache, key) => {
+      if (caches[cache].has(key)) return;
+      misses += 1;
+      caches[cache].add(key);
+    });
+  }
+  return { misses, attempts: after.length * 2 };
+}
+
 export function comparePlacement(scenario, dock) {
   if (!scenario.docks.includes(dock)) return null;
   const keys = ringKeys(scenario.seed);
@@ -38,7 +52,10 @@ export function comparePlacement(scenario, dock) {
   const before = ringOwners(keys, scenario.nodes);
   const initial = movement(before, before, scenario.nodes.length);
   const ring = movement(before, ringOwners(keys, nodes), nodes.length);
-  const modulo = movement(keys.map(({ position }) => position % scenario.nodes.length),
+  const moduloBefore = keys.map(({ position }) => position % scenario.nodes.length);
+  const modulo = movement(moduloBefore,
     keys.map(({ position }) => position % nodes.length), nodes.length);
+  ring.replay = replayReads(before, ring.owners, nodes.length);
+  modulo.replay = replayReads(moduloBefore, modulo.owners, nodes.length);
   return { keys, initial, ring, modulo, passed: ring.moved.length <= scenario.maxMoves && ring.peak <= scenario.maxLoad };
 }

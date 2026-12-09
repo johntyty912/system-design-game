@@ -33,6 +33,8 @@ Open [**Training arcade**](http://127.0.0.1:4173/?mode=arcade) to play a concept
 | Chunk relay | Transfer changed file chunks, refresh a stale cloud revision and resolve concurrent edits before publishing. |
 | Search spotlights | Watch which documents a query matches and balance refresh cost against result freshness. |
 | Link ticket desk | Replay browser prefetch, a lost create response and lookup requests against an API and storage contract. |
+| City dispatch | Search a district inside a scan budget, then match riders with fresh driver locations. |
+| Scoreboard relay | Compare exact counts, sketches and recent windows, then merge scores from three partitions. |
 | On-call rush | Dispatch one reserve between apps and read replicas during timed faults. |
 | Incident room | Inspect logs and sampled request paths, name the root cause, and replay a repair across three incidents. |
 | Interview | Ask about demand, integrity and constraints, build a design, and answer the rubric within six minutes. |

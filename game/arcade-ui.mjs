@@ -9,6 +9,8 @@ import { connectFreight } from './freight-ui.mjs';
 import { connectChunkSync } from './chunk-sync-ui.mjs';
 import { connectSearchLab } from './search-lab-ui.mjs';
 import { connectLinkContract } from './link-contract-ui.mjs';
+import { connectCityGrid } from './city-grid-ui.mjs';
+import { connectScoreboard } from './scoreboard-ui.mjs';
 
 export function connectArcade({ t, format, pause, launch }) {
   const modal = document.getElementById('arcade-dialog');
@@ -32,7 +34,7 @@ export function connectArcade({ t, format, pause, launch }) {
 
   const titles = { menu: 'arcadeTitle', archive: 'packingTitle', quota: 'quotaTitle', ring: 'ringTitle', index: 'indexTitle',
     belt: 'beltTitle', bridge: 'bridgeTitle', seats: 'seatsTitle', freight: 'freightTitle', sync: 'syncTitle', search: 'searchTitle',
-    contract: 'contractTitle' };
+    contract: 'contractTitle', city: 'cityTitle', score: 'scoreboardTitle' };
   const choice = (value, label, current) => `<option value="${value}"${value === current ? ' selected' : ''}>${label}</option>`;
   const gameTile = (id, title, skill) => `<button type="button" class="arcade-tile" data-arcade-view="${id}">
     <span class="arcade-cover" aria-hidden="true"></span><span class="arcade-tile-caption">
@@ -49,6 +51,8 @@ export function connectArcade({ t, format, pause, launch }) {
   const renderSync = connectChunkSync(labApi);
   const renderSearch = connectSearchLab(labApi);
   const renderContract = connectLinkContract(labApi);
+  const renderCity = connectCityGrid(labApi);
+  const renderScore = connectScoreboard(labApi);
 
   function record(id) {
     if (completed.has(id)) return;
@@ -158,6 +162,8 @@ export function connectArcade({ t, format, pause, launch }) {
     else if (view === 'sync') renderSync();
     else if (view === 'search') renderSearch();
     else if (view === 'contract') renderContract();
+    else if (view === 'city') renderCity();
+    else if (view === 'score') renderScore();
     else body.innerHTML = `<img class="arcade-hero" src="./assets/training-floor.webp" alt="" width="1440" height="480">
       <div class="arcade-grid">
         ${gameTile('archive', 'packingTitle', 'retentionSkill')}
@@ -171,6 +177,8 @@ export function connectArcade({ t, format, pause, launch }) {
         ${gameTile('sync', 'syncTitle', 'syncSkill')}
         ${gameTile('search', 'searchTitle', 'searchSkill')}
         ${gameTile('contract', 'contractTitle', 'contractSkill')}
+        ${gameTile('city', 'cityTitle', 'citySkill')}
+        ${gameTile('score', 'scoreboardTitle', 'scoreSkill')}
       </div>
       <div class="arcade-modes">${[['on-call', 'shiftTitle', '◷'], ['incident', 'incidentTitle', '⌁'],
         ['interview', 'interviewTitle', '◈'], ['sandbox', 'sandboxTitle', '⛭']].map(([id, label, icon]) =>

@@ -297,6 +297,7 @@ try {
   await page.locator('[data-ring-action="install"]').press('Enter');
   assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /兩項目標都達標/);
   assert.equal(await page.locator('.ring-key.ring-moved').count(), 8);
+  assert.match(await page.locator('#arcade-body').textContent(), /重播未命中 8\/72/);
   await shot('cache-carousel-zh-HK');
   await page.locator('[data-ring-method="modulo"]').press('Enter');
   assert.equal(await page.locator('.ring-key.ring-moved').count(), 28);
@@ -332,6 +333,7 @@ try {
   }
   assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /所有任務完成/);
   assert.match(await page.locator('#arcade-body .arcade-goals').textContent(), /略過 1/);
+  assert.match(await page.locator('#arcade-body .arcade-goals').textContent(), /領取延遲 4\/4/);
   await page.locator('[data-arcade-view="menu"]').press('Enter');
   await page.locator('[data-arcade-view="bridge"]').press('Enter');
   await page.locator('#bridge-case').selectOption('signal');
@@ -396,6 +398,36 @@ try {
   assert.equal(await page.locator('.contract-track [data-result="replay"]').count(), 1);
   assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /請求同重試全部達標/);
   await shot('link-contract-zh-HK');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="city"]').press('Enter');
+  await page.locator('#city-radius').selectOption('2');
+  await page.locator('#city-cell-size').selectOption('2');
+  await page.locator('#city-filter').check();
+  await page.locator('[data-city-action="search"]').press('Enter');
+  assert.equal(await page.locator('.city-marker[data-found="true"]').count(), 3);
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /搵齊附近相關結果/);
+  await shot('city-venues-zh-HK');
+  await page.locator('#city-case').selectOption('rides');
+  for (const [index, pair] of [['A', 'B'], ['B', 'C'], ['A', 'C']].entries()) {
+    if (index === 1) await page.locator('[data-city-action="refresh"]').press('Enter');
+    for (const [rider, id] of pair.entries()) await page.locator(`[data-city-rider="${rider}"]`).selectOption(id);
+    await page.locator('[data-city-action="dispatch"]').press('Enter');
+    assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /兩位乘客都已配對/);
+    if (index < 2) await page.locator('[data-city-action="next"]').press('Enter');
+  }
+  await shot('city-pickup-zh-HK');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="score"]').press('Enter');
+  await page.locator('#score-window').selectOption('2');
+  await page.locator('#score-width').selectOption('4');
+  await page.locator('[data-score-action="trend"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /排行榜達標/);
+  await page.locator('#score-case').selectOption('finals');
+  await page.locator('#score-interval').selectOption('1');
+  await page.locator('#score-page').selectOption('3');
+  for (let wave = 0; wave < 6; wave += 1) await page.locator('[data-score-action="rank"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /排行榜達標/);
+  await shot('scoreboard-relay-zh-HK');
   await page.locator('#close-arcade').press('Enter');
   await page.locator('#locale').press('Enter');
   await page.locator('#campaign').click();
@@ -417,7 +449,7 @@ try {
   }
   for (const [mode, title] of [['archive', '封存貨倉'], ['quota', '流量閘口'], ['ring', '快取轉盤'], ['index', '索引衝刺'],
     ['belt', '任務救援'], ['bridge', '訊號橋'], ['seats', '搶位開售'], ['freight', '媒體貨運'], ['sync', '分塊接力'],
-    ['search', '搜尋探射燈'], ['contract', '短連結票務枱']]) {
+    ['search', '搜尋探射燈'], ['contract', '短連結票務枱'], ['city', '城市調度'], ['score', '排行榜接力']]) {
     await reference.goto(root + '?locale=zh-HK&mode=' + mode);
     await reference.locator('#arcade-dialog[open]').waitFor();
     assert.equal(await reference.locator('#arcade-title').textContent(), title);
@@ -478,7 +510,7 @@ try {
   assert.deepEqual(errors, []);
   console.log(`Browser flow passed. Launch p95 ${result.metrics.p95} ms, ${result.metrics.completed} completed, ${result.metrics.monthlyCost} USD/month.`);
   console.log(`Partner import passed with ${partnerResult.metrics.creates} creates and ${partnerResult.metrics.redirects} redirects at ${partnerResult.metrics.p95} ms p95, ${partnerResult.metrics.monthlyCost} USD/month.`);
-  console.log('Archive shelf, Batch window, Sandbox, Incident room, Interview and all eleven arcade games passed their browser flows.');
+  console.log('Archive shelf, Batch window, Sandbox, Incident room, Interview and all thirteen arcade games passed their browser flows.');
   console.log('On-call playthrough passed from warning through dispatch, report and the next shift.');
 } finally {
   await browser?.close();

@@ -40,7 +40,7 @@ export function connectJobBelt({ body, t, choice, solved, record, returnButton }
       }).join('')}</div>
     </div>
     <ul class="arcade-goals" aria-live="polite"><li>${t('beltCompleted', report)}</li><li>${t('beltRequeued', report)}</li>
-      <li>${t('beltFailedJobs', report)}</li><li>${t('beltDuplicates', report)}</li></ul>
+      <li>${t('beltFailedJobs', report)}</li><li>${t('beltDuplicates', report)}</li><li>${t('beltClaimLag', report)}</li></ul>
     ${report.finished ? `<p role="status" class="${report.passed ? 'lab-cleared' : 'lab-missed'}">${t(report.passed ? 'beltPassed' : 'beltMissed')}</p>` : ''}
     <div class="result-controls">
       ${report.finished ? '' : `<button type="button" class="primary" data-belt-action="step">${t('beltStep')}</button>`}
