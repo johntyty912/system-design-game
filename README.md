@@ -20,6 +20,8 @@ Open [the local game](http://127.0.0.1:4173/). The preview runs on loopback with
 
 Open **Help** to search the glossary in English or Traditional Chinese. Underlined metrics and component names open the matching term. **Hints** in the inspector and report shows what to check first and lets you reveal a suggested next step. The drill pauses when Help opens.
 
+**On-call rush** is a [30-second live shift](http://127.0.0.1:4173/?mode=on-call) available from the title area. Watch the two fault warnings and share 11 seconds of reserve time between the spare app and the two read replicas. The shift scores actual service as it happens. Replay the same incident timing or start the next shift for a different schedule. Your best star rating is saved alongside campaign progress.
+
 Traditional Chinese (Hong Kong) is the default. Select **EN** to switch. The workbench supports desktop and tablet layouts. Phone layouts are exploratory. Saves preserve the graph, locale, seed, best score, attempt history and design note, with file export and import in the header. Reload resumes from the ready state for the saved graph.
 
 ## Checks

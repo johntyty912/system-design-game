@@ -1,4 +1,5 @@
 import { isReadPath, models } from './core/mission.mjs';
+import { reserveGroup } from './core/on-call.mjs';
 import { paintFloor, paintMachine } from './factory-art.mjs';
 
 export const marks = { traffic: '◉', lb: '⋔', app: '▤', cache: 'ϟ', db: '▱', replica: '≋', shard: '◇' };
@@ -89,9 +90,12 @@ export function createBoard({ getState, select, move, translate }) {
       if (!button) continue;
       const current = run.health[node.id];
       const warning = Boolean(current?.queue || current?.dropped || current?.down);
+      const standby = Boolean(run.shift && reserveGroup[node.id] && reserveGroup[node.id] !== run.shift.active);
       button.dataset.warning = warning;
+      button.dataset.standby = standby;
       const status = node.type === 'traffic' ? 'HTTP' : current?.down ? translate('offline') :
-        warning ? '▲ ' + translate('busyNode') : current?.used ? translate('okNode') : `${models[node.type].rate.toLocaleString()} /s`;
+        standby ? translate('shiftNodeStandby') : warning ? '▲ ' + translate('busyNode') :
+          current?.used ? translate('okNode') : `${models[node.type].rate.toLocaleString()} /s`;
       const text = button.querySelector('.node-status');
       if (text.textContent !== status) text.textContent = status;
       button.querySelector('.node-load i').style.width = `${(current?.utilization || 0) * 100}%`;
@@ -103,7 +107,7 @@ export function createBoard({ getState, select, move, translate }) {
     if (node) select(node.dataset.node);
   });
   boardNodes.addEventListener('keydown', (event) => {
-    if (!event.altKey || !event.key.startsWith('Arrow')) return;
+    if (!event.altKey || !event.key.startsWith('Arrow') || getState().run.shift) return;
     const id = event.target.closest('[data-node]')?.dataset.node;
     const node = getState().graph.nodes.find((item) => item.id === id);
     if (!node) return;
@@ -114,7 +118,7 @@ export function createBoard({ getState, select, move, translate }) {
   viewport.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || drag) return;
     const button = event.target.closest('[data-node]');
-    if (button && getState().mode === 'ready') return;
+    if (button && (getState().mode === 'ready' || getState().run.shift)) return;
     drag = { id: event.pointerId, button, x: event.clientX, y: event.clientY, pan: { ...pan }, active: false,
       originalX: parseFloat(button?.style.left), originalY: parseFloat(button?.style.top) };
     // Capture only after motion so clicks still target the node itself.

@@ -1,5 +1,6 @@
 import { connectionPlan, costOf, mission, models, nodeSettings, options, startGraph, validateGraph } from './mission.mjs';
-import { createRun, evaluate, findBottleneck, log, reconfigure, stepRun, summarize } from './simulation.mjs';
+import { createRun, evaluate, findBottleneck, log, reconfigure, scoreShift, stepRun, summarize } from './simulation.mjs';
+import { onCall, onCallGraph, orderReserve } from './on-call.mjs';
 
 export const editableTypes = ['lb', 'app', 'cache', 'db', 'replica', 'shard'];
 const maxNodes = 16;
@@ -8,6 +9,7 @@ const positions = { traffic: [14, 44], lb: [29, 44], app: [47, 44], cache: [67, 
 
 export function reset(seed = mission.seed, graph = startGraph(), variant = 'launch') {
   seed = (seed >>> 0) || mission.seed;
+  if (variant === onCall.variant) graph = onCallGraph();
   return { seed, variant, graph: structuredClone(graph), mode: 'ready', run: createRun(graph, seed, variant),
     result: null, actions: [] };
 }
@@ -22,7 +24,10 @@ export function tick(state, amount = 1) {
   for (let index = 0; index < amount && state.run.tick < mission.ticks; index += 1) stepRun(state.run, state.graph);
   if (state.run.tick === mission.ticks) {
     for (let index = 0; index <= mission.deadline / mission.tickMs; index += 1) stepRun(state.run, state.graph, false);
-    state.mode = 'paused';
+    if (state.run.shift) {
+      state.result = scoreShift(state.run, state.seed);
+      state.mode = 'result';
+    } else state.mode = 'paused';
     log(state.run, 'drillEnded');
   }
 }
@@ -103,6 +108,12 @@ export function applyAction(state, action) {
     Object.assign(state, reset(state.seed, action.keep ? state.graph : startGraph(), state.variant));
     return { ok: true };
   }
+  if (action.type === 'reserve' && state.run.shift) {
+    if (state.mode !== 'running' && state.mode !== 'paused') return reject('startFirst');
+    if (!orderReserve(state.run.shift, action.target, state.run.tick)) return reject('shiftReserveUnavailable');
+    return record(state, action);
+  }
+  if (state.run.shift && !['start', 'resume', 'pause'].includes(action.type)) return reject('shiftDispatchOnly');
   if (action.type === 'revise' && state.mode === 'result') {
     const { graphCheck, pressure } = state.result;
     const id = graphCheck.issues[0]?.id ?? pressure[0]?.[0];
@@ -146,7 +157,7 @@ export function applyAction(state, action) {
 }
 
 export function observe(state) {
-  return { clock: Math.min(mission.ticks, state.run.tick) / 10, cost: costOf(state.graph), metrics: summarize(state.run),
+  return { clock: Math.min(mission.ticks, state.run.tick) / 10, cost: costOf(state.graph), metrics: summarize(state.run, Boolean(state.run.shift)),
     bottleneck: findBottleneck(state.run), graphCheck: validateGraph(state.graph, state.variant === 'partner-import'), health: state.run.health,
     series: state.run.series, logs: state.run.logs };
 }

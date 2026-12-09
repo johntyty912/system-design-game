@@ -1,7 +1,7 @@
 import { mission, partnerImport } from './core/mission.mjs';
 import { surface } from './board.mjs';
 
-export function drawChart(metric, observation, t, format) {
+export function drawChart(metric, observation, t, format, [peakStart, peakEnd] = [mission.burstStart, mission.burstEnd]) {
   const canvas = document.getElementById('chart');
   const { ctx, width, height } = surface(canvas);
   const { series, metrics, bottleneck } = observation;
@@ -42,7 +42,7 @@ export function drawChart(metric, observation, t, format) {
   if (samples.length) {
     ctx.fillStyle = '#5a4e36';
     ctx.globalAlpha = 0.47;
-    ctx.fillRect(width * mission.burstStart / mission.ticks, 0, width * (mission.burstEnd - mission.burstStart) / mission.ticks, height);
+    ctx.fillRect(width * peakStart / mission.ticks, 0, width * (peakEnd - peakStart) / mission.ticks, height);
     ctx.globalAlpha = 1;
   }
   for (const { color, value } of paths) {

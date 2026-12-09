@@ -31,3 +31,11 @@ Pass requires valid reachable routes, cost ≤ $500 per month, p95 ≤ 200 ms an
 The second campaign mission uses 4,800 req/s at the nominal peak, with 30% creates during the same 14–22 s window. Estimated write demand is 1,440 req/s before jitter, beyond one primary’s 1,000 operations/s capacity. It applies the same cost and latency limits and grades create and redirect success separately at ≥99.9%. The Writes chart compares attempted and completed creates over the drill.
 
 All reachable apps must use one consistent short-code keyspace. A direct primary represents one keyspace. Shard routers are equivalent when they use the same partition key and the same sorted list of primaries. This topology check represents consistent lookup and write placement in the cohort model. The mission keeps the player’s design from Short-link launch so they can compare the same architecture under the changed request mix.
+
+## On-call rush
+
+This optional 30-second shift uses a fixed, prewired network. The two faults each last four seconds. The seed changes their timing and order, with some schedules overlapping. Alerts reveal each failure 2.5 seconds before it happens. A failed cache is bypassed to storage. A failed app reduces reachable app capacity after the same health-check delay as the campaign.
+
+The emergency reserve can power either a fourth app or two read replicas. Both groups share 110 ticks of reserve time. An activation takes six ticks and consumes reserve time during startup. Switching drops the previous group immediately. Releasing the reserve stops consumption and unused time remains. There is no recharge during a shift.
+
+The shift grades the traffic handled in that run during seconds 8–30 and requires at least 98.5% success, p95 ≤ 200 ms and reconciled requests without stale redirects. A surviving run earns one star, with one extra for at least 99.5% success and one for keeping at least 1.5 seconds of reserve time. Losses displayed per incident count all failed requests while that component was offline. Overlapping windows can include the same requests in both incident totals.

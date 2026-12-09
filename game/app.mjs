@@ -2,10 +2,12 @@ import { applyAction, editableTypes, observe, reset, tick } from './core/game.mj
 import { campaign, connectionPlan, mission, models, options, partnerImport } from './core/mission.mjs';
 import { loadSave, missionUnlocked, newSave, parseSave, saveSizeLimit, writeSave } from './core/save.mjs';
 import { workloadAt } from './core/simulation.mjs';
+import { onCall } from './core/on-call.mjs';
 import { createBoard, glyph } from './board.mjs';
 import { paintMachine } from './factory-art.mjs';
 import { drawChart } from './telemetry.mjs';
 import { connectGuide } from './guide.mjs';
+import { shiftPanel, shiftReport, updateShiftPanel } from './on-call-ui.mjs';
 
 const $ = (id) => document.getElementById(id);
 const url = new URL(location.href);
@@ -40,10 +42,14 @@ const attr = escapeHtml;
 const kernel = window.GAKernel({
   init: (seed) => reset(seed, nextReset?.graph ?? initialGraph, nextReset?.variant ?? initialVariant),
   status: (state) => state.result ? (state.result.passed ? 'won' : 'lost') : 'playing',
-  actions: (state) => [
-    { id: 'advance', idle: true },
-    ...(state.mode === 'ready' ? [] : [{ id: 'submit' }, ...editableTypes.map((type) => ({ id: `add-${type}` }))]),
-  ],
+  actions: (state) => {
+    const actions = [{ id: 'advance', idle: true }];
+    if (state.mode === 'ready') return actions;
+    if (!state.run.shift) return actions.concat({ id: 'submit' }, editableTypes.map((type) => ({ id: `add-${type}` })));
+    const { requested, fuel } = state.run.shift;
+    return actions.concat(['apps', 'reads', 'off'].filter((target) =>
+      target !== requested && (target === 'off' || fuel > 0)).map((target) => ({ id: `reserve-${target}` })));
+  },
   apply(state, action) {
     if (action.id === 'advance') {
       const wasPaused = state.mode === 'paused';
@@ -51,6 +57,7 @@ const kernel = window.GAKernel({
       tick(state, 10);
       if (wasPaused && state.mode === 'running') applyAction(state, { type: 'pause' });
     } else if (action.id === 'submit') applyAction(state, { type: 'submit' });
+    else if (action.id.startsWith('reserve-')) applyAction(state, { type: 'reserve', target: action.id.slice(8) });
     else applyAction(state, { type: 'add', component: action.id.slice(4) });
   },
   progress: (state) => state.result ? Number(state.result.passed) : Math.min(0.9, state.run.tick / mission.ticks),
@@ -84,9 +91,11 @@ function announce(message) {
 }
 
 function persist() {
-  save.graph = state().graph;
-  save.seed = state().seed;
-  save.variant = state().variant;
+  if (!state().run.shift) {
+    save.graph = state().graph;
+    save.seed = state().seed;
+    save.variant = state().variant;
+  }
   save.locale = language;
   if (!fast && !writeSave(window.localStorage, save)) announce(translate('saveError'));
 }
@@ -132,6 +141,11 @@ function dispatch(action) {
 function rememberResult() {
   const { result } = state();
   if (!result) return;
+  if (result.variant === onCall.variant) {
+    save.history.shiftBest = Math.max(save.history.shiftBest, result.score);
+    persist();
+    return;
+  }
   save.history.attempts += 1;
   save.history.wins += Number(result.passed);
   save.history.best = Math.max(save.history.best, result.score);
@@ -164,14 +178,17 @@ function applyLanguage() {
 const campaignTitle = (variant) => variant === 'partner-import' ? 'partnerTitle' : 'missionTitle';
 
 function render() {
-  const { graph, mode, result, variant } = state();
+  const { graph, mode, result, variant, run } = state();
+  const shift = run.shift;
   const editable = ['running', 'paused'].includes(mode);
   const observation = observe(state());
   const root = document.documentElement;
   root.dataset.gaState = mode === 'running' ? 'playing' : mode === 'result' ? 'ended' : mode;
-  $('mission-number').textContent = translate(variant === 'partner-import' ? 'partnerNumber' : 'missionNumber');
-  $('mission-title').textContent = translate(campaignTitle(variant));
-  $('mission-goal').textContent = translate(variant === 'partner-import' ? 'partnerGoal' : 'goal');
+  $('mission-number').textContent = translate(shift ? 'shiftNumber' : variant === 'partner-import' ? 'partnerNumber' : 'missionNumber');
+  $('mission-title').textContent = translate(shift ? 'shiftTitle' : campaignTitle(variant));
+  $('mission-goal').textContent = translate(shift ? 'shiftGoal' : variant === 'partner-import' ? 'partnerGoal' : 'goal');
+  $('shift-entry').textContent = translate(shift ? 'shiftExit' : 'shiftEntry');
+  $('viewport').dataset.shift = String(Boolean(shift));
   document.title = translate('title') + ' · ' + $('mission-title').textContent;
   $('write-metric').hidden = variant !== 'partner-import';
   if ($('write-metric').hidden && metric === 'writes') metric = 'traffic';
@@ -179,23 +196,33 @@ function render() {
   const rank = save.history.wins ? 'infra' : 'junior';
   $('rank').textContent = translate(rank);
   $('rank').title = translate('attempts', { n: save.history.attempts }) + ' · ' + translate('highScore', { n: save.history.best });
-  $('palette').innerHTML = editableTypes.map((type) => `
+  $('components-title').textContent = translate(shift ? 'shiftBriefTitle' : 'components');
+  $('palette').innerHTML = shift ? `<div class="shift-brief">
+    <p>${t('shiftBrief')}</p>
+    <dl>
+      <dt>${t('shiftPeak')}</dt><dd>${format(onCall.peakRate)} req/s</dd>
+      <dt>${t('shiftStartup')}</dt><dd>${(onCall.startup / 10).toFixed(1)} s</dd>
+      <dt>${t('shiftWarningLead')}</dt><dd>${(onCall.warning / 10).toFixed(1)} s</dd>
+      <dt>${t('shiftBestLabel')}</dt><dd>${save.history.shiftBest}/3 ★</dd>
+    </dl>
+  </div>` : editableTypes.map((type) => `
     <button type="button" class="palette-item" data-add="${type}" data-ga-action="add-${type}" data-ga-preview
       data-ga-impact="medium" ${editable ? '' : 'disabled'}><canvas class="palette-art" data-type="${type}" width="224" height="144" aria-hidden="true"></canvas>
       <span><strong>${t(type)}</strong><small>$${models[type].cost} · ${format(models[type].rate)} /s</small></span></button>`).join('');
   $('palette').querySelectorAll('canvas').forEach((canvas) => paintMachine(canvas, canvas.dataset.type));
-  $('board-help').textContent = linking ? translate('linkHelp', { node: nodeName(linking) }) :
+  $('board-help').textContent = shift ? translate('shiftBoardHelp') : linking ? translate('linkHelp', { node: nodeName(linking) }) :
     mode === 'ready' ? translate('readyHint') : translate('panHint');
   $('cancel-link').hidden = !linking;
   $('restart').disabled = mode === 'ready';
   $('submit').disabled = !editable;
+  $('submit').hidden = Boolean(shift);
   $('advance').disabled = mode === 'result';
   const start = $('start');
   const canResume = mode === 'paused' && state().run.tick > 0;
   start.disabled = mode === 'result';
   start.dataset.gaUi = mode === 'running' ? 'pause' : canResume ? 'resume' : 'start';
-  start.textContent = translate(mode === 'running' ? 'pause' : canResume ?
-    (state().run.tick >= mission.ticks ? 'again' : 'resume') : 'start');
+  start.textContent = translate(shift ? (mode === 'running' ? 'shiftPause' : canResume ? 'shiftResume' : 'shiftStart') :
+    mode === 'running' ? 'pause' : canResume ? (state().run.tick >= mission.ticks ? 'again' : 'resume') : 'start');
   board.render(graph, selected);
   renderInspector(observation);
   renderMetrics(observation);
@@ -213,6 +240,15 @@ function renderInspector(observation) {
   const { graph, mode, seed, variant } = state();
   const node = graph.nodes.find(({ id }) => id === selected);
   const inspection = $('inspection');
+  if (state().run.shift) {
+    $('inspector-title').textContent = translate('shiftControlTitle');
+    $('brief').hidden = true;
+    if (!$('shift-controls') || inspection.dataset.shiftLocale !== language) {
+      inspection.innerHTML = shiftPanel(t);
+      inspection.dataset.shiftLocale = language;
+    }
+    return;
+  }
   const nodeId = node?.id ?? '';
   if (inspection.dataset.inspectedNode !== nodeId) inspection.scrollTop = 0;
   inspection.dataset.inspectedNode = nodeId;
@@ -312,20 +348,25 @@ function updateInspection(observation) {
 
 function renderMetrics(observation = observe(state())) {
   const { clock, cost, metrics, logs, series } = observation;
-  const { mode, variant } = state();
+  const { mode, variant, run } = state();
+  const shift = run.shift;
   const clockText = ('0' + clock.toFixed(1)).slice(-4);
   $('clock').textContent = '00:' + clockText;
   const phase = mode === 'running' ? workloadAt(Math.max(0, state().run.tick - 1), variant).label : mode;
   $('phase').dataset.phase = phase;
   $('phase').textContent = translate(phase);
-  $('budget').textContent = '$' + format(cost);
+  $('budget-label').textContent = translate(shift ? 'shiftFuel' : 'budget');
+  $('budget-target').textContent = translate(shift ? 'shiftFuelTarget' : 'budgetTarget');
+  $('availability-target').textContent = translate(shift ? 'shiftTarget' : 'availabilityTarget');
+  $('budget').textContent = shift ? (shift.fuel / 10).toFixed(1) + ' s' : '$' + format(cost);
   $('availability').textContent = ratio(metrics.successRate);
   $('latency').textContent = metrics.p95 == null ? '—' : metrics.p95 + ' ms';
   const sample = series.at(-1);
   $('throughput').textContent = sample?.seconds ? format(sample.completed / sample.seconds) + ' /s' : '—';
   $('demand').textContent = sample?.seconds ? translate('demand', { n: format(sample.demand / sample.seconds) }) : translate('noDemand');
   for (const [id, meets] of [
-    ['budget', cost <= mission.budget], ['availability', metrics.successRate == null ? null : metrics.successRate >= mission.minSuccess],
+    ['budget', shift ? shift.fuel >= onCall.bonusFuel : cost <= mission.budget],
+    ['availability', metrics.successRate == null ? null : metrics.successRate >= (shift ? onCall.minSuccess : mission.minSuccess)],
     ['latency', metrics.p95 == null ? null : metrics.p95 <= mission.maxP95],
   ]) $(id).parentElement.dataset.limit = meets === null ? '' : meets ? 'ok' : 'warn';
   $('chart-body').hidden = metric === 'logs';
@@ -333,13 +374,19 @@ function renderMetrics(observation = observe(state())) {
   if (metric === 'logs') $('events').innerHTML = logs.length ? [...logs].reverse().map((entry) =>
     `<div class="event"><time>${(entry.tick / 10).toFixed(1)} s</time><span>${t(entry.code, { node: nodeName(entry.id) })}</span></div>`).join('')
     : t('noEvents');
-  else drawChart(metric, observation, translate, format);
-  updateInspection(observation);
+  else drawChart(metric, observation, translate, format, shift ? [onCall.peakStart, onCall.peakEnd] : undefined);
+  if (shift) updateShiftPanel(state(), translate, nodeName);
+  else updateInspection(observation);
   board.updateHealth();
 }
 
 function showResult(result) {
   const panel = $('results');
+  if (result.variant === onCall.variant) {
+    panel.innerHTML = shiftReport(result, t, format, ratio, nodeName, save.history.shiftBest);
+    if (!panel.open) panel.showModal();
+    return;
+  }
   const { passed, metrics, checks, score, pressure, collisions, staleReads, graphCheck } = result;
   const issue = graphCheck.issues[0];
   const partner = result.variant === 'partner-import';
@@ -382,6 +429,10 @@ $('start').addEventListener('click', () => dispatch({ type: state().mode === 'ru
 $('advance').addEventListener('click', () => kernel.api.step('advance'));
 $('submit').addEventListener('click', () => dispatch({ type: 'submit' }));
 $('restart').addEventListener('click', () => retry(true));
+$('shift-entry').addEventListener('click', () => {
+  if (state().run.shift) leaveShift();
+  else startShift(onCall.seed);
+});
 $('brief').addEventListener('click', () => selectNode(null));
 $('cancel-link').addEventListener('click', () => { linking = null; render(); });
 $('palette').addEventListener('click', (event) => {
@@ -392,6 +443,7 @@ $('inspection').addEventListener('click', (event) => {
   const button = event.target.closest('[data-inspect]');
   if (!button) return;
   const { inspect, from, to, direction } = button.dataset;
+  if (inspect === 'reserve') dispatch({ type: 'reserve', target: button.dataset.reserve });
   if (inspect === 'connect' && dispatch({
     type: 'connect', from: selected, to: $('target').value, replace: button.dataset.replace === 'true',
   })) {
@@ -418,8 +470,26 @@ $('inspection').addEventListener('change', (event) => {
 });
 
 function setScenario(seed, variant) {
-  resetWithGraph(seed, state().graph, variant);
+  resetWithGraph(seed, state().run.shift ? save.graph : state().graph, variant);
   persist();
+}
+
+function startShift(seed) {
+  selected = null;
+  linking = null;
+  resetWithGraph(seed, save.graph, onCall.variant);
+  $('start').focus();
+}
+
+function leaveShift() {
+  selected = null;
+  linking = null;
+  if (url.searchParams.get('mode') === onCall.variant) {
+    url.searchParams.delete('mode');
+    history.replaceState(null, '', url);
+  }
+  resetWithGraph(save.seed, save.graph, save.variant);
+  $('start').focus();
 }
 
 function enterMission(variant) {
@@ -475,10 +545,20 @@ $('locale').addEventListener('click', () => {
   persist();
   render();
 });
-$('results').addEventListener('cancel', (event) => { event.preventDefault(); dispatch({ type: 'revise' }); });
+$('results').addEventListener('cancel', (event) => {
+  event.preventDefault();
+  if (state().run.shift) retry(true);
+  else dispatch({ type: 'revise' });
+});
 $('results').addEventListener('click', (event) => {
   const choice = event.target.closest('[data-result]')?.dataset.result;
   if (!choice) return;
+  if (state().run.shift) {
+    if (choice === 'next-shift') startShift((state().seed + 1) >>> 0 || onCall.seed);
+    if (choice === 'retry-shift') retry(true);
+    if (choice === 'leave-shift') leaveShift();
+    return;
+  }
   if (choice === 'fresh' && !confirm(translate('confirmRetry'))) return;
   save.history.reflection = $('reflection').value.slice(0, 1000);
   persist();
@@ -533,11 +613,12 @@ kernel.on((event, action) => {
     selected = state().graph.nodes.filter((node) => node.type === action.id.slice(4)).at(-1)?.id ?? null;
     persist();
   }
-  if (event === 'step' && action.id === 'submit') rememberResult();
+  if (event === 'step' && state().result) rememberResult();
   render();
 });
 applyLanguage();
-kernel.api.reset(forcedSeed || save.seed);
+if (url.searchParams.get('mode') === onCall.variant) startShift(forcedSeed || onCall.seed);
+else kernel.api.reset(forcedSeed || save.seed);
 if (loaded.error) announce(translate(loaded.error));
 new ResizeObserver(() => renderMetrics()).observe($('chart-body'));
 let last = performance.now();
@@ -551,7 +632,10 @@ function frame(now) {
       remainder -= count * mission.tickMs;
       tick(state(), count);
       if (state().mode === 'running') renderMetrics();
-      else render();
+      else {
+        if (state().result) rememberResult();
+        render();
+      }
     }
   } else remainder = 0;
   last = now;

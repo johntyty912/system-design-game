@@ -18,6 +18,7 @@ const capacitySteps = {
 
 export function chooseHint(state, observation) {
   const { graph, mode, result, variant } = state;
+  if (state.run.shift) return { cue: 'shiftHint', next: 'shiftHintNext', term: 'bottleneck' };
   const { issues, unused } = result?.graphCheck ?? observation.graphCheck;
   const metrics = result?.metrics ?? observation.metrics;
   const id = result ? result.pressure[0]?.[0] : observation.bottleneck;

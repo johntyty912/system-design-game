@@ -6,7 +6,7 @@ export const saveSizeLimit = 64 * 1024;
 
 export function newSave() {
   return { version: 1, graph: startGraph(), seed: mission.seed, variant: 'launch', locale: 'zh-HK',
-    history: { attempts: 0, best: 0, wins: 0, reflection: '', cleared: [] } };
+    history: { attempts: 0, best: 0, wins: 0, reflection: '', cleared: [], shiftBest: 0 } };
 }
 
 export function missionUnlocked(variant, cleared) {
@@ -30,8 +30,10 @@ export function parseSave(text) {
   if (!Array.isArray(cleared) || cleared.length > history.wins || new Set(cleared).size !== cleared.length ||
     !cleared.every((id) => missionUnlocked(id, cleared)) ||
     (variant === 'partner-import' && !missionUnlocked(variant, cleared))) return null;
+  const shiftBest = Object.hasOwn(history, 'shiftBest') ? history.shiftBest : 0;
+  if (!Number.isInteger(shiftBest) || shiftBest < 0 || shiftBest > 3) return null;
   return { version: 1, graph, seed, variant, locale,
-    history: { attempts: history.attempts, best: history.best, wins: history.wins, reflection: history.reflection, cleared: [...cleared] } };
+    history: { attempts: history.attempts, best: history.best, wins: history.wins, reflection: history.reflection, cleared: [...cleared], shiftBest } };
 }
 
 export function loadSave(storage) {

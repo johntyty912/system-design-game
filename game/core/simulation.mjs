@@ -1,4 +1,5 @@
 import { costOf, groups, mission, models, partnerImport, validateGraph } from './mission.mjs';
+import { createShift, onCall, reserveGroup, stepShift } from './on-call.mjs';
 
 const counters = () => ({ attempted: 0, admitted: 0, completed: 0, failed: 0, rejected: 0, timedOut: 0,
   stale: 0, duplicate: 0, createAttempts: 0, creates: 0, redirects: 0, hits: 0, lookups: 0, histogram: {} });
@@ -7,7 +8,8 @@ const inflight = (runtime) => runtime?.queue.reduce((total, cohort) => total + c
 
 export function createRun(graph, seed, variant = 'launch') {
   return {
-    rng: (seed >>> 0) || 1, tick: 0, variant, incident: null, totals: counters(), graded: counters(),
+    rng: (seed >>> 0) || 1, tick: 0, variant, incident: null,
+    shift: variant === onCall.variant ? createShift(seed) : null, totals: counters(), graded: counters(),
     series: [], logs: [], health: {}, cost: costOf(graph), committed: 0, localHigh: 0, peak: 0,
     runtime: Object.fromEntries(graph.nodes.map((node) => [node.id, {
       queue: [], cache: {}, used: 0, dropped: 0, peakQueue: 0, cursor: 0, localId: 0, carried: 0, lastLag: node.config.lag,
@@ -45,9 +47,14 @@ function complete(run, cohort, failure) {
   if (cohort.born >= mission.warmup) run.graded.histogram[latency] = (run.graded.histogram[latency] || 0) + cohort.count;
 }
 
-function down(run, id) {
-  return run.incident?.id === id && run.tick >= run.incident.from && run.tick < run.incident.to;
+function activeFault(run, id) {
+  const matches = (event) => event?.id === id && run.tick >= event.from && run.tick < event.to;
+  if (matches(run.incident)) return run.incident;
+  return run.shift?.faults.find(matches);
 }
+
+const standby = (run, id) => Boolean(run.shift && reserveGroup[id] && run.shift.active !== reserveGroup[id]);
+const unavailable = (run, id) => Boolean(activeFault(run, id)) || standby(run, id);
 
 function add(run, node, cohort, entry = false) {
   if (!cohort.count) return;
@@ -55,7 +62,7 @@ function add(run, node, cohort, entry = false) {
     complete(run, cohort, 'failed');
     return;
   }
-  if (down(run, node.id)) {
+  if (unavailable(run, node.id)) {
     complete(run, cohort, 'failed');
     return;
   }
@@ -88,6 +95,14 @@ function split(cohort, targets, runtime, send) {
 }
 
 export function workloadAt(tick, variant) {
+  if (variant === onCall.variant) {
+    const high = tick >= onCall.peakStart && tick < onCall.peakEnd;
+    return {
+      label: tick < onCall.peakStart ? 'warmup' : high ? 'burst' : 'recovery',
+      rate: high ? onCall.peakRate : mission.workload.baseline,
+      writeFraction: mission.workload.writeFraction,
+    };
+  }
   const burst = tick >= mission.burstStart && tick < mission.burstEnd;
   const peak = variant === 'partner-import' ? partnerImport : {
     burst: mission.workload.burst,
@@ -131,7 +146,7 @@ function fillCache(run, graphIndex, cohort) {
 
 function toStorage(run, next, node, cohort) {
   if (node?.type === 'db' && cohort.kind === 'read' && node.config.reads !== 'primary') {
-    const replicas = next.get(node.id).filter((replica) => !down(run, replica.id));
+    const replicas = next.get(node.id).filter((replica) => !unavailable(run, replica.id));
     if (replicas.length && (node.config.reads === 'eventual' ||
       cohort.age >= Math.max(...replicas.map((replica) => replica.config.lag)) + 250)) {
       split(cohort, replicas, run.runtime[node.id], (target, group) => add(run, target, { ...group, primary: node.id }));
@@ -146,7 +161,10 @@ function process(run, graph, graphIndex, next, node, cohort) {
   const targets = next.get(node.id);
   if (node.type === 'lb') {
     // One tick of health detection before excluding an unhealthy app.
-    const healthy = targets.filter((target) => !down(run, target.id) || run.tick === run.incident.from);
+    const healthy = targets.filter((target) => {
+      const fault = activeFault(run, target.id);
+      return !standby(run, target.id) && (!fault || run.tick === fault.from);
+    });
     if (node.config.routing === 'sticky' && healthy.length) {
       const index = cohort.key === undefined ? 0 : cohort.key % healthy.length;
       add(run, healthy[index], cohort);
@@ -156,7 +174,7 @@ function process(run, graph, graphIndex, next, node, cohort) {
   }
   if (node.type === 'app') {
     const storage = targets.find((target) => target.type !== 'cache');
-    const cache = targets.find((target) => target.type === 'cache' && !down(run, target.id));
+    const cache = targets.find((target) => target.type === 'cache' && !unavailable(run, target.id));
     if (cache && cohort.kind === 'read' && cohort.age >= 1000) add(run, cache, { ...cohort, fallback: storage?.id });
     else toStorage(run, next, storage, { ...cohort, app: node.id });
   }
@@ -217,6 +235,8 @@ function process(run, graph, graphIndex, next, node, cohort) {
 }
 
 export function stepRun(run, graph, generate = true) {
+  if (run.shift && generate) stepShift(run.shift, run.tick);
+  const beforeFaultErrors = run.shift ? lost(run.totals) : 0;
   const graphIndex = new Map(graph.nodes.map((node) => [node.id, node]));
   const next = new Map(graph.nodes.map((node) => [node.id, []]));
   for (const [from, to] of graph.edges) next.get(from).push(graphIndex.get(to));
@@ -242,7 +262,7 @@ export function stepRun(run, graph, generate = true) {
     const pending = [];
     for (const cohort of runtime.queue) {
       const expired = (run.tick - cohort.born) * mission.tickMs + cohort.delay >= mission.deadline;
-      if (expired || down(run, node.id)) {
+      if (expired || unavailable(run, node.id)) {
         complete(run, cohort, expired ? 'timedOut' : 'failed');
         dropped += cohort.count;
         continue;
@@ -260,10 +280,17 @@ export function stepRun(run, graph, generate = true) {
     runtime.used += served;
     runtime.peakQueue = Math.max(runtime.peakQueue, queue);
     health[node.id] = { queue, used: served, utilization: served / (model.rate / 10),
-      dropped: runtime.dropped + dropped, down: down(run, node.id), lag: runtime.lastLag };
+      dropped: runtime.dropped + dropped, down: Boolean(activeFault(run, node.id)),
+      standby: standby(run, node.id), lag: runtime.lastLag };
     runtime.dropped = 0;
   }
   run.health = health;
+  if (run.shift && generate) {
+    const addedErrors = lost(run.totals) - beforeFaultErrors;
+    for (const fault of run.shift.faults) {
+      if (run.tick >= fault.from && run.tick < fault.to) fault.errors += addedErrors;
+    }
+  }
   const bottleneck = findBottleneck(run);
   if (generate && sampleStart) {
     run.series.push({ tick: run.tick, phase: workload.label, demand: 0, completed: 0, errors: 0, queue: 0,
@@ -345,6 +372,21 @@ export function summarize(run, graded = false) {
     hitRate: value.lookups ? value.hits / value.lookups : null,
     monthlyCost: run.cost,
   };
+}
+
+export function scoreShift(run, seed) {
+  const metrics = summarize(run, true);
+  const checks = {
+    success: metrics.successRate >= onCall.minSuccess,
+    latency: metrics.p95 !== null && metrics.p95 <= onCall.maxP95,
+    fresh: run.totals.stale === 0,
+    accounting: !metrics.inFlight && metrics.attempted === metrics.completed + metrics.errors,
+  };
+  const passed = Object.values(checks).every(Boolean);
+  const bonuses = { success: metrics.successRate >= onCall.bonusSuccess, fuel: run.shift.fuel >= onCall.bonusFuel };
+  const score = passed ? 1 + Number(bonuses.success) + Number(bonuses.fuel) : 0;
+  return { variant: onCall.variant, seed, checks, metrics, passed, score, bonuses, fuelLeft: run.shift.fuel,
+    faults: run.shift.faults.map(({ id, errors }) => ({ id, errors })) };
 }
 
 export function evaluate(graph, seed, variant = 'launch') {

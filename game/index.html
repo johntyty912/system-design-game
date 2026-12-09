@@ -23,7 +23,8 @@
   <main class="shell">
     <section class="mission">
       <div>
-        <div class="mission-tags"><span class="chapter" id="mission-number"></span><span id="phase" class="tag"></span></div>
+        <div class="mission-tags"><span class="chapter" id="mission-number"></span><span id="phase" class="tag"></span>
+          <button type="button" class="quiet compact shift-entry" id="shift-entry"></button></div>
         <h1 id="mission-title" data-ga-copy="subtitle"></h1>
         <p id="mission-goal" data-ga-goal></p>
       </div>
@@ -40,14 +41,14 @@
       </div>
     </section>
     <section class="meters" aria-label="SLO">
-      <div class="meter"><span data-copy="budget"></span><strong id="budget"></strong><small data-copy="budgetTarget"></small></div>
-      <div class="meter"><button type="button" class="term-link" data-guide-term="success" data-copy="availability"></button><strong id="availability"></strong><small data-copy="availabilityTarget"></small></div>
+      <div class="meter"><span id="budget-label"></span><strong id="budget"></strong><small id="budget-target"></small></div>
+      <div class="meter"><button type="button" class="term-link" data-guide-term="success" data-copy="availability"></button><strong id="availability"></strong><small id="availability-target"></small></div>
       <div class="meter"><button type="button" class="term-link" data-guide-term="p95" data-copy="latency"></button><strong id="latency"></strong><small data-copy="latencyTarget"></small></div>
       <div class="meter"><button type="button" class="term-link" data-guide-term="throughput" data-copy="throughput"></button><strong id="throughput"></strong><small id="demand"></small></div>
     </section>
     <section class="workbench">
       <aside class="panel palette">
-        <h2 class="panel-heading" data-copy="components"></h2>
+        <h2 class="panel-heading" id="components-title"></h2>
         <div class="palette-items" id="palette"></div>
       </aside>
       <section class="panel board">

@@ -54,8 +54,16 @@ Help covers controls and 23 technical terms with bilingual search, descriptions 
 
 Build `sha256:c02e5d3d01fa0a4a4730b594e6ac113428c85746b48fe9c57978d79fc57b0cd5` passed 16 unit and simulation tests, the full Chromium playthrough, requirements lint and Game-Anything’s launch, render, input and restart checks. Chromium exercised English and Chinese search, direct term lookup, pause, progressive hint reveal and return from the report. Screenshots are saved under the local evidence directory at `qa/help-and-hints/`.
 
+## On-call rush
+
+The owner reported that one clear was enough to make the original loop feel repetitive. The [live shift](http://127.0.0.1:4173/?mode=on-call) adds a separate 30-second dispatch challenge with varying fault timing. Two reserve groups share a limited supply with a startup delay. A later schedule can overlap app and cache outages, so switching priorities changes the outcome. The report shows losses for each fault window and two ways to earn bonus stars. The owner’s reaction to this replay loop is pending.
+
+Seed 700301 showed 15,848 failed graded requests without reserves and 118 with timed dispatch. On the overlapping seed 700303, the read-priority policy lost 117 requests and passed. App priority lost 4,122 requests and missed the target. These automated policy results exercise the shared capacity constraint.
+
+Build `sha256:a121f314e8751645e7400bdbe455794bc6cf6fbf21ae8d1cad461f9d59f364bb` passed 19 unit and simulation tests and Game-Anything’s launch, render, input and restart checks. Chromium exercised warning, two dispatches, automatic grading, a differently ordered next shift and return to the campaign. A separate real-time run confirmed that the game completes without the step button, stores the star record and retains the saved campaign graph. Local evidence is under `qa/on-call-rush/`.
+
 ## Next milestones
 
-1. Record the owner’s first-play observations and verdict against the greybox revision.
+1. Compare the owner’s second on-call shift with their first and record whether their dispatch decision changed.
 2. Address observed issues and capture independent visual, playability and rule-fidelity evidence.
 3. Extend the Academy with storage sizing and API/data modelling, then map its gameplay and verification back to the curriculum.

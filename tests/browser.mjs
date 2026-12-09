@@ -194,9 +194,53 @@ try {
     assert.equal(await reference.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await reference.screenshot({ path: `${evidence}/target-tablet-${locale}.png`, fullPage: true });
   }
+  const shift = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  shift.on('pageerror', (error) => errors.push(error.message));
+  await shift.goto(root + '?locale=zh-HK&fast=1');
+  await shift.waitForFunction(() => Boolean(window.__GA__));
+  const shiftState = () => shift.evaluate(() => window.__GA__.state());
+  const originalGraph = (await shiftState()).graph;
+  await shift.locator('#shift-entry').press('Enter');
+  assert.equal((await shiftState()).variant, 'on-call');
+  assert.equal(await shift.locator('#submit').isHidden(), true);
+  assert.equal(await shift.locator('[data-reserve="apps"]').isEnabled(), false);
+  assert.equal(await shift.locator('.shift-alert[data-phase="pending"]').count(), 2);
+  await shift.screenshot({ path: `${evidence}/shift-opening-zh-HK.png` });
+  async function stepShiftTo(seconds) {
+    while ((await shiftState()).run.tick < seconds * 10) await shift.locator('#advance').press('Enter');
+  }
+  await stepShiftTo(8);
+  assert.match(await shift.locator('.shift-alert[data-phase="warning"]').textContent(), /App Server 1/);
+  await shift.locator('[data-reserve="apps"]').press('Enter');
+  await stepShiftTo(10);
+  assert.equal((await shiftState()).run.shift.active, 'apps');
+  assert.match(await shift.locator('.shift-alert[data-phase="outage"]').textContent(), /App Server 1/);
+  await shift.screenshot({ path: `${evidence}/shift-outage-zh-HK.png` });
+  await stepShiftTo(13);
+  await shift.locator('[data-reserve="off"]').press('Enter');
+  await stepShiftTo(18);
+  assert.match(await shift.locator('.shift-alert[data-phase="warning"]').textContent(), /Cache 1/);
+  await shift.locator('[data-reserve="reads"]').press('Enter');
+  await stepShiftTo(24);
+  await shift.locator('[data-reserve="off"]').press('Enter');
+  await stepShiftTo(30);
+  assert.equal((await shiftState()).result.passed, true);
+  assert.ok((await shiftState()).result.score >= 2);
+  assert.equal(await shift.locator('.shift-impact li').count(), 2);
+  await shift.screenshot({ path: `${evidence}/shift-result-zh-HK.png` });
+  await shift.locator('[data-result="next-shift"]').press('Enter');
+  assert.equal((await shiftState()).run.shift.faults[0].id, 'cache-1');
+  await shift.locator('#shift-entry').press('Enter');
+  assert.equal((await shiftState()).variant, 'launch');
+  assert.deepEqual((await shiftState()).graph, originalGraph);
+  await shift.goto(root + '?locale=en&mode=on-call&fast=1');
+  await shift.waitForFunction(() => window.__GA__?.state().variant === 'on-call');
+  assert.equal(await shift.locator('#start').textContent(), 'Start shift');
+  await shift.close();
   assert.deepEqual(errors, []);
   console.log(`Browser flow passed. Launch p95 ${result.metrics.p95} ms, ${result.metrics.completed} completed, ${result.metrics.monthlyCost} USD/month.`);
   console.log(`Partner import passed with ${partnerResult.metrics.creates} creates and ${partnerResult.metrics.redirects} redirects at ${partnerResult.metrics.p95} ms p95, ${partnerResult.metrics.monthlyCost} USD/month.`);
+  console.log('On-call playthrough passed from warning through dispatch, report and the next shift.');
 } finally {
   await browser?.close();
   server.close();
