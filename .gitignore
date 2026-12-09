@@ -1,0 +1,7 @@
+node_modules/
+.ga-tmp/
+debug.log
+qa/
+production/checkpoints.json
+production/evidence/
+SYSTEM_DESIGN_TYCOON_PLAN.md

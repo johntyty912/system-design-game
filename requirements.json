@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "okay, implement it accroding to this plan",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "Run a fresh deterministic launch against budget, p95, logical availability and unique-ID requirements.",
+      "source": "user",
+      "quote": "implement it accroding to this plan",
+      "check": {
+        "kind": "state",
+        "seed": 700001,
+        "script": [
+          "advance",
+          "submit"
+        ],
+        "expect": "st === 'lost' && s.result.metrics.attempted > 0"
+      }
+    },
+    {
+      "id": "R2",
+      "text": "Present an architecture board with Traditional Chinese (Hong Kong) and English, and accessible alternatives for editing.",
+      "source": "user",
+      "quote": "implement it accroding to this plan",
+      "check": {
+        "kind": "visual"
+      }
+    },
+    {
+      "id": "R3",
+      "text": "Let players run their initial architecture, identify a bottleneck, build an alternative, submit and retry.",
+      "source": "user",
+      "quote": "implement it accroding to this plan",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R4",
+      "text": "Replaying the same mission seed and graph reproduces the same result.",
+      "source": "domain",
+      "check": {
+        "kind": "state",
+        "seed": 700001,
+        "script": [
+        "advance",
+          "submit"
+        ],
+        "expect": "s.result.metrics.attempted > 0 && s.result.metrics.successRate < 0.999"
+      }
+    }
+  ],
+  "ruleSources": [
+    {
+      "id": "http-semantics",
+      "publisher": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "version": "RFC 9110",
+      "summary": "HTTP GET, POST and 302 response semantics",
+      "scope": "public"
+    },
+    {
+      "id": "redis-expiration",
+      "publisher": "Redis",
+      "url": "https://redis.io/docs/latest/commands/expire/",
+      "version": "Documentation checked 2026-12-09",
+      "summary": "Expiring keys",
+      "scope": "public"
+    },
+    {
+      "id": "postgres-standby",
+      "publisher": "PostgreSQL",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html",
+      "version": "Current manual checked 2026-12-09",
+      "summary": "Hot standbys serve queries and can lag",
+      "scope": "public"
+    },
+    {
+      "id": "postgres-unique",
+      "publisher": "PostgreSQL",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+      "version": "Current manual checked 2026-12-09",
+      "summary": "Uniqueness constraints on relational rows",
+      "scope": "public"
+    },
+    {
+      "id": "mongodb-shard-key",
+      "publisher": "MongoDB",
+      "url": "https://www.mongodb.com/docs/manual/core/sharding-choose-a-shard-key/",
+      "version": "Database manual checked 2026-12-09",
+      "summary": "Shard key distribution and high frequency values",
+      "scope": "public"
+    },
+    {
+      "id": "simulator-contract",
+      "publisher": "System Design Tycoon",
+      "file": "docs/SIMULATION_ASSUMPTIONS.md",
+      "version": "0.1.0",
+      "summary": "Mission workloads, architecture rules, capacities and grading",
+      "scope": "public"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-HK" data-ga-flow="off">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>System Design Tycoon</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="System Design Tycoon"><span class="brand-mark" aria-hidden="true">◫</span>
+      <span data-ga-copy="title">System Design Tycoon</span></a>
+    <div class="top-actions">
+      <span class="rank" id="rank"></span>
+      <button id="locale" class="quiet" data-ga-locale-switch>EN</button>
+      <button id="saves" class="quiet" data-copy="saveData"></button>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="mission">
+      <div>
+        <div class="mission-tags"><span class="chapter" data-copy="missionNumber"></span><span id="phase" class="tag"></span></div>
+        <h1 data-ga-copy="subtitle" data-copy="missionTitle"></h1>
+        <p data-ga-goal data-copy="goal"></p>
+      </div>
+      <div class="launch-controls">
+        <div class="transport">
+          <span class="clock" id="clock">00:00.0</span>
+          <label class="sr-only" for="speed" data-copy="speed"></label>
+          <select id="speed" class="small-select"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+          <button type="button" class="quiet" id="advance" data-ga-action="advance" data-copy="step"></button>
+          <button type="button" class="quiet" id="restart" data-ga-ui="reset" data-copy="replay"></button>
+        </div>
+        <button type="button" class="primary" id="start" data-ga-ui="start"></button>
+        <button type="button" class="quiet" id="submit" data-ga-action="submit" data-copy="submit"></button>
+      </div>
+    </section>
+    <section class="meters" aria-label="SLO">
+      <div class="meter"><span data-copy="budget"></span><strong id="budget"></strong><small data-copy="budgetTarget"></small></div>
+      <div class="meter"><span data-copy="availability"></span><strong id="availability"></strong><small data-copy="availabilityTarget"></small></div>
+      <div class="meter"><span data-copy="latency"></span><strong id="latency"></strong><small data-copy="latencyTarget"></small></div>
+      <div class="meter"><span data-copy="throughput"></span><strong id="throughput"></strong><small id="demand"></small></div>
+    </section>
+    <section class="workbench">
+      <aside class="panel palette">
+        <h2 class="panel-heading" data-copy="components"></h2>
+        <div class="palette-items" id="palette"></div>
+      </aside>
+      <section class="panel board">
+        <div class="board-heading">
+          <h2 class="panel-heading" data-copy="topology"></h2>
+          <div class="zoom-actions">
+            <button id="zoom-out" class="icon-button" aria-label="Zoom out">−</button>
+            <button id="zoom-reset" class="icon-button zoom-label" aria-label="Reset viewport">100%</button>
+            <button id="zoom-in" class="icon-button" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div id="viewport" data-ga-world data-ga-art-stage data-ga-world-surface>
+          <canvas id="factory-floor" aria-hidden="true"></canvas>
+          <div id="world">
+            <canvas id="wires" aria-hidden="true"></canvas>
+            <div id="nodes"></div>
+          </div>
+          <div class="board-legend" aria-hidden="true"><span><i></i><b data-copy="requestPath"></b></span><span><i></i><b data-copy="readPath"></b></span></div>
+        </div>
+        <div class="board-footer"><span id="board-help"></span><button type="button" id="cancel-link" class="quiet" data-copy="cancel" hidden></button></div>
+      </section>
+      <aside class="panel inspector">
+        <div class="inspector-title"><h2 class="panel-heading" id="inspector-title"></h2>
+          <button type="button" id="brief" class="quiet compact" data-copy="brief"></button>
+        </div>
+        <div id="inspection"></div>
+      </aside>
+    </section>
+    <section class="panel telemetry">
+      <div class="telemetry-heading">
+        <h2 class="panel-heading" data-copy="telemetry"></h2>
+        <div class="metric-tabs" id="metric-tabs" aria-label="Telemetry">
+          <button class="active" data-metric="traffic" data-copy="trafficChart"></button>
+          <button data-metric="p95" data-copy="latencyShort"></button>
+          <button data-metric="queue" data-copy="queue"></button>
+          <button data-metric="cache" data-copy="hitRate"></button>
+          <button data-metric="logs" data-copy="logs"></button>
+        </div>
+      </div>
+      <div class="chart-body" id="chart-body">
+        <div class="chart-axis" id="axis" aria-hidden="true"></div>
+        <div class="chart-plot">
+          <canvas id="chart" role="img" aria-label="Run metrics"></canvas>
+          <div class="chart-empty" id="chart-empty" data-copy="chartEmpty"></div>
+          <div class="chart-time" aria-hidden="true"><span>0 s</span><span>10 s</span><span>20 s</span><span>30 s</span></div>
+        </div>
+        <div id="chart-summary"></div>
+      </div>
+      <div id="events" hidden></div>
+    </section>
+    <div role="status" aria-live="polite" id="notice" class="notice" hidden></div>
+  </main>
+  <dialog id="results" aria-labelledby="result-title"></dialog>
+  <dialog id="save-dialog" aria-labelledby="save-title">
+    <div class="dialog-head"><h2 id="save-title" data-copy="saveData"></h2><button class="icon-button" id="close-saves" data-copy="close"></button></div>
+    <p data-copy="saveHint"></p>
+    <div class="form-stack">
+      <button id="export" data-copy="export"></button>
+      <label for="import" class="file-button" tabindex="0" data-copy="import"></label>
+      <input id="import" type="file" accept="application/json,.json" class="sr-only" tabindex="-1">
+      <button class="danger" id="reset-save" data-copy="resetSave"></button>
+    </div>
+    <p id="save-feedback" role="status"></p>
+  </dialog>
+  <script src="ga-kernel.js"></script>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

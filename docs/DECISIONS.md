@@ -1,0 +1,7 @@
+# Decisions
+
+- **ADR-01. Workspace and template.** The request selected `system-design-game`. The neighboring installation provides Game-Anything 0.1.1. The plain-web builder-sandbox template fits a player building network paths and rerouting around saturated stations. Its generated lifecycle and API are the integration reference. Sample terrain, route rules and content are replaced by the short-link scenario.
+- **ADR-02. Approved presentation.** The original graphite console used violet flow paths. The owner returned “Request style changes” and selected “More game-like factory floor.” The revision draws original machinery, a tiled industrial floor and animated belts in Canvas with an amber and slate interface. The owner approved the revised style before the greybox opened.
+- **ADR-03. Deterministic cohorts.** Use 100 ms clock ticks and split redirect/create cohorts across explicit graph edges. This supports bounded memory, inspectable queues and repeatable launches using the same engine in a browser or Node.
+- **ADR-04. Scope of environment claims.** Keep the Game-Anything knowledge claim. Formal training policies, action masks for agent training, and held-out arena reports belong to Phase 6 as requested in the plan. The milestone ships with the agent claim off and an engine replay surface.
+- **ADR-05. Reference moment.** The installed route-builder teardown describes a growing transit arrival map. Compare how a traceable line exposes the first crowded stop and cues rerouting. The owner has yet to play this comparison.

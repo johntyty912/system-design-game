@@ -1,0 +1,41 @@
+# Progress
+
+## 2026-12-09
+
+The requested workspace started with the plan as its only file and no Git metadata. The neighboring Game-Anything installation supplied the builder-sandbox template. The game reuses its generated kernel and lifecycle conventions. The preview runs locally on port 4173.
+
+The owner chose “Request style changes” at the initial review, then selected “More game-like factory floor.” The revised design uses original machine sprites, a tiled floor and animated belts. The owner approved the revised style and requested the playtest. The local checkpoint ledger at `production/checkpoints.json` contains the verbatim approval.
+
+The first campaign mission is playable in Traditional Chinese (Hong Kong) and English. It includes typed topology edits, live queues and saturation feedback, cache and replication settings, a write-surge variant, drill-only outage injection, fixed-workload submission, a launch report and versioned local persistence. Desktop and tablet screenshots were captured in both locales. The curriculum inventory contains 81 public records, of which 28 have premium previews and four are practice-only listings. The implemented objectives cover four records at the simulator’s documented level.
+
+| Evidence | Observed result |
+| --- | --- |
+| `npx --no-install ga doctor` with Node 22.16.0 | Exit 0. Headless runtime passed and Playwright Chromium was available. |
+| `npx --no-install ga --help` with Node 22.16.0 | Exit 0. Verified the actual CLI command list. |
+| `ga spec-check . --lint` | Exit 0. The contract is well formed. |
+| `npm test` | 9 engine, scenario and persistence tests. Baseline fails on the fixed seed. Two passing strategies replay across seven seeds. |
+| `npm run test:browser` | Passed the Chromium desktop loop, keyboard and pointer editing, pause, submit, retry, reload, locale switch and save controls. Captured tablet opening frames in both locales. |
+| `npm run coverage` | Lists unassigned topics and unavailable full sources and checks objective and evidence links. The full release gate remains open. |
+| `ga verify . --details` with Node 22.16.0 | Exit 1. Framework HTTP entries returned 404 and its file reader rejected the style checkpoint’s file identity. |
+| `ga verify . --only launch,render,input,restart --details` with Node 22.23.2 | Exit 0 on both style revisions. The package layout emitted warnings for local design, QA and development files. |
+| `ga verify . --only launch,render,input,restart,i18n,spec --details` with Node 22.23.2 | Stopped during the framework’s i18n policy replay. The direct Playwright locale switch and both viewport checks passed. |
+| `ga spec-check .` with Node 22.23.2 | Two scripted requirements passed. Two requirements need independent visual/play evidence. |
+| `ga checkpoint . style` with Node 22.23.2 | Opened a bilingual local review, revision `488fae12aec71bdbf0eed841439d426563867110952fe67115f68fbfcda84a53`. The owner verdict was recorded as `revise`. |
+
+The approved style checkpoint is `82358a7c6b958a93bfe6c1f686fa70a465af9979e57bc3558d79a4a8b4e58336`. It pairs with build `sha256:ff1925c814c4c437ee571c5e63598b8fee9593298f7928d4068742a3c519bdf5`. The revised browser playthrough passed, including the export, reset and import round trip. The factory was visually checked at desktop and tablet sizes and mid-surge. The benchmark values below were unchanged by the redesign.
+
+Default launch seed 700001. The original $150/month topology completed 22,000 of 81,506 graded arrivals at 470 ms p95. After TTL tuning the cache topology completed all 81,506 at 90 ms p95 for $350/month. The safe replica topology completed all 81,506 at 80 ms p95 for $490/month. The shard-key test exercised the independent write-surge variant and accounted for all attempted requests.
+
+## Greybox round 1
+
+The bilingual [playtest checkpoint](http://127.0.0.1:63009/) serves a frozen snapshot at revision `052afe1fb719316b63e2da116d7e333c9253dff6f89b4ad1129cdf494745ea14`. It uses the approved build above. The previously scaffolded builder-sandbox project already has a playable entry, so the review uses that build directly. The CLI's `init --adopt` path applies to a pre-playable directory.
+
+Chromium opened both language links from the checkpoint itself. Ready, start, baseline result and retry passed in both locales without page errors.
+
+In an approximately two-minute session, start the drill, identify a bottleneck, make one change, submit, and retry. Collect what the player tried first, where they hesitated, and whether the report suggested a next move. This tests onboarding, topology editing, result clarity and retry. The owner playtest and greybox verdict are pending.
+
+## Next milestones
+
+1. Record the owner’s first-play observations and verdict against the greybox revision.
+2. Address observed issues and capture independent visual, playability and rule-fidelity evidence.
+3. Build Academy exercises for requirement gathering and API/data modelling, then map their gameplay and verification back to the curriculum.

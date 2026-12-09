@@ -1,0 +1,1826 @@
+{
+  "asOf": "2026-12-09",
+  "root": "https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction",
+  "companionCourse": "https://www.hellointerview.com/learn/courses/system-design",
+  "records": [
+    {
+      "id": "introduction",
+      "title": "Introduction",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Orientation",
+      "prerequisites": [],
+      "objectives": [
+        "Identify the functional outcomes and service constraints in an ambiguous brief."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "how-to-prepare",
+      "title": "How to Prepare",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-a-hurry/how-to-prepare",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Orientation",
+      "prerequisites": [],
+      "objectives": [
+        "Choose a realistic briefing and practice sequence for an untested system."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "delivery",
+      "title": "Delivery Framework",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Orientation",
+      "prerequisites": [],
+      "objectives": [
+        "Produce a defensible requirements-to-architecture walkthrough within a time limit."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "core-concepts",
+      "title": "Core Concepts",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-a-hurry/core-concepts",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Orientation",
+      "prerequisites": [],
+      "objectives": [
+        "Select a foundation concept that explains a measured bottleneck."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "key-technologies",
+      "title": "Key Technologies",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-a-hurry/key-technologies",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Orientation",
+      "prerequisites": [],
+      "objectives": [
+        "Evaluate two storage or routing mechanisms against workload needs."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "patterns",
+      "title": "Common Patterns",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-a-hurry/patterns",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Orientation",
+      "prerequisites": [],
+      "objectives": [
+        "Match a measured constraint to a candidate architecture pattern."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "problem-breakdowns",
+      "title": "Question Breakdowns",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-a-hurry/problem-breakdowns",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Orientation",
+      "prerequisites": [],
+      "objectives": [
+        "Select a scenario that exercises an identified skill gap."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "networking-essentials",
+      "title": "Networking Essentials",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/core-concepts/networking-essentials",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Core concept",
+      "prerequisites": [],
+      "objectives": [
+        "Trace a request across network hops and locate its timeout."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "api-design",
+      "title": "API Design",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/core-concepts/api-design",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Core concept",
+      "prerequisites": [],
+      "objectives": [
+        "Choose create and lookup interface semantics for retries and safe reads."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "data-modeling",
+      "title": "Data Modeling",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/core-concepts/data-modeling",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Core concept",
+      "prerequisites": [],
+      "objectives": [
+        "Choose a data representation and verify it against the key access pattern."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "caching",
+      "title": "Caching",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/core-concepts/caching",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Core concept",
+      "prerequisites": [],
+      "objectives": [
+        "Reduce backend reads by tuning eviction and expiry to an observed working set."
+      ],
+      "independentReferences": [
+        "https://redis.io/docs/latest/commands/expire/"
+      ],
+      "missionIds": [
+        "short-link-launch"
+      ],
+      "mechanicIds": [
+        "cache-expiry"
+      ],
+      "testIds": [
+        "cache warm-up and expiry"
+      ],
+      "implementationStatus": "verified",
+      "blocked": false,
+      "evidence": ["tests/simulation.test.mjs: cache warm-up and expiry", "tests/browser.mjs: player sets TTL and passes the fixed launch"],
+      "limitations": [
+        "Coverage is limited to the short-link mechanic documented in the mission."
+      ]
+    },
+    {
+      "id": "sharding",
+      "title": "Sharding",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/core-concepts/sharding",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Core concept",
+      "prerequisites": [],
+      "objectives": [
+        "Change the partition key and measure how traffic skew changes shard saturation."
+      ],
+      "independentReferences": ["https://www.mongodb.com/docs/manual/core/sharding-choose-a-shard-key/"],
+      "missionIds": ["short-link-launch"],
+      "mechanicIds": ["shard-key-skew"],
+      "testIds": ["partition key sensitivity"],
+      "implementationStatus": "verified",
+      "blocked": false,
+      "evidence": ["tests/simulation.test.mjs: partition key sensitivity"],
+      "limitations": [
+        "Covers skew and hot partitions. Rebalancing, cross-shard transactions and consistent hashing remain future work."
+      ]
+    },
+    {
+      "id": "consistent-hashing",
+      "title": "Consistent Hashing",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/core-concepts/consistent-hashing",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Core concept",
+      "prerequisites": [],
+      "objectives": [
+        "Add a node and compare key movement against modulo placement."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "cap-theorem",
+      "title": "CAP Theorem",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/core-concepts/cap-theorem",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Core concept",
+      "prerequisites": [],
+      "objectives": [
+        "Choose read and write behaviour during a partition and observe the guarantee that changes."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "db-indexing",
+      "title": "Database Indexing",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/core-concepts/db-indexing",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Core concept",
+      "prerequisites": [],
+      "objectives": [
+        "Compare the effect of an index on reads, writes and storage."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "numbers-to-know",
+      "title": "Numbers to Know",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/core-concepts/numbers-to-know",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Core concept",
+      "prerequisites": [],
+      "objectives": [
+        "Estimate storage and throughput, then reconcile estimates with workload measurements."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "bitly",
+      "title": "Bitly",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [
+        "api-design",
+        "data-modeling"
+      ],
+      "objectives": [
+        "Serve redirects and allocate collision-free short codes through a launch burst."
+      ],
+      "independentReferences": [
+        "https://www.rfc-editor.org/rfc/rfc9110.html",
+        "https://www.postgresql.org/docs/current/ddl-constraints.html"
+      ],
+      "missionIds": [
+        "short-link-launch"
+      ],
+      "mechanicIds": [
+        "fixed-load",
+        "id-allocation",
+        "capacity"
+      ],
+      "testIds": [
+        "baseline overload and request conservation",
+        "two valid strategies",
+        "ID allocator and collisions"
+      ],
+      "implementationStatus": "verified",
+      "blocked": false,
+      "evidence": ["tests/simulation.test.mjs: two valid strategies, ID allocator and collisions", "tests/browser.mjs: baseline failure and successful launch"],
+      "limitations": [
+        "Coverage is limited to the short-link mechanic documented in the mission."
+      ]
+    },
+    {
+      "id": "dropbox",
+      "title": "Dropbox",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/dropbox",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Sync changed chunks and surface version conflicts before accepting writes."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "gopuff",
+      "title": "Local Delivery Service",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/gopuff",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Allocate delivery capacity and time windows while measuring late orders."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "ticketmaster",
+      "title": "Ticketmaster",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/ticketmaster",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Hold and expire seats under concurrency while keeping oversells at zero."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "fb-news-feed",
+      "title": "FB News Feed",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Choose feed fan-out based on producer skew and freshness targets."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "tinder",
+      "title": "Tinder",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/tinder",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Tune candidate retrieval and store mutual matches under concurrent likes."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "leetcode",
+      "title": "LeetCode",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/leetcode",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Isolate and schedule submissions to protect execution time and fairness."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "whatsapp",
+      "title": "WhatsApp",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Deliver ordered messages after reconnect without visible duplicates."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "distributed-rate-limiter",
+      "title": "Rate Limiter",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Set a fair burst policy and measure overload protection and rejections."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "youtube",
+      "title": "YouTube",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/youtube",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Allocate transcode and cache capacity to keep startup latency in bounds."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "fb-live-comments",
+      "title": "FB Live Comments",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-live-comments",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Throttle a hot conversation while maintaining message freshness."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "top-k",
+      "title": "YouTube Top K",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/top-k",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Choose counters and windowing that keep ranking error within tolerance."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "uber",
+      "title": "Uber",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/uber",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Match fresh driver positions while preventing duplicate assignments."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "web-crawler",
+      "title": "Web Crawler",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/web-crawler",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Deduplicate a frontier and bound per-origin request pressure."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "ad-click-aggregator",
+      "title": "Ad Click Aggregator",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/ad-click-aggregator",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Aggregate event-time clicks with deduplication across late arrivals."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "fb-post-search",
+      "title": "FB Post Search",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-post-search",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Update and query an index while tracking freshness and query latency."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "yelp",
+      "title": "Yelp",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/yelp",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Retrieve nearby venues within distance and relevance targets."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "instagram",
+      "title": "Instagram",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/instagram",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Keep image delivery responsive while isolating media writes."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "strava",
+      "title": "Strava",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/strava",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Retain activity histories and reconcile delayed uploads across devices."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "distributed-cache",
+      "title": "Distributed Cache",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-cache",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Rebalance a cache cluster and measure key movement and misses."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "online-auction",
+      "title": "Online Auction",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/online-auction",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Order concurrent bids and settle exactly once at close."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "job-scheduler",
+      "title": "Job Scheduler",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/job-scheduler",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Claim and retry delayed jobs with bounded duplication and lag."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "google-news",
+      "title": "News Aggregator",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/google-news",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Deduplicate syndicated stories and maintain ranking freshness."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "camelcamelcamel",
+      "title": "Price Tracking Service",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/camelcamelcamel",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Schedule polling against quotas and measure change detection delay."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "notification-system",
+      "title": "Notification System",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/notification-system",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Set delivery preferences and cap retries while tracking duplicate sends."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "robinhood",
+      "title": "Robinhood",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/robinhood",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Process market orders while preserving balances and execution order."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "google-docs",
+      "title": "Google Docs",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/google-docs",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Merge concurrent edits and verify convergence with offline clients."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "payment-system",
+      "title": "Payment System",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/payment-system",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Reconcile payment retries and show that charges are applied once."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "metrics-monitoring",
+      "title": "Metrics Monitoring",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/metrics-monitoring",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Aggregate metric series and alert while controlling cardinality."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "online-chess",
+      "title": "Online Chess",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/online-chess",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Validate ordered moves and recover clock state after reconnect."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "chatgpt",
+      "title": "ChatGPT",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/chatgpt",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Allocate inference capacity and compare first-token latency against spend."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "flash-sale",
+      "title": "Flash Sale",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/flash-sale",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Question breakdown",
+      "prerequisites": [],
+      "objectives": [
+        "Protect inventory and demonstrate bounded admission during a surge."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "realtime-updates",
+      "title": "Real-time Updates",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/patterns/realtime-updates",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Pattern",
+      "prerequisites": [],
+      "objectives": [
+        "Choose an update transport and measure delivery lag and reconnect load."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "dealing-with-contention",
+      "title": "Dealing with Contention",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/patterns/dealing-with-contention",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Pattern",
+      "prerequisites": [],
+      "objectives": [
+        "Change lock or transaction boundaries and measure correctness and wait time."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "multi-step-processes",
+      "title": "Multi-step Processes",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/patterns/multi-step-processes",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Pattern",
+      "prerequisites": [],
+      "objectives": [
+        "Orchestrate a flow and recover from a partial failure without duplicate side effects."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "scaling-reads",
+      "title": "Scaling Reads",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/patterns/scaling-reads",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Pattern",
+      "prerequisites": [
+        "caching"
+      ],
+      "objectives": [
+        "Offload reads with a cache or replicas and verify primary capacity and freshness."
+      ],
+      "independentReferences": [
+        "https://redis.io/docs/latest/commands/expire/",
+        "https://www.postgresql.org/docs/current/warm-standby.html"
+      ],
+      "missionIds": [
+        "short-link-launch"
+      ],
+      "mechanicIds": [
+        "cache-expiry",
+        "replica-routing"
+      ],
+      "testIds": [
+        "two valid strategies",
+        "replica lag and write isolation"
+      ],
+      "implementationStatus": "verified",
+      "blocked": false,
+      "evidence": ["tests/simulation.test.mjs: two valid strategies, replica lag and write isolation"],
+      "limitations": [
+        "Coverage is limited to the short-link mechanic documented in the mission."
+      ]
+    },
+    {
+      "id": "scaling-writes",
+      "title": "Scaling Writes",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/patterns/scaling-writes",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Pattern",
+      "prerequisites": [],
+      "objectives": [
+        "Separate write partitioning and batching effects under fixed demand."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "large-blobs",
+      "title": "Handling Large Blobs",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/patterns/large-blobs",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Pattern",
+      "prerequisites": [],
+      "objectives": [
+        "Move bytes out of the request path and quantify cost and network pressure."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "long-running-tasks",
+      "title": "Managing Long Running Tasks",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/patterns/long-running-tasks",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Pattern",
+      "prerequisites": [],
+      "objectives": [
+        "Bound an asynchronous backlog and recover work after a worker failure."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "redis",
+      "title": "Redis",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/redis",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Technology",
+      "prerequisites": [],
+      "objectives": [
+        "Tune TTL and eviction under a constrained working set, measuring hits and latency."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "elasticsearch",
+      "title": "Elasticsearch",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/elasticsearch",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Technology",
+      "prerequisites": [],
+      "objectives": [
+        "Tune index and refresh settings and measure search freshness and query cost."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "kafka",
+      "title": "Kafka",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/kafka",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Technology",
+      "prerequisites": [],
+      "objectives": [
+        "Adjust partitions, offsets and retention to recover a lagging consumer."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "temporal",
+      "title": "Temporal",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/temporal",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Technology",
+      "prerequisites": [],
+      "objectives": [
+        "Replay a failed workflow and check deterministic state and retry boundaries."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "api-gateway",
+      "title": "API Gateway",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/api-gateway",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Technology",
+      "prerequisites": [],
+      "objectives": [
+        "Configure routing and admission controls under mixed client demand."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "cassandra",
+      "title": "Cassandra",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/cassandra",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Technology",
+      "prerequisites": [],
+      "objectives": [
+        "Choose partition keys and consistency levels under replica failure."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "dynamodb",
+      "title": "DynamoDB",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/dynamodb",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Technology",
+      "prerequisites": [],
+      "objectives": [
+        "Distribute capacity across partition keys and diagnose throttling."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "postgres",
+      "title": "PostgreSQL",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/postgres",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Technology",
+      "prerequisites": [],
+      "objectives": [
+        "Choose query and replica settings and inspect throughput and lag."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "flink",
+      "title": "Flink",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/flink",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Technology",
+      "prerequisites": [],
+      "objectives": [
+        "Handle late events with watermarks and inspect completeness and latency."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "zookeeper",
+      "title": "ZooKeeper",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/zookeeper",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Technology",
+      "prerequisites": [],
+      "objectives": [
+        "Use leases and fencing to prevent split ownership during recovery."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "proximity-search",
+      "title": "Proximity Search",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/proximity-search",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Advanced",
+      "prerequisites": [],
+      "objectives": [
+        "Compare search radius, precision and candidate scan cost."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "vector-databases",
+      "title": "Vector Databases",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/vector-databases",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Advanced",
+      "prerequisites": [],
+      "objectives": [
+        "Tune retrieval recall and latency against a fixed query workload."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "time-series-databases",
+      "title": "Time Series Databases",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/time-series-databases",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Advanced",
+      "prerequisites": [],
+      "objectives": [
+        "Choose time buckets, retention and compaction under an ingest burst."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "data-structures-for-big-data",
+      "title": "Data Structures for Big Data",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/data-structures-for-big-data",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Advanced",
+      "prerequisites": [],
+      "objectives": [
+        "Compare exact and approximate counting against memory and error limits."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "change-data-capture",
+      "title": "Change Data Capture",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/deep-dives/change-data-capture",
+      "accessStatus": "premium-preview",
+      "dateChecked": "2026-12-09",
+      "category": "Advanced",
+      "prerequisites": [],
+      "objectives": [
+        "Recover from replication-log lag and replay without duplicating results."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "in-the-wild",
+      "title": "All Posts",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-the-wild",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Production case",
+      "prerequisites": [],
+      "objectives": [
+        "Select a production incident by the underlying pattern and explain the selection."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "shopify-inventory-reservations",
+      "title": "Shopify Inventory Reservations",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-the-wild/shopify-inventory-reservations",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Production case",
+      "prerequisites": [],
+      "objectives": [
+        "Verify reservation correctness and tail latencies under inventory contention."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "discord-messages-scylladb",
+      "title": "Discord Message Storage",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-the-wild/discord-messages-scylladb",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Production case",
+      "prerequisites": [],
+      "objectives": [
+        "Change data distribution and routing to reduce hot partitions in message history."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "slack-job-queue",
+      "title": "Slack Job Queue",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-the-wild/slack-job-queue",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Production case",
+      "prerequisites": [],
+      "objectives": [
+        "Recover an overloaded work queue by isolating traffic and checking backlog age."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "figma-multiplayer",
+      "title": "Figma Multiplayer",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-the-wild/figma-multiplayer",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Production case",
+      "prerequisites": [],
+      "objectives": [
+        "Apply concurrent edits and verify convergence under delayed delivery."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "spotify-data-lake-point-queries",
+      "title": "Spotify Data Lake",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-the-wild/spotify-data-lake-point-queries",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Production case",
+      "prerequisites": [],
+      "objectives": [
+        "Serve point lookups over large storage and measure fetch amplification."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "meta-zgateway-zippydb",
+      "title": "Meta ZGateway",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-the-wild/meta-zgateway-zippydb",
+      "accessStatus": "public-page",
+      "dateChecked": "2026-12-09",
+      "category": "Production case",
+      "prerequisites": [],
+      "objectives": [
+        "Handle a burst of database clients while maintaining admission and isolation."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+      ]
+    },
+    {
+      "id": "food-review-app",
+      "title": "Food Review App",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-a-hurry/problem-breakdowns",
+      "accessStatus": "practice-metadata",
+      "dateChecked": "2026-12-09",
+      "category": "Practice listings",
+      "prerequisites": [],
+      "objectives": [
+        "Store reviews and rank local venues while limiting abuse and stale indexes."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Public listing provides the label. Full guided practice was unavailable and is outside the source material used."
+      ]
+    },
+    {
+      "id": "game-leaderboard",
+      "title": "Game Leaderboard",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-a-hurry/problem-breakdowns",
+      "accessStatus": "practice-metadata",
+      "dateChecked": "2026-12-09",
+      "category": "Practice listings",
+      "prerequisites": [],
+      "objectives": [
+        "Order scores across partitions and measure rank freshness."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Public listing provides the label. Full guided practice was unavailable and is outside the source material used."
+      ]
+    },
+    {
+      "id": "donations-website",
+      "title": "Donations Website",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-a-hurry/problem-breakdowns",
+      "accessStatus": "practice-metadata",
+      "dateChecked": "2026-12-09",
+      "category": "Practice listings",
+      "prerequisites": [],
+      "objectives": [
+        "Handle concurrent donation writes and reconcile repeated payment callbacks."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Public listing provides the label. Full guided practice was unavailable and is outside the source material used."
+      ]
+    },
+    {
+      "id": "ci-actions",
+      "title": "GitHub Actions",
+      "sourceUrl": "https://www.hellointerview.com/learn/system-design/in-a-hurry/problem-breakdowns",
+      "accessStatus": "practice-metadata",
+      "dateChecked": "2026-12-09",
+      "category": "Practice listings",
+      "prerequisites": [],
+      "objectives": [
+        "Schedule dependency graphs and isolate build runners under variable capacity."
+      ],
+      "independentReferences": [],
+      "missionIds": [],
+      "mechanicIds": [],
+      "testIds": [],
+      "implementationStatus": "inventoried",
+      "blocked": false,
+      "evidence": [],
+      "limitations": [
+        "Public listing provides the label. Full guided practice was unavailable and is outside the source material used."
+      ]
+    }
+  ]
+}

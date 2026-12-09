@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "sessionMinutes": 8,
+  "beats": [
+    { "id": "warmup", "kind": "teach", "intendedDifficulty": 1, "rules": ["K1"], "newConcepts": ["capacity", "queues"], "goal": "Run the baseline and inspect saturation." },
+    { "id": "steady", "kind": "practise", "intendedDifficulty": 2, "rules": ["K2", "K3"], "newConcepts": ["cache expiry", "replica lag"], "goal": "Build reachable read offload and compare freshness." },
+    { "id": "burst", "kind": "test", "intendedDifficulty": 4, "rules": ["K1", "K2", "K3", "K4", "K5"], "newConcepts": ["short-code allocator", "partition key"], "goal": "Maintain launch targets at peak demand and under budget." },
+    { "id": "recovery", "kind": "climax", "intendedDifficulty": 3, "rules": ["K1", "K4"], "newConcepts": ["release validation"], "goal": "Recover, submit the design and inspect the frozen report." }
+  ]
+}

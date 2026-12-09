@@ -1,0 +1,79 @@
+{
+  "id": "system-design-tycoon",
+  "title": "System Design Tycoon",
+  "subtitle": "Short-link launch",
+  "version": "0.1.0",
+  "entry": "game/index.html",
+  "engine": "plain",
+  "genre": {
+    "en": "Builder sandbox",
+    "zh-HK": "架構建造沙盒"
+  },
+  "workflow": "builder-route",
+  "domain": "Distributed service capacity, caching and replication",
+  "knowledgeGoal": "Build a short-link service that absorbs a read-heavy launch within a fixed budget.",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "platforms": [
+    "desktop"
+  ],
+  "minutes": 8,
+  "presentation": "dom",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "art": {
+    "line": "code"
+  },
+  "look": {
+    "style": "low-poly",
+    "dimension": "2.5d",
+    "stylisation": "Original machinery sprites on a tiled industrial floor with request belts, steel housings, enamel colours and amber safety trim.",
+    "camera": "Overhead factory floor with oblique station sprites, pan and zoom.",
+    "palette": ["#192228", "#2d3a3f", "#fbf5e6", "#f4c76d", "#a7e1c0", "#9cd7f7"],
+    "conceit": "Build a startup's network as a request-processing factory."
+  },
+  "onboarding": {
+    "firstAction": "advance"
+  },
+  "firstlook": {
+    "en": {
+      "about": ["Short-link launch", "Operating a short-link service"],
+      "goal": ["Keep redirects and link creation online through launch traffic."],
+      "firstAction": ["Start drill", "+1 s"],
+      "confirmed": ["Warm-up", "Traffic starts and queues appear."],
+      "nextAction": ["Inspect a saturated component."]
+    },
+    "zh-HK": {
+      "about": ["短網址服務上線", "維持短網址服務運作"],
+      "goal": ["應付上線流量，維持短網址轉址與建立連結服務。"],
+      "firstAction": ["開始演練", "+1 秒"],
+      "confirmed": ["預熱", "流量開始、佇列出現。"],
+      "nextAction": ["檢查飽和的元件。"]
+    }
+  },
+  "anim": {
+    "cases": [
+      { "id": "first-wave", "seed": 700001, "prefix": [], "action": "advance" },
+      { "id": "place-app", "seed": 700001, "prefix": ["advance"], "action": "add-app" },
+      { "id": "baseline-report", "seed": 700001, "prefix": ["advance"], "action": "submit" }
+    ]
+  },
+  "i18n": {
+    "default": "zh-HK",
+    "locales": [
+      "zh-HK",
+      "en"
+    ],
+    "dir": "game/i18n"
+  },
+  "ux": {
+    "consequences": "preview",
+    "numericMeters": true,
+    "turnLimits": false,
+    "loss": "event"
+  }
+}

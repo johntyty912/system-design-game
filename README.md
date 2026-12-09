@@ -1,0 +1,39 @@
+# System Design Tycoon / 系統架構工程師
+
+Operate a short-link service through a launch surge. Follow requests along the factory floor’s belts to find a bottleneck, connect additional machinery, then submit your design against a fresh 30-second workload.
+
+## Play on Windows
+
+From this directory with Node.js 22.23 or newer:
+
+```powershell
+npm start
+```
+
+Open [the local game](http://127.0.0.1:4173/). The preview runs on loopback without network dependencies, an account or an API key. If the port is occupied, set `TYCOON_PORT` in PowerShell and use the URL printed by the server.
+
+1. Select **開始演練 / Start drill**. Watch throughput, p95 and the request path.
+2. Select a component to inspect utilization, configure it or manage connections. The palette adds capacity. To insert a load balancer, first unlink the traffic source from its existing app.
+3. Drag components to arrange the board or use the inspector’s move buttons. Tab to nodes and press Enter to select them. The inspector connects them through an ordinary destination selector. Alt+Arrow moves the focused node. Drag the blank grid to pan, or reset the view with the zoom percentage button.
+4. Pause to inspect the latest metrics, or submit the design. The report uses fixed incoming demand and a fresh graph with an 8-second warm-up. The design remains available for another attempt.
+
+Traditional Chinese (Hong Kong) is the default. Select **EN** to switch. The workbench supports desktop and tablet layouts. Phone layouts are exploratory. Saves preserve the graph, locale, seed, best score, attempt history and design note, with file export and import in the header. Reload resumes from the ready state for the saved graph.
+
+## Checks
+
+```powershell
+npm test
+npm run coverage
+```
+
+Browser tests use Playwright from the neighboring Game-Anything installation by default. Point `TYCOON_PLAYWRIGHT` to a different local Playwright module if needed. Use the matching Chromium revision and set `PLAYWRIGHT_BROWSERS_PATH` if it is outside Playwright’s default location.
+
+```powershell
+npm run test:browser
+node ../my-ai-games/node_modules/game-anything/harness/cli/ga.mjs spec-check . --lint
+node ../my-ai-games/node_modules/game-anything/harness/cli/ga.mjs verify . --details
+```
+
+On this Windows setup, Game-Anything’s file-identity check failed on Node 22.16.0 and worked on 22.23.2. The plain-web preview and unit tests have no dependency on the framework’s HTTP server.
+
+See the [model assumptions](docs/SIMULATION_ASSUMPTIONS.md), [curriculum matrix](content/curriculum.json), [coverage notes](docs/CURRICULUM.md) and [current verification status](docs/PROGRESS.md).

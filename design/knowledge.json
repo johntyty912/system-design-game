@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "goal": "Use monitored saturation, latency, errors and monthly cost to choose a sound architecture for a read-heavy launch.",
+  "player": "Software engineer preparing for senior-level system design interviews.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Service capacity bounds throughput and excess arrivals fill finite queues.",
+      "sourceId": "simulator-contract",
+      "section": "Clock and accounting",
+      "boundary": "simplified",
+      "boundaryNote": "The launch uses authored capacity values and aggregate cohorts.",
+      "misconception": "A steady request queue clears itself even while arrival rate exceeds service rate.",
+      "misconceptionSource": "hypothesised",
+      "dependsOn": [],
+      "mechanic": "Run the baseline, locate the app and database saturation, and add reachable capacity.",
+      "verification": "tests/simulation.test.mjs: baseline overload and request conservation"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Hits on unexpired cache entries bypass reads from the datastore.",
+      "sourceId": "redis-expiration",
+      "section": "EXPIRE command",
+      "boundary": "simplified",
+      "boundaryNote": "The launch uses authored capacity values and aggregate cohorts.",
+      "misconception": "An added cache absorbs traffic immediately and without expiration.",
+      "misconceptionSource": "hypothesised",
+      "dependsOn": [],
+      "mechanic": "Wire a cache, tune TTL and read the hit-rate and backend charts.",
+      "verification": "tests/simulation.test.mjs: cache warm-up and expiry"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Read-only replicas can serve reads and may lag primary writes.",
+      "sourceId": "postgres-standby",
+      "section": "Hot Standby",
+      "boundary": "simplified",
+      "boundaryNote": "The launch uses authored capacity values and aggregate cohorts.",
+      "misconception": "A read replica also accepts writes or always sees newly created links.",
+      "misconceptionSource": "hypothesised",
+      "dependsOn": [],
+      "mechanic": "Route old links to replicas and keep recent redirects on primary; unsafe mode shows stale misses.",
+      "verification": "tests/simulation.test.mjs: replica lag and write isolation"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "Short codes must be unique among successful inserts.",
+      "sourceId": "postgres-unique",
+      "section": "Unique Constraints",
+      "boundary": "simplified",
+      "boundaryNote": "The launch uses authored capacity values and aggregate cohorts.",
+      "misconception": "Per-app counters still provide global uniqueness after scaling out.",
+      "misconceptionSource": "hypothesised",
+      "dependsOn": [],
+      "mechanic": "Compare a shared allocated namespace with local counters under the same load.",
+      "verification": "tests/simulation.test.mjs: ID allocator and collisions"
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "statement": "Partition-key skew puts disproportionate work on one backend.",
+      "sourceId": "mongodb-shard-key",
+      "section": "Shard Key Cardinality and Frequency",
+      "boundary": "simplified",
+      "boundaryNote": "The launch uses authored capacity values and aggregate cohorts.",
+      "misconception": "The shard count alone determines total throughput.",
+      "misconceptionSource": "hypothesised",
+      "dependsOn": [],
+      "mechanic": "Compare routing by short code with a hot campaign key and inspect per-primary queues.",
+      "verification": "tests/simulation.test.mjs: partition key sensitivity"
+    }
+  ]
+}
