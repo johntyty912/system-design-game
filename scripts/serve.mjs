@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../game/', import.meta.url));
 const contentTypes = { '.html': 'text/html', '.css': 'text/css', '.json': 'application/json',
-  '.js': 'text/javascript', '.mjs': 'text/javascript' };
+  '.js': 'text/javascript', '.mjs': 'text/javascript', '.webp': 'image/webp' };
 
 export async function startServer(port = 4173) {
   const server = http.createServer(async (request, response) => {
@@ -22,7 +22,7 @@ export async function startServer(port = 4173) {
         response.writeHead(404).end();
         return;
       }
-      response.writeHead(200, { 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-store',
+      response.writeHead(200, { 'Content-Type': type.startsWith('image/') ? type : type + '; charset=utf-8', 'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff' });
       response.end(request.method === 'HEAD' ? undefined : await readFile(file));
     } catch {

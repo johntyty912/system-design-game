@@ -71,3 +71,15 @@ Campaign now has four missions. Archive shelf validates a 90 GB retention estima
 Build `sha256:9813f145780106f007ea38db797339fb924119bd9ddae25d10539b1b985bc42e` passed 26 automated rule tests, a Chromium playthrough, requirements lint and Game-Anything’s launch, render, input and restart checks. Local Chromium evidence is under `qa/training-arcade/`.
 
 The curriculum audit records seven verified learning entries and 74 remaining. The rate-limit exercise verifies the burst-policy objective with a single gate. Broader curriculum cases, owner playtest evidence for the arcade and release packaging remain open.
+
+## Illustrated arcade boards
+
+The owner asked for more visuals and less text. The arcade uses an illustrated map and seven game tiles. Objectives are shown as short counters or targets, and optional rules open on demand. The five added games use an animated hash ring, a record grid with live scan traces, a dispatch belt with worker failures, two replica sites connected by a partitionable link, and a live venue seat map.
+
+The default Cache carousel challenge remaps 8 of 36 keys with the passing ring placement versus 28 with modulo. In Index sprint’s receipt workload, the order index cuts 82 probes to 21 while doubling the modeled storage per record and the write work per insert. Job rescue checks backlog, deadlines, redelivery and duplicate effects. Signal bridge reproduces stale reads and rejected operations on the same partition schedule.
+
+Seat rush’s headline case shows one oversell under a split read-and-hold. The seat-level lock with a two-buyer gate sells seven seats with zero oversells or queue overflow and a maximum wait of two waves.
+
+Build `sha256:22031e4ccb518afa922c9169545fa292b98bf422ea20ae17c8f0a6868f17aa56` passed 31 automated rule tests, a bilingual Chromium playthrough, asset and requirements checks, and Game-Anything’s launch, render, input and restart checks. Chromium evidence lives under `qa/visual-arcade/`.
+
+The coverage audit now marks 14 of 81 entries verified. Full curriculum, owner feedback and release packaging remain open.

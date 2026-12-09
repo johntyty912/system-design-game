@@ -807,10 +807,11 @@ if (url.searchParams.get('mode') === onCall.variant) startShift(forcedSeed || on
 else if (url.searchParams.get('mode') === sandbox) startSandbox(freeSettings);
 else {
   kernel.api.reset(forcedSeed || save.seed);
-  if (url.searchParams.get('mode') === interview) openInterview();
-  if (url.searchParams.get('mode') === 'incident') $('incident-entry').click();
-  if (url.searchParams.get('mode') === 'arcade') openArcade();
-  if (['archive', 'quota'].includes(url.searchParams.get('mode'))) openArcade(url.searchParams.get('mode'));
+  const mode = url.searchParams.get('mode');
+  if (mode === interview) openInterview();
+  else if (mode === 'incident') $('incident-entry').click();
+  else if (mode === 'arcade') openArcade();
+  else if (mode) openArcade(mode);
 }
 if (loaded.error) announce(translate(loaded.error));
 new ResizeObserver(() => renderMetrics()).observe($('chart-body'));

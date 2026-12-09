@@ -1,5 +1,10 @@
 import { archivePuzzles, bytesPerRecord, diskShop, gradePacking, quotaDepths, quotaRates, quotaReport, quotaShifts,
   quotaStep, startQuota } from './core/arcade.mjs';
+import { connectHashRing } from './hash-ring-ui.mjs';
+import { connectIndexRace } from './index-race-ui.mjs';
+import { connectJobBelt } from './job-belt-ui.mjs';
+import { connectBridge } from './bridge-ui.mjs';
+import { connectSeatRush } from './seat-rush-ui.mjs';
 
 export function connectArcade({ t, format, pause, launch }) {
   const modal = document.getElementById('arcade-dialog');
@@ -21,12 +26,20 @@ export function connectArcade({ t, format, pause, launch }) {
   let rate = 4;
   let depth = 4;
 
-  const titles = { menu: 'arcadeTitle', archive: 'packingTitle', quota: 'quotaTitle' };
+  const titles = { menu: 'arcadeTitle', archive: 'packingTitle', quota: 'quotaTitle', ring: 'ringTitle', index: 'indexTitle',
+    belt: 'beltTitle', bridge: 'bridgeTitle', seats: 'seatsTitle' };
   const choice = (value, label, current) => `<option value="${value}"${value === current ? ' selected' : ''}>${label}</option>`;
-  const gameTile = (id, title, description, skill) => `<button type="button" class="arcade-tile" data-arcade-view="${id}">
-    <span class="arcade-skill">${t(skill)}</span><strong>${t(title)}</strong><small>${t(description)}</small></button>`;
+  const gameTile = (id, title, skill) => `<button type="button" class="arcade-tile" data-arcade-view="${id}">
+    <span class="arcade-cover" aria-hidden="true"></span><span class="arcade-tile-caption">
+    <span class="arcade-skill">${t(skill)}</span><strong>${t(title)}</strong></span><span class="tile-enter" aria-hidden="true">↗</span></button>`;
   const solved = (id) => completed.has(id) ? ` · ${t('missionCleared')}` : '';
   const returnButton = () => `<button type="button" data-arcade-view="menu" class="quiet">${t('arcadeBack')}</button>`;
+  const labApi = { body, t, choice, solved, record, returnButton };
+  const renderRing = connectHashRing(labApi);
+  const renderIndex = connectIndexRace(labApi);
+  const renderBelt = connectJobBelt(labApi);
+  const renderBridge = connectBridge(labApi);
+  const renderSeats = connectSeatRush(labApi);
 
   function record(id) {
     if (completed.has(id)) return;
@@ -49,8 +62,8 @@ export function connectArcade({ t, format, pause, launch }) {
         <label class="inspect-field">${t('arcadeScenario')} <select id="packing-case">${Object.keys(archivePuzzles).map((id) =>
           choice(id, t('packing_' + id) + solved('archive-' + id), puzzle)).join('')}</select></label>${returnButton()}
       </div>
-      <p>${t('packingBrief', { days: level.days, bytes: format(bytesPerRecord), budget: level.budget })}</p>
-      ${level.separate ? `<p class="callout">${t('packingRule')}</p>` : ''}
+      <ul class="arcade-goals"><li>${t('packingDays', { days: level.days })}</li><li>${t('packingBytes', { bytes: format(bytesPerRecord) })}</li>
+        ${level.separate ? `<li>${t('packingRule')}</li>` : ''}</ul>
       <div class="packing-crates" aria-label="${t('packingCrates')}">${level.daily.map((daily, index) => `
         <article class="packing-crate" data-crate="${index}">
           <strong>${t('packingGroup', { id: 'ABCD'[index] })}</strong><span>${t('packingDaily', { count: format(daily) })}</span>
@@ -96,7 +109,7 @@ export function connectArcade({ t, format, pause, launch }) {
     body.innerHTML = `<div class="arcade-row">
         <label class="inspect-field">${t('arcadeScenario')}<select id="quota-case">${Object.keys(quotaShifts).map((id) =>
           choice(id, t('quota_' + id) + solved('quota-' + id), shift)).join('')}</select></label>${returnButton()}</div>
-      <p>${t('quotaBrief', { target })}</p>
+      <ul class="arcade-goals"><li>${t('quotaGoalCustomers')}</li><li>${t('quotaGoalPartner', { target })}</li><li>${t('quotaGoalOverload')}</li></ul>
       <details class="inspect-group" data-quota-rules ${rulesOpen ? 'open' : ''}><summary>${t('quotaRules')}</summary><p>${t('quotaRulesBody')}</p></details>
       ${report.done ? `<div class="callout ${report.passed ? '' : 'warning'}" role="status"><strong>${t(report.passed ? 'quotaPassed' : 'quotaFailed')}</strong></div>` : `
         <div class="quota-board"><h3>${t('quotaRound', { n: stage + 1, total: rounds.length })}</h3>
@@ -127,17 +140,28 @@ export function connectArcade({ t, format, pause, launch }) {
     modal.dataset.arcadeView = view;
     if (view === 'archive') renderPacking();
     else if (view === 'quota') renderQuota();
-    else body.innerHTML = `<p>${t('arcadeIntro')}</p><div class="arcade-grid">
-      ${gameTile('archive', 'packingTitle', 'packingTile', 'retentionSkill')}
-      ${gameTile('quota', 'quotaTitle', 'quotaTile', 'quotaSkill')}
-      ${gameTile('on-call', 'shiftTitle', 'shiftTile', 'recoverySkill')}
-      ${gameTile('incident', 'incidentTitle', 'incidentTile', 'diagnosisSkill')}
-      ${gameTile('interview', 'interviewTitle', 'interviewTile', 'interviewSkill')}
-      ${gameTile('sandbox', 'sandboxTitle', 'sandboxTile', 'sandboxSkill')}
-    </div>`;
+    else if (view === 'ring') renderRing();
+    else if (view === 'index') renderIndex();
+    else if (view === 'belt') renderBelt();
+    else if (view === 'bridge') renderBridge();
+    else if (view === 'seats') renderSeats();
+    else body.innerHTML = `<img class="arcade-hero" src="./assets/training-floor.webp" alt="" width="1440" height="480">
+      <div class="arcade-grid">
+        ${gameTile('archive', 'packingTitle', 'retentionSkill')}
+        ${gameTile('quota', 'quotaTitle', 'quotaSkill')}
+        ${gameTile('ring', 'ringTitle', 'ringSkill')}
+        ${gameTile('index', 'indexTitle', 'indexSkill')}
+        ${gameTile('belt', 'beltTitle', 'beltSkill')}
+        ${gameTile('bridge', 'bridgeTitle', 'bridgeSkill')}
+        ${gameTile('seats', 'seatsTitle', 'seatsSkill')}
+      </div>
+      <div class="arcade-modes">${[['on-call', 'shiftTitle', '◷'], ['incident', 'incidentTitle', '⌁'],
+        ['interview', 'interviewTitle', '◈'], ['sandbox', 'sandboxTitle', '⛭']].map(([id, label, icon]) =>
+        `<button type="button" data-arcade-view="${id}"><span aria-hidden="true">${icon}</span>${t(label)}</button>`).join('')}</div>`;
   }
 
   function open(start = 'menu') {
+    if (!Object.hasOwn(titles, start)) return;
     pause();
     view = start;
     if (view === 'archive') beginPacking('pilot');
@@ -152,6 +176,7 @@ export function connectArcade({ t, format, pause, launch }) {
     const control = event.target.closest('button');
     if (!control) return;
     const { arcadeView, arcadeAction, pack, lane } = control.dataset;
+    if (!arcadeView && !arcadeAction && pack === undefined) return;
     if (arcadeView) {
       if (!Object.hasOwn(titles, arcadeView)) {
         modal.close();
@@ -178,6 +203,7 @@ export function connectArcade({ t, format, pause, launch }) {
   });
   body.addEventListener('change', (event) => {
     const { id, value, dataset } = event.target;
+    if (view !== 'archive' && view !== 'quota') return;
     if (id === 'packing-case') beginPacking(value);
     if (id === 'quota-case') beginQuota(value);
     if (id === 'quota-rate') rate = Number(value);

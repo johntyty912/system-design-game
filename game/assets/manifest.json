@@ -1,4 +1,26 @@
 {
   "version": 1,
-  "assets": []
+  "assets": [
+    {
+      "path": "training-floor.webp",
+      "kind": "background",
+      "size": { "w": 1440, "h": 480 },
+      "anchor": true,
+      "source": { "kind": "generated", "provider": "OpenAI ImageGen", "license": "OpenAI terms", "prompt": "Original isometric factory arcade with amber archive storage, a teal server carousel and a traffic gate." }
+    },
+    {
+      "path": "hash-carousel-v2.webp",
+      "kind": "background",
+      "size": { "w": 760, "h": 760 },
+      "derivedFrom": "training-floor.webp",
+      "source": { "kind": "generated", "provider": "OpenAI ImageGen", "license": "OpenAI terms", "prompt": "Overhead circular conveyor board restyled with the slate-blue painted metal and amber and teal accents of the training-floor illustration." }
+    },
+    {
+      "path": "seat-venue.webp",
+      "kind": "background",
+      "size": { "w": 1100, "h": 367 },
+      "derivedFrom": "training-floor.webp",
+      "source": { "kind": "generated", "provider": "OpenAI ImageGen", "license": "OpenAI terms", "prompt": "Miniature industrial concert venue with an amber and teal stage and neatly arranged seats in the training-floor illustration’s factory style." }
+    }
+  ]
 }

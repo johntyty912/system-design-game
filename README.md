@@ -24,6 +24,11 @@ Open [**Training arcade**](http://127.0.0.1:4173/?mode=arcade) to play a concept
 | --- | --- |
 | Archive loading bay | Pack datasets into two racks, buy disks within budget, and meet retention and placement rules across three puzzles. |
 | Traffic gate | Choose bucket scope and tune token refill and depth across six waves. Protect customers while leaving enough capacity for the partner. |
+| Cache carousel | Install a cache at a dock and compare key movement and busiest-cache load under a hash ring and modulo. |
+| Index sprint | Equip indexes, then watch queries probe shelves of records and compare read, write and storage use. |
+| Job rescue | Dispatch jobs to two workers, recover unacknowledged work after a fault and meet job deadlines. |
+| Signal bridge | Route reads and writes during a network partition and track old reads and rejected requests across both regions. |
+| Seat rush | Run a ticket sale with temporary holds. Tune admission and compare reservation locks while watching the seat map. |
 | On-call rush | Dispatch one reserve between apps and read replicas during timed faults. |
 | Incident room | Inspect logs and sampled request paths, name the root cause, and replay a repair across three incidents. |
 | Interview | Ask about demand, integrity and constraints, build a design, and answer the rubric within six minutes. |

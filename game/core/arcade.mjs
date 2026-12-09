@@ -3,7 +3,14 @@ export const archivePuzzles = {
   regions: { days: 90, budget: 130, daily: [250000, 125000, 125000], separate: [0, 1] },
   audit: { days: 60, budget: 130, daily: [420000, 270000, 190000, 110000], separate: [0, 1] },
 };
-export const arcadeLessons = [{ id: 'traffic-gate', objectives: ['scope-a-token-bucket', 'protect-customers-during-a-burst'] }];
+export const arcadeLessons = [
+  { id: 'traffic-gate', objectives: ['scope-a-token-bucket', 'protect-customers-during-a-burst'] },
+  { id: 'cache-carousel', objectives: ['measure-ring-load', 'compare-key-movement-with-modulo'] },
+  { id: 'index-sprint', objectives: ['match-index-to-query', 'measure-read-write-storage-tradeoffs'] },
+  { id: 'job-rescue', objectives: ['bound-a-waiting-queue', 'requeue-unacknowledged-jobs', 'suppress-duplicate-effects'] },
+  { id: 'signal-bridge', objectives: ['choose-during-a-partition', 'measure-stale-and-unavailable-results'] },
+  { id: 'seat-rush', objectives: ['hold-expiring-reservations', 'compare-lock-scope', 'bound-admission'] },
+];
 export const bytesPerRecord = 2000;
 export const diskShop = { 0: 0, 32: 35, 64: 65, 128: 115 };
 

@@ -6,9 +6,125 @@ import { sandbox, sandboxSettings } from '../game/core/sandbox.mjs';
 import { attemptIncident, incidentCases, openIncident } from '../game/core/incident.mjs';
 import { gradeInterview, interview, interviewCases, interviewQuestions } from '../game/core/interview.mjs';
 import { archivePuzzles, gradePacking, quotaReport, quotaShifts, quotaStep, startQuota } from '../game/core/arcade.mjs';
+import { comparePlacement, ringScenarios } from '../game/core/hash-ring.mjs';
+import { indexReport, indexScenarios, indexStep, startIndexRace } from '../game/core/index-race.mjs';
+import { assignBelt, beltReport, beltShifts, beltStep, startBelt } from '../game/core/job-belt.mjs';
+import { bridgeReport, bridgeShifts, bridgeStep, startBridge } from '../game/core/bridge.mjs';
+import { seatEvents, seatReport, seatStep, startSeatRush } from '../game/core/seat-rush.mjs';
 import { createRun, evaluate, stepRun, summarize, workloadAt } from '../game/core/simulation.mjs';
 import { missionUnlocked, newSave, parseSave } from '../game/core/save.mjs';
 import { build } from './designs.mjs';
+
+test('seat rush expires abandoned holds and distinguishes oversell, lock wait and queue overflow', () => {
+  function replay(event, mode, admit) {
+    const state = startSeatRush(event, mode);
+    for (let round = 0; round < event.rounds; round += 1) assert.ok(seatStep(state, admit));
+    return { state, report: seatReport(state) };
+  }
+  const turns = seatEvents.headline;
+  const split = replay(turns, 'split', 2);
+  assert.equal(split.report.oversold, 1);
+  assert.equal(split.state.sold.A1, 2);
+  const serialized = replay(turns, 'venue', 1).report;
+  assert.equal(serialized.oversold, 0);
+  assert.ok(serialized.maxWait > turns.wait);
+  assert.ok(replay(turns, 'seat', 3).report.overflow > 0);
+  const fine = replay(turns, 'seat', 2);
+  assert.equal(fine.report.passed, true);
+  assert.equal(fine.report.expired, 2);
+  assert.equal(fine.state.sold.A2, 1);
+  assert.equal(fine.state.holds.length, 0);
+  assert.equal(replay(seatEvents.doors, 'seat', 2).report.passed, true);
+});
+
+test('signal bridge distinguishes availability and consistency during the same partition', () => {
+  function replay(shift, policy) {
+    const state = startBridge(shift);
+    shift.events.forEach((_, index) => bridgeStep(state, policy(index)));
+    assert.equal(bridgeStep(state, 'local'), null);
+    return state;
+  }
+  const safe = replay(bridgeShifts.inventory, () => 'quorum');
+  assert.deepEqual(bridgeReport(safe), { stale: 0, rejected: 3, finished: true, passed: true });
+  assert.equal(replay(bridgeShifts.inventory, () => 'local').history[2].outcome, 'stale');
+  assert.deepEqual(bridgeReport(replay(bridgeShifts.updates, () => 'local')),
+    { stale: 3, rejected: 0, finished: true, passed: true });
+  assert.equal(bridgeReport(replay(bridgeShifts.signal, () => 'local')).passed, false);
+  assert.equal(bridgeReport(replay(bridgeShifts.signal, () => 'quorum')).passed, false);
+  const mixed = replay(bridgeShifts.signal, (index) => [1, 6].includes(index) ? 'local' : 'quorum');
+  assert.deepEqual(bridgeReport(mixed), { stale: 0, rejected: 2, finished: true, passed: true });
+  assert.equal(mixed.replicas.west, mixed.replicas.east);
+});
+
+test('job rescue compares lost, retried and deduplicated work during worker faults', () => {
+  const relay = [[0, 'AB'], [4, '-C'], [5, 'A-'], [6, 'DE'], [9, 'F-']];
+  const crunch = [[0, 'AB'], [4, 'B-'], [5, 'C-'], [6, '-D'], [7, 'E-'], [8, '-E'], [10, 'F-'], [11, '-G']];
+  function replay(shift, plan, dedupe) {
+    const state = startBelt(shift, 'late', dedupe);
+    const schedule = Object.fromEntries(plan);
+    while (state.turn < shift.turns) {
+      [...schedule[state.turn] ?? '--'].forEach((job, worker) => {
+        if (job !== '-') assert.ok(assignBelt(state, worker, job));
+      });
+      beltStep(state);
+    }
+    return beltReport(state);
+  }
+  assert.equal(replay(beltShifts.relay, relay, true).passed, true);
+  assert.ok(replay(beltShifts.crunch, crunch, true).deduped > 0);
+  assert.equal(replay(beltShifts.crunch, crunch, true).passed, true);
+  const duplicate = startBelt(beltShifts.relay, 'late', false);
+  assert.ok(assignBelt(duplicate, 0, 'A'));
+  for (let n = 0; n < 3; n += 1) beltStep(duplicate);
+  assert.ok(assignBelt(duplicate, 1, 'A'));
+  beltStep(duplicate);
+  beltStep(duplicate);
+  assert.equal(duplicate.duplicates, 1);
+  const early = startBelt(beltShifts.relay, 'early');
+  assert.ok(assignBelt(early, 0, 'B'));
+  for (let n = 0; n < 3; n += 1) beltStep(early);
+  assert.deepEqual(early.lost, ['B']);
+  const stalled = startBelt(beltShifts.relay);
+  for (let n = 0; n < 5; n += 1) beltStep(stalled);
+  assert.ok(stalled.overflow.length > 0);
+  assert.equal(stalled.waiting.length, beltShifts.relay.limit);
+});
+
+test('cache carousel moves only the new cache keys and exposes load and modulo trade-offs', () => {
+  const optimal = { expansion: 278, hotspot: 318, night: 296 };
+  for (const [id, scenario] of Object.entries(ringScenarios)) {
+    const reports = scenario.docks.map((dock) => comparePlacement(scenario, dock));
+    assert.equal(comparePlacement(scenario, 1), null);
+    assert.ok(reports.some(({ passed }) => !passed));
+    const good = comparePlacement(scenario, optimal[id]);
+    assert.equal(good.passed, true);
+    assert.equal(good.keys.length, 36);
+    assert.ok(good.ring.moved.length < good.modulo.moved.length);
+    assert.equal(good.ring.moved.length, good.ring.loads[3]);
+    assert.equal(good.ring.loads.reduce((sum, keys) => sum + keys, 0), good.keys.length);
+    assert.ok(good.ring.moved.every((id) => good.ring.owners[id] === 3));
+  }
+});
+
+test('index sprint returns the same rows while workloads reward different indexes', () => {
+  const expected = { receipts: ['order'], pickup: ['customer'], counter: ['order', 'customer'] };
+  for (const [id, scenario] of Object.entries(indexScenarios)) {
+    const baseline = startIndexRace(scenario, []);
+    const results = scenario.jobs.map(() => indexStep(baseline).matches.toSorted((a, b) => a - b));
+    assert.equal(indexReport(baseline).passed, false);
+    for (const choice of [['order'], ['customer'], ['order', 'customer']]) {
+      const state = startIndexRace(scenario, choice);
+      for (const [index] of scenario.jobs.entries()) {
+        assert.deepEqual(indexStep(state).matches.toSorted((a, b) => a - b), results[index]);
+      }
+      const report = indexReport(state);
+      assert.ok(report.writes > indexReport(baseline).writes);
+      assert.ok(report.storage > indexReport(baseline).storage);
+      assert.equal(report.passed, JSON.stringify(choice) === JSON.stringify(expected[id]));
+      assert.equal(indexStep(state), null);
+    }
+  }
+});
 
 test('archive arcade evaluates physical packing, budget and independent racks', () => {
   const pilot = archivePuzzles.pilot;

@@ -286,15 +286,15 @@
       "objectives": [
         "Add a node and compare key movement against modulo placement."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://people.csail.mit.edu/karger/Papers/web.pdf"],
+      "missionIds": ["cache-carousel"],
+      "mechanicIds": ["clockwise-successor-placement", "modulo-remapping", "per-cache-key-load"],
+      "testIds": ["cache carousel moves only the new cache keys and exposes load and modulo trade-offs"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: valid and bad docks for all three seeds", "tests/browser.mjs: compare ring and modulo after installing a rack"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The puzzle uses 36 pre-hashed key positions, one token per cache and a small set of candidate cache IDs."
       ]
     },
     {
@@ -308,15 +308,15 @@
       "objectives": [
         "Choose read and write behaviour during a partition and observe the guarantee that changes."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf"],
+      "missionIds": ["signal-bridge"],
+      "mechanicIds": ["network-partition", "majority-and-local-operation", "observed-staleness"],
+      "testIds": ["signal bridge distinguishes availability and consistency during the same partition"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: compare two policies, reconnect and pass a mixed workload", "tests/browser.mjs: choose policies through partition and recovery"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise models one register, serialized input and a 2-to-1 split. Its counters describe the exercised trace."
       ]
     },
     {
@@ -330,15 +330,15 @@
       "objectives": [
         "Compare the effect of an index on reads, writes and storage."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.postgresql.org/docs/17/indexes-intro.html"],
+      "missionIds": ["index-sprint"],
+      "mechanicIds": ["indexed-search-probes", "index-storage", "insert-maintenance"],
+      "testIds": ["index sprint returns the same rows while workloads reward different indexes"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: output equivalence and all four index combinations", "tests/browser.mjs: replay receipt scan with an index"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise counts probes of sorted entries and fictional storage and write units."
       ]
     },
     {
@@ -457,15 +457,15 @@
       "objectives": [
         "Hold and expire seats under concurrency while keeping oversells at zero."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.postgresql.org/docs/17/explicit-locking.html"],
+      "missionIds": ["seat-rush"],
+      "mechanicIds": ["expiring-seat-holds", "atomic-seat-reservation"],
+      "testIds": ["seat rush expires abandoned holds and distinguishes oversell, lock wait and queue overflow"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: atomic and split reservation, payment expiry, queue admission and wait bounds", "tests/browser.mjs: reproduce an oversell and complete the headline sale"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "Fixed arrival and payment delays model concurrent holds and checkout expiry. Production payments and assigned-seat transfers are outside the modeled flow."
       ]
     },
     {
@@ -1073,15 +1073,15 @@
       "objectives": [
         "Protect inventory and demonstrate bounded admission during a surge."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.postgresql.org/docs/17/explicit-locking.html"],
+      "missionIds": ["seat-rush"],
+      "mechanicIds": ["bounded-booking-queue", "admission-rate", "atomic-seat-reservation"],
+      "testIds": ["seat rush expires abandoned holds and distinguishes oversell, lock wait and queue overflow"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: atomic and split reservation, payment expiry, queue admission and wait bounds", "tests/browser.mjs: reproduce an oversell and complete the headline sale"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The gate models an ordered lobby and a three-slot booking queue with two reservation counters."
       ]
     },
     {
@@ -1117,15 +1117,15 @@
       "objectives": [
         "Change lock or transaction boundaries and measure correctness and wait time."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.postgresql.org/docs/17/explicit-locking.html"],
+      "missionIds": ["seat-rush"],
+      "mechanicIds": ["shared-read-snapshot", "venue-versus-seat-locks", "reservation-wait"],
+      "testIds": ["seat rush expires abandoned holds and distinguishes oversell, lock wait and queue overflow"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: atomic and split reservation, payment expiry, queue admission and wait bounds", "tests/browser.mjs: reproduce an oversell and complete the headline sale"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The model compares a split read-and-hold with a venue-wide lock and an atomic seat-level reservation."
       ]
     },
     {
@@ -1241,15 +1241,15 @@
       "objectives": [
         "Bound an asynchronous backlog and recover work after a worker failure."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.rabbitmq.com/docs/confirms"],
+      "missionIds": ["job-rescue"],
+      "mechanicIds": ["bounded-async-queue", "late-acknowledgement", "idempotent-redelivery"],
+      "testIds": ["job rescue compares lost, retried and deduplicated work during worker faults"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: both schedules, backlog overflow, crash cases and deduplicated replay", "tests/browser.mjs: dispatch and recover a job after outage"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "Job rescue models a single bounded broker queue, two workers and a one-turn acknowledgement window."
       ]
     },
     {
