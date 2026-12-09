@@ -2,6 +2,8 @@
 
 Build a short-link service in the factory campaign and practise system design across 31 Training arcade games. The game covers 81 original learning objectives with repeatable simulations.
 
+[Play online on GitHub Pages](https://johntyty912.github.io/system-design-game/?mode=arcade). The Pages workflow publishes the `game/` directory after the tests and curriculum audit pass on `main`.
+
 ## Play on Windows
 
 From this directory with Node.js 22.23 or newer:
