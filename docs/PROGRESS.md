@@ -34,6 +34,12 @@ Chromium opened both language links from the checkpoint itself. Ready, start, ba
 
 In an approximately two-minute session, start the drill, identify a bottleneck, make one change, submit, and retry. Collect what the player tried first, where they hesitated, and whether the report suggested a next move. This tests onboarding, topology editing, result clarity and retry. The owner playtest and greybox verdict are pending.
 
+## Updated playtest candidate
+
+An automated replay of the original checkpoint found that **Revise this design** returned to Ready and left the palette disabled until a new drill began. The updated candidate keeps the graph editable with the drill paused and opens the first topology issue or the most frequent bottleneck from the report. The destination selector also offers **Replace route** for an occupied output, so the player can reroute without first removing the old edge. Invalid destinations still leave the graph unchanged.
+
+The [updated checkpoint](http://127.0.0.1:64686/) is revision `6d80545334b5cd3a3a5da1c837a76aa3333ff89ad8201ef871b74e28bbfe9d58` at build `sha256:8f1f47064910bb3a96787c7b78267ac89389fae9908073ed7203ae2c9e32df80`. All ten engine tests, the full Chromium playthrough, and Game-Anything’s launch, render, input and restart checks passed on this candidate. The original frozen checkpoint is available for comparison. No owner gameplay observations have been recorded yet.
+
 ## Next milestones
 
 1. Record the owner’s first-play observations and verdict against the greybox revision.

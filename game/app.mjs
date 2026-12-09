@@ -1,5 +1,5 @@
 import { applyAction, editableTypes, observe, reset, tick, variants } from './core/game.mjs';
-import { compatible, mission, models, options } from './core/mission.mjs';
+import { connectionPlan, mission, models, options } from './core/mission.mjs';
 import { loadSave, newSave, parseSave, saveSizeLimit, writeSave } from './core/save.mjs';
 import { workloadAt } from './core/simulation.mjs';
 import { createBoard, glyph } from './board.mjs';
@@ -92,7 +92,12 @@ function dispatch(action) {
   }
   if (action.type === 'connect' || action.type === 'disconnect') {
     linking = null;
-    announce(translate(action.type === 'connect' ? 'linked' : 'unlinked'));
+    announce(result.replaced ? translate('relinked', { from: nodeName(result.replaced), to: nodeName(action.to) }) :
+      translate(action.type === 'connect' ? 'linked' : 'unlinked'));
+  }
+  if (action.type === 'revise') {
+    selected = result.id ?? null;
+    linking = null;
   }
   if (action.type === 'configure' || action.type === 'idScheme') announce(translate('changed'));
   if (action.type === 'inject') announce(translate('startOutage', { node: nodeName(action.id) }));
@@ -101,6 +106,10 @@ function dispatch(action) {
   if (action.type === 'move') {
     board.render(state().graph, selected);
   } else render();
+  if (action.type === 'revise' || action.type === 'add') {
+    if (selected) board.focus(selected);
+    else $('start').focus();
+  }
   return true;
 }
 
@@ -156,9 +165,10 @@ function render() {
   $('submit').disabled = !editable;
   $('advance').disabled = mode === 'result';
   const start = $('start');
+  const canResume = mode === 'paused' && state().run.tick > 0;
   start.disabled = mode === 'result';
-  start.dataset.gaUi = mode === 'running' ? 'pause' : mode === 'paused' ? 'resume' : 'start';
-  start.textContent = translate(mode === 'running' ? 'pause' : mode === 'paused' ?
+  start.dataset.gaUi = mode === 'running' ? 'pause' : canResume ? 'resume' : 'start';
+  start.textContent = translate(mode === 'running' ? 'pause' : canResume ?
     (state().run.tick >= mission.ticks ? 'again' : 'resume') : 'start');
   board.render(graph, selected);
   renderInspector(observation);
@@ -176,6 +186,10 @@ const metricLine = (label, id, value) => `<dt>${t(label)}</dt><dd id="${id}">${e
 function renderInspector(observation) {
   const { graph, mode, seed, variant } = state();
   const node = graph.nodes.find(({ id }) => id === selected);
+  const inspection = $('inspection');
+  const nodeId = node?.id ?? '';
+  if (inspection.dataset.inspectedNode !== nodeId) inspection.scrollTop = 0;
+  inspection.dataset.inspectedNode = nodeId;
   const blocked = mode === 'ready' || mode === 'result';
   $('inspector-title').textContent = translate(node ? 'inspector' : 'inspection');
   $('brief').hidden = !node;
@@ -196,7 +210,11 @@ function renderInspector(observation) {
   }
   const { id, type, config } = node;
   const model = models[type];
-  const targets = graph.nodes.filter((candidate) => compatible(type, candidate.type));
+  const targets = graph.nodes.filter((candidate) => {
+    const { error, replaces } = connectionPlan(graph, id, candidate.id);
+    return !error || replaces;
+  });
+  const canPickOnBoard = targets.some(({ id: target }) => !connectionPlan(graph, id, target).error);
   const edges = graph.edges.filter((edge) => edge.includes(id));
   const designOptions = Object.entries(options[type]);
   const fields = designOptions.map(([key, values]) => `<label class="inspect-field">${t(key)}
@@ -207,7 +225,8 @@ function renderInspector(observation) {
   const links = `<details class="inspect-group" open><summary>${t('ports')}</summary>
     ${targets.length ? `<label class="inspect-field">${t('outgoing')} <select id="target" ${blocked ? 'disabled' : ''}>${
       targets.map((target) => option(target.id, nodeName(target.id))).join('')}</select></label>
-      <div class="inspect-controls">${button('connect', 'connect', blocked)}${button('pick', 'wire', blocked)}</div>` : ''}
+      <div class="inspect-controls">${button('connect', 'connect', blocked)}${
+        canPickOnBoard ? button('pick', 'wire', blocked) : ''}</div>` : ''}
     ${edges.map(([from, to]) => `<div class="edge-row"><span>${id === from ? '→ ' + escapeHtml(nodeName(to)) :
       '← ' + escapeHtml(nodeName(from))}</span>${button('disconnect', 'unlink', blocked, `data-from="${from}" data-to="${to}"`)}</div>`).join('')}</details>`;
   $('inspection').innerHTML = `
@@ -227,7 +246,17 @@ function renderInspector(observation) {
       ${type === 'traffic' ? '' : button('inject', 'inject', mode !== 'running') +
         button('remove', 'remove', blocked, 'class="danger"')}
     </div>`;
+  updateConnectionButton();
   updateInspection(observation);
+}
+
+function updateConnectionButton() {
+  const target = $('target');
+  if (!target) return;
+  const connect = $('inspection').querySelector('[data-inspect="connect"]');
+  const { replaces } = connectionPlan(state().graph, selected, target.value);
+  connect.dataset.replace = String(Boolean(replaces));
+  connect.textContent = translate(replaces ? 'replaceRoute' : 'connect');
 }
 
 function updateInspection(observation) {
@@ -279,13 +308,15 @@ function renderMetrics(observation = observe(state())) {
 
 function showResult(result) {
   const panel = $('results');
-  const { passed, metrics, checks, score, pressure, collisions, staleReads } = result;
+  const { passed, metrics, checks, score, pressure, collisions, staleReads, graphCheck } = result;
+  const issue = graphCheck.issues[0];
   const hint = !checks.unique ? 'debriefIds' : !checks.fresh ? 'debriefLag' : passed ? 'debriefWin' : 'debriefFail';
   panel.innerHTML = `
     <span class="result-kicker">${t('testWindow')}</span>
     <h2 id="result-title">${t(passed ? 'pass' : 'fail')}</h2>
     <p data-ga-cause>${t(hint)}</p>
-    ${pressure.length ? `<p class="callout warning">${t('pressureResult', { node: nodeName(pressure[0][0]) })}</p>` : ''}
+    ${issue ? `<p class="callout warning">${t(issue.code, { node: nodeName(issue.id) })}</p>` :
+      pressure.length ? `<p class="callout warning">${t('pressureResult', { node: nodeName(pressure[0][0]) })}</p>` : ''}
     <p class="result-stats">${t('score', { n: score })} · $${metrics.monthlyCost} · ${ratio(metrics.successRate)} · ${
       metrics.p95 == null ? '—' : metrics.p95 + ' ms'}</p>
     <p class="result-stats">${t('resultCounts', { attempted: format(metrics.attempted), completed: format(metrics.completed), errors: format(metrics.errors) })}</p>
@@ -322,7 +353,12 @@ $('inspection').addEventListener('click', (event) => {
   const button = event.target.closest('[data-inspect]');
   if (!button) return;
   const { inspect, from, to, direction } = button.dataset;
-  if (inspect === 'connect') dispatch({ type: 'connect', from: selected, to: $('target').value });
+  if (inspect === 'connect' && dispatch({
+    type: 'connect', from: selected, to: $('target').value, replace: button.dataset.replace === 'true',
+  })) {
+    if ($('target')) $('target').focus();
+    else board.focus(selected);
+  }
   if (inspect === 'pick') { linking = selected; render(); }
   if (inspect === 'disconnect') dispatch({ type: 'disconnect', from, to });
   if (inspect === 'remove' || inspect === 'inject') dispatch({ type: inspect, id: selected });
@@ -335,6 +371,7 @@ $('inspection').addEventListener('click', (event) => {
 });
 $('inspection').addEventListener('change', (event) => {
   const target = event.target;
+  if (target.id === 'target') updateConnectionButton();
   if (target.id === 'variant') setScenario(state().seed, target.value);
   if (target.id === 'id-scheme') dispatch({ type: 'idScheme', value: target.value });
   const key = target.dataset.config;
@@ -366,7 +403,7 @@ $('locale').addEventListener('click', () => {
   persist();
   render();
 });
-$('results').addEventListener('cancel', (event) => { event.preventDefault(); retry(true); });
+$('results').addEventListener('cancel', (event) => { event.preventDefault(); dispatch({ type: 'revise' }); });
 $('results').addEventListener('click', (event) => {
   const choice = event.target.closest('[data-result]')?.dataset.result;
   if (!choice) return;
@@ -374,7 +411,8 @@ $('results').addEventListener('click', (event) => {
   save.history.reflection = $('reflection').value.slice(0, 1000);
   persist();
   if (choice === 'note') announce(translate('reflectSaved'));
-  else retry(choice === 'revise');
+  else if (choice === 'revise') dispatch({ type: 'revise' });
+  else retry(false);
 });
 $('saves').addEventListener('click', () => { $('save-feedback').textContent = ''; $('save-dialog').showModal(); });
 $('close-saves').addEventListener('click', () => $('save-dialog').close());

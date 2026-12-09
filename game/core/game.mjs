@@ -1,4 +1,4 @@
-import { canConnect, costOf, mission, models, nodeSettings, options, startGraph, validateGraph } from './mission.mjs';
+import { connectionPlan, costOf, mission, models, nodeSettings, options, startGraph, validateGraph } from './mission.mjs';
 import { createRun, evaluate, findBottleneck, log, reconfigure, stepRun, summarize } from './simulation.mjs';
 
 export const editableTypes = ['lb', 'app', 'cache', 'db', 'replica', 'shard'];
@@ -72,10 +72,11 @@ function editGraph(graph, action) {
       graph.edges = graph.edges.filter((edge) => !edge.includes(node.id));
       break;
     case 'connect': {
-      const error = canConnect(graph, action.from, action.to);
-      if (error) return error;
+      const { error, replaces } = connectionPlan(graph, action.from, action.to);
+      if (error && (!replaces || action.replace !== true)) return error;
+      if (replaces) graph.edges = graph.edges.filter((edge) => edge !== replaces);
       graph.edges.push([action.from, action.to]);
-      break;
+      return { replaced: replaces?.[1] };
     }
     case 'disconnect':
       if (!graph.edges.some(([from, to]) => from === action.from && to === action.to)) return 'missingEdge';
@@ -102,6 +103,12 @@ export function applyAction(state, action) {
   if (action.type === 'retry') {
     Object.assign(state, reset(state.seed, action.keep ? state.graph : startGraph(), state.variant));
     return { ok: true };
+  }
+  if (action.type === 'revise' && state.mode === 'result') {
+    const { graphCheck, pressure } = state.result;
+    const id = graphCheck.issues[0]?.id ?? pressure[0]?.[0];
+    Object.assign(state, reset(state.seed, state.graph, state.variant), { mode: 'paused' });
+    return { ok: true, id };
   }
   if (state.mode === 'result') return reject('retryFirst');
   if (action.type === 'start' || action.type === 'resume') {
@@ -161,7 +168,7 @@ export function restoreGraph(input) {
   }
   if (graph.nodes.filter((node) => node.type === 'traffic').length !== 1) return null;
   for (const edge of input.edges) {
-    if (!Array.isArray(edge) || edge.length !== 2 || canConnect(graph, ...edge)) return null;
+    if (!Array.isArray(edge) || edge.length !== 2 || connectionPlan(graph, ...edge).error) return null;
     graph.edges.push(edge.slice());
   }
   return graph;

@@ -78,14 +78,20 @@ export function validateGraph(graph) {
   return { issues, unused: graph.nodes.filter((node) => !visited.has(node.id)).map((node) => node.id) };
 }
 
-export function canConnect(graph, fromId, toId) {
+export function connectionPlan(graph, fromId, toId) {
   const from = graph.nodes.find((node) => node.id === fromId);
   const to = graph.nodes.find((node) => node.id === toId);
-  if (!from || !to || !compatible(from.type, to.type)) return 'badPort';
-  if (graph.edges.some(([source, target]) => source === fromId && target === toId)) return 'alreadyConnected';
-  if (from.type === 'traffic' && graph.edges.some(([source]) => source === fromId)) return 'trafficOnePort';
-  if (from.type === 'app' && graph.edges.some(([source, target]) => source === fromId &&
-    (target.startsWith('cache-') === (to.type === 'cache')))) return to.type === 'cache' ? 'oneCache' : 'oneStorage';
-  if (to.type === 'replica' && graph.edges.some(([, target]) => target === toId)) return 'onePrimary';
-  return null;
+  if (!from || !to || !compatible(from.type, to.type)) return { error: 'badPort' };
+  if (graph.edges.some(([source, target]) => source === fromId && target === toId)) return { error: 'alreadyConnected' };
+  if (from.type === 'traffic') {
+    const replaces = graph.edges.find(([source]) => source === fromId);
+    if (replaces) return { error: 'trafficOnePort', replaces };
+  }
+  if (from.type === 'app') {
+    const cache = to.type === 'cache';
+    const replaces = graph.edges.find(([source, target]) => source === fromId && target.startsWith('cache-') === cache);
+    if (replaces) return { error: cache ? 'oneCache' : 'oneStorage', replaces };
+  }
+  if (to.type === 'replica' && graph.edges.some(([, target]) => target === toId)) return { error: 'onePrimary' };
+  return { error: null };
 }

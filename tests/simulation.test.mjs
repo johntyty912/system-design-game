@@ -131,6 +131,29 @@ test('ready and paused state, seeded replay and drill outage', () => {
   assert.deepEqual(play(), play());
 });
 
+test('revise keeps the graph editable and route replacement preserves validation', () => {
+  const state = reset();
+  applyAction(state, { type: 'start' });
+  applyAction(state, { type: 'submit' });
+  const suggestedNode = state.result.pressure[0][0];
+  const graphBefore = structuredClone(state.graph);
+  assert.deepEqual(applyAction(state, { type: 'revise' }), { ok: true, id: suggestedNode });
+  assert.deepEqual(state.graph, graphBefore);
+  assert.equal(state.result, null);
+  tick(state, 20);
+  assert.equal(state.run.tick, 0);
+  assert.equal(applyAction(state, { type: 'add', component: 'lb' }).ok, true);
+  assert.equal(applyAction(state, { type: 'connect', from: 'lb-1', to: 'app-1' }).ok, true);
+  const reroute = { type: 'connect', from: 'traffic-1', to: 'lb-1' };
+  assert.deepEqual(applyAction(state, reroute), { ok: false, error: 'trafficOnePort' });
+  const beforeInvalid = structuredClone(state);
+  assert.deepEqual(applyAction(state, { ...reroute, to: 'db-1', replace: true }), { ok: false, error: 'badPort' });
+  assert.deepEqual(state, beforeInvalid);
+  assert.deepEqual(applyAction(state, { ...reroute, replace: true }), { ok: true, replaced: 'app-1' });
+  assert.deepEqual(state.graph.edges.filter(([from]) => from === 'traffic-1'), [['traffic-1', 'lb-1']]);
+  assert.deepEqual(validateGraph(state.graph).issues, []);
+});
+
 test('versioned saves reject malformed and unsupported input', () => {
   const original = newSave();
   assert.deepEqual(parseSave(JSON.stringify(original)), original);

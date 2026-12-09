@@ -204,5 +204,5 @@ export function createBoard({ getState, select, move, translate }) {
       }
     }
   }
-  return { render, updateHealth, draw };
+  return { render, updateHealth, draw, focus: (id) => nodes.get(id)?.focus() };
 }

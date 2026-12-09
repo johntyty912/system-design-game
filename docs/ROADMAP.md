@@ -11,4 +11,4 @@
 | 6 | Agent arena | Shared headless rules, disjoint seeds and measured baselines |
 | 7 | Release | Verified curriculum or explicit exceptions, local packaging and accessibility evidence |
 
-The current scope is Phases 0–2. The owner reviews the provisional workbench before formal style adoption. The first expansion should reuse the short-link graph and scoring boundaries for Academy exercises before introducing unrelated engines.
+The current scope is Phases 0–2. The factory-floor style is approved and the URL Shortener is in greybox playtesting. The first expansion should reuse the short-link graph and scoring boundaries for Academy exercises.

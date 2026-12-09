@@ -8,7 +8,7 @@ const playwrightPath = process.env.TYCOON_PLAYWRIGHT ?? '../../my-ai-games/node_
 const { chromium } = require(playwrightPath);
 const server = await startServer(0);
 const root = `http://127.0.0.1:${server.address().port}/`;
-const evidence = 'production/evidence';
+const evidence = process.env.TYCOON_EVIDENCE_DIR ?? 'production/evidence';
 await mkdir(evidence, { recursive: true });
 let browser;
 try {
@@ -44,10 +44,13 @@ try {
   await page.waitForFunction(() => window.__GA__.state().run.tick > 13);
   await page.locator('#submit').click();
   assert.equal((await state()).result.passed, false);
+  const suggestedNode = (await state()).result.pressure[0][0];
   await page.locator('[data-result="revise"]').click();
-  assert.equal((await state()).mode, 'ready');
-  await page.locator('#start').click();
-  await page.locator('#start').click();
+  assert.equal((await state()).mode, 'paused');
+  assert.equal((await state()).run.tick, 0);
+  assert.equal(await node(suggestedNode).getAttribute('aria-pressed'), 'true');
+  assert.equal(await node(suggestedNode).evaluate((element) => element === document.activeElement), true);
+  assert.equal(await page.locator('[data-add="cache"]').isEnabled(), true);
   await node('app-1').press('Alt+ArrowUp');
   assert.equal((await state()).graph.nodes.find(({ id }) => id === 'app-1').y, 39);
   const dragStart = await node('db-1').boundingBox();
@@ -61,11 +64,15 @@ try {
   await add('app');
   await add('app');
   await add('lb');
+  for (const app of ['app-1', 'app-2', 'app-3']) await link('lb-1', app);
   await node('traffic-1').press('Enter');
-  await page.locator('[data-inspect="disconnect"]').press('Enter');
-  await link('traffic-1', 'lb-1');
+  await page.selectOption('#target', 'lb-1');
+  const replace = page.locator('[data-inspect="connect"][data-replace="true"]');
+  assert.equal(await replace.textContent(), '更換路由');
+  await shot('replace-route-zh-HK');
+  await replace.press('Enter');
+  assert.deepEqual((await state()).graph.edges.filter(([from]) => from === 'traffic-1'), [['traffic-1', 'lb-1']]);
   for (const app of ['app-1', 'app-2', 'app-3']) {
-    await link('lb-1', app);
     await link(app, 'cache-1');
     if (app !== 'app-1') await link(app, 'db-1');
   }
