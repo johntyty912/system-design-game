@@ -190,15 +190,15 @@
       "objectives": [
         "Choose create and lookup interface semantics for retries and safe reads."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.rfc-editor.org/rfc/rfc9110.html", "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"],
+      "missionIds": ["link-ticket-desk"],
+      "mechanicIds": ["safe-read-and-prefetch", "idempotent-create-key", "short-code-keyed-storage"],
+      "testIds": ["link ticket desk tests prefetch, lost replies and primary-key lookup costs"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: independent method, retry and storage choices", "tests/browser.mjs: choose and replay the competing partner creates"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise models endpoint behavior and short-code probe counts with an original deterministic trace."
       ]
     },
     {
@@ -212,15 +212,15 @@
       "objectives": [
         "Choose a data representation and verify it against the key access pattern."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.rfc-editor.org/rfc/rfc9110.html", "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"],
+      "missionIds": ["link-ticket-desk"],
+      "mechanicIds": ["safe-read-and-prefetch", "idempotent-create-key", "short-code-keyed-storage"],
+      "testIds": ["link ticket desk tests prefetch, lost replies and primary-key lookup costs"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: independent method, retry and storage choices", "tests/browser.mjs: choose and replay the competing partner creates"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise models endpoint behavior and short-code probe counts with an original deterministic trace."
       ]
     },
     {
@@ -413,15 +413,15 @@
       "objectives": [
         "Sync changed chunks and surface version conflicts before accepting writes."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://docs.dropboxapi.com/dropbox-api/docs/file-access"],
+      "missionIds": ["chunk-relay"],
+      "mechanicIds": ["content-addressed-chunks", "three-way-merge", "conditional-publish"],
+      "testIds": ["chunk relay transfers only changed hashes and guards concurrent publication"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: passing and failing strategies", "tests/browser.mjs: complete the visual arcade scenario"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The game uses six fixed-size symbolic chunks and an original simplified conflict policy."
       ]
     },
     {
@@ -721,15 +721,15 @@
       "objectives": [
         "Update and query an index while tracking freshness and query latency."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.elastic.co/docs/manage-data/data-store/near-real-time-search"],
+      "missionIds": ["search-spotlights"],
+      "mechanicIds": ["inverted-term-postings", "pending-index-edits", "query-probes-and-staleness"],
+      "testIds": ["search spotlights balances refresh work and stale results against query probes"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: scan, immediate updates, batched updates and stale queries", "tests/browser.mjs: recover freshness using a different refresh interval"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The search wall uses exact single-term postings and abstract work units. Production analyzers, scoring and index segment merges are outside the model."
       ]
     },
     {
@@ -1219,15 +1219,15 @@
       "objectives": [
         "Move bytes out of the request path and quantify cost and network pressure."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"],
+      "missionIds": ["media-freight"],
+      "mechanicIds": ["direct-upload", "api-and-store-capacity", "upload-deadline"],
+      "testIds": ["media freight trades signing credits against API bytes and deadlines"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: passing and failing strategies", "tests/browser.mjs: complete the visual arcade scenario"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The exercise uses fictional credits, bandwidth units and file deadlines."
       ]
     },
     {
@@ -1285,15 +1285,15 @@
       "objectives": [
         "Tune index and refresh settings and measure search freshness and query cost."
       ],
-      "independentReferences": [],
-      "missionIds": [],
-      "mechanicIds": [],
-      "testIds": [],
-      "implementationStatus": "inventoried",
+      "independentReferences": ["https://www.elastic.co/docs/manage-data/data-store/near-real-time-search"],
+      "missionIds": ["search-spotlights"],
+      "mechanicIds": ["inverted-term-postings", "pending-index-edits", "query-probes-and-staleness"],
+      "testIds": ["search spotlights balances refresh work and stale results against query probes"],
+      "implementationStatus": "verified",
       "blocked": false,
-      "evidence": [],
+      "evidence": ["tests/simulation.test.mjs: scan, immediate updates, batched updates and stale queries", "tests/browser.mjs: recover freshness using a different refresh interval"],
       "limitations": [
-        "Mission, prerequisites, independent sources and evidence will be assigned during batch design."
+        "The search wall uses exact single-term postings and abstract work units. Production analyzers, scoring and index segment merges are outside the model."
       ]
     },
     {

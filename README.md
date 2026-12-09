@@ -29,6 +29,10 @@ Open [**Training arcade**](http://127.0.0.1:4173/?mode=arcade) to play a concept
 | Job rescue | Dispatch jobs to two workers, recover unacknowledged work after a fault and meet job deadlines. |
 | Signal bridge | Route reads and writes during a network partition and track old reads and rejected requests across both regions. |
 | Seat rush | Run a ticket sale with temporary holds. Tune admission and compare reservation locks while watching the seat map. |
+| Media freight | Route signed uploads around a busy API and conserve credits for files with tight deadlines. |
+| Chunk relay | Transfer changed file chunks, refresh a stale cloud revision and resolve concurrent edits before publishing. |
+| Search spotlights | Watch which documents a query matches and balance refresh cost against result freshness. |
+| Link ticket desk | Replay browser prefetch, a lost create response and lookup requests against an API and storage contract. |
 | On-call rush | Dispatch one reserve between apps and read replicas during timed faults. |
 | Incident room | Inspect logs and sampled request paths, name the root cause, and replay a repair across three incidents. |
 | Interview | Ask about demand, integrity and constraints, build a design, and answer the rubric within six minutes. |

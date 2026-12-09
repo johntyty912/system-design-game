@@ -10,6 +10,10 @@ export const arcadeLessons = [
   { id: 'job-rescue', objectives: ['bound-a-waiting-queue', 'requeue-unacknowledged-jobs', 'suppress-duplicate-effects'] },
   { id: 'signal-bridge', objectives: ['choose-during-a-partition', 'measure-stale-and-unavailable-results'] },
   { id: 'seat-rush', objectives: ['hold-expiring-reservations', 'compare-lock-scope', 'bound-admission'] },
+  { id: 'media-freight', objectives: ['bypass-api-data-transfer', 'balance-upload-slack-and-credits'] },
+  { id: 'chunk-relay', objectives: ['reuse-content-chunks', 'reject-publish-against-old-revision'] },
+  { id: 'search-spotlights', objectives: ['compare-posting-lookup-and-scan', 'tune-index-refresh-and-query-freshness'] },
+  { id: 'link-ticket-desk', objectives: ['use-safe-read-semantics', 'replay-create-by-request-key', 'match-primary-key-to-lookup'] },
 ];
 export const bytesPerRecord = 2000;
 export const diskShop = { 0: 0, 32: 35, 64: 65, 128: 115 };

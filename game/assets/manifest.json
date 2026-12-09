@@ -21,6 +21,13 @@
       "size": { "w": 1100, "h": 367 },
       "derivedFrom": "training-floor.webp",
       "source": { "kind": "generated", "provider": "OpenAI ImageGen", "license": "OpenAI terms", "prompt": "Miniature industrial concert venue with an amber and teal stage and neatly arranged seats in the training-floor illustration’s factory style." }
+    },
+    {
+      "path": "freight-dock.webp",
+      "kind": "background",
+      "size": { "w": 1200, "h": 400 },
+      "derivedFrom": "training-floor.webp",
+      "source": { "kind": "generated", "provider": "OpenAI ImageGen", "license": "OpenAI terms", "prompt": "Industrial data freight dock with a control route and a direct conveyor between the client depot and storage vault." }
     }
   ]
 }

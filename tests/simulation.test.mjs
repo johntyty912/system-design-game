@@ -11,9 +11,94 @@ import { indexReport, indexScenarios, indexStep, startIndexRace } from '../game/
 import { assignBelt, beltReport, beltShifts, beltStep, startBelt } from '../game/core/job-belt.mjs';
 import { bridgeReport, bridgeShifts, bridgeStep, startBridge } from '../game/core/bridge.mjs';
 import { seatEvents, seatReport, seatStep, startSeatRush } from '../game/core/seat-rush.mjs';
+import { freightReport, freightShifts, freightStep, startFreight } from '../game/core/freight.mjs';
+import { planSync, publishSync, refreshSync, startSync, syncCases } from '../game/core/chunk-sync.mjs';
+import { searchCases, searchReport, searchStep, startSearch } from '../game/core/search-lab.mjs';
+import { contractCases, contractReport, contractStep, startContract } from '../game/core/link-contract.mjs';
 import { createRun, evaluate, stepRun, summarize, workloadAt } from '../game/core/simulation.mjs';
 import { missionUnlocked, newSave, parseSave } from '../game/core/save.mjs';
 import { build } from './designs.mjs';
+
+test('link ticket desk tests prefetch, lost replies and primary-key lookup costs', () => {
+  const passing = { createMethod: 'POST', lookupMethod: 'GET', retry: 'token', keyBy: 'code' };
+  const replay = (events, settings = {}) => {
+    const state = startContract(events, { ...passing, ...settings });
+    events.forEach(() => contractStep(state));
+    return state;
+  };
+  for (const events of Object.values(contractCases)) assert.ok(contractReport(replay(events)).passed);
+  const partners = replay(contractCases.partners);
+  assert.deepEqual(partners.history.slice(1, 4).map(({ status, code }) => [status, code]),
+    [['lost', 'L9'], ['created', 'L10'], ['replay', 'L9']]);
+  assert.equal(contractReport(replay(contractCases.launch, { createMethod: 'GET' })).unwanted, 1);
+  assert.equal(contractReport(replay(contractCases.partners, { retry: 'url' })).shared, 1);
+  assert.equal(contractReport(replay(contractCases.partners, { retry: 'none' })).duplicates, 1);
+  assert.ok(contractReport(replay(contractCases.launch, { keyBy: 'url' })).probes > 2);
+  assert.ok(contractReport(replay(contractCases.launch, { lookupMethod: 'POST' })).probes > 2);
+});
+
+test('search spotlights balances refresh work and stale results against query probes', () => {
+  for (const [id, scenario] of Object.entries(searchCases)) {
+    const scan = startSearch(scenario, 'scan');
+    const flush = startSearch(scenario, 'index', 1);
+    const batched = startSearch(scenario, 'index', 2);
+    const delayed = startSearch(scenario, 'index', 3);
+    for (const _ of scenario.waves) {
+      const exact = searchStep(scan);
+      const indexed = searchStep(flush);
+      assert.deepEqual(indexed.matches.toSorted((a, b) => a - b), exact.matches);
+      searchStep(batched);
+      searchStep(delayed);
+    }
+    assert.equal(searchReport(scan).passed, false);
+    assert.equal(searchReport(flush).passed, id === 'alerts');
+    assert.equal(searchReport(batched).passed, id === 'depot');
+    assert.ok(searchReport(delayed).stale > 0);
+    assert.ok(searchReport(flush).latency < searchReport(scan).latency);
+    assert.ok(searchReport(batched).writes < searchReport(flush).writes);
+  }
+});
+
+test('media freight trades signing credits against API bytes and deadlines', () => {
+  const directWaves = { studio: [1, 3], newsroom: [1, 3, 4] };
+  for (const [id, shift] of Object.entries(freightShifts)) {
+    const replay = (choose) => {
+      const state = startFreight(shift);
+      shift.waves.forEach(([size], index) => {
+        const wave = freightStep(state, size ? choose(index) : 'idle');
+        assert.ok(wave.apiUsed <= shift.appRate && wave.storeUsed <= shift.storeRate);
+      });
+      return freightReport(state);
+    };
+    const proxy = replay(() => 'proxy');
+    const direct = replay(() => 'direct');
+    const mixed = replay((wave) => directWaves[id].includes(wave) ? 'direct' : 'proxy');
+    assert.ok(proxy.late > 0);
+    assert.equal(direct.apiMB, 0);
+    assert.ok(direct.cost > shift.budget);
+    assert.equal(mixed.passed, true);
+    assert.ok(mixed.apiMB < proxy.apiMB);
+  }
+});
+
+test('chunk relay transfers only changed hashes and guards concurrent publication', () => {
+  const delta = startSync(syncCases.delta);
+  assert.equal(publishSync(delta, {}, [1]).status, 'missing');
+  assert.equal(publishSync(delta, {}, [0, 1, 3]).status, 'budget');
+  assert.deepEqual(publishSync(delta, {}, [1, 3]), { status: 'passed', bytes: 8, revision: 2 });
+  const shared = startSync(syncCases.merge);
+  assert.equal(publishSync(shared, {}, [1]).status, 'resolve');
+  assert.equal(publishSync(shared, { 3: 'local' }, [1, 3]).status, 'policy');
+  assert.equal(publishSync(shared, { 3: 'remote' }, [1]).status, 'passed');
+  assert.equal(shared.remote, 'AXCVET');
+  const race = startSync(syncCases.race);
+  assert.equal(publishSync(race, {}, [2, 4]).status, 'stale');
+  assert.equal(race.remote, 'ABZDEQ');
+  refreshSync(race);
+  assert.equal(planSync(race, {})[2].conflict, true);
+  assert.equal(publishSync(race, { 2: 'local' }, [2, 4]).status, 'passed');
+  assert.equal(race.remote, 'ABXDYQ');
+});
 
 test('seat rush expires abandoned holds and distinguishes oversell, lock wait and queue overflow', () => {
   function replay(event, mode, admit) {

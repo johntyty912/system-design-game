@@ -83,3 +83,11 @@ Seat rush’s headline case shows one oversell under a split read-and-hold. The 
 Build `sha256:22031e4ccb518afa922c9169545fa292b98bf422ea20ae17c8f0a6868f17aa56` passed 31 automated rule tests, a bilingual Chromium playthrough, asset and requirements checks, and Game-Anything’s launch, render, input and restart checks. Chromium evidence lives under `qa/visual-arcade/`.
 
 The coverage audit now marks 14 of 81 entries verified. Full curriculum, owner feedback and release packaging remain open.
+
+## File transfer exercises
+
+Media freight adds two visual lane-routing scenarios. In the studio scenario, a passing mix sends 11 MB through the API and pays 13 of 15 credits. Proxying every file misses deadlines, and signing every file exceeds the budget. Chunk relay adds three visual manifest puzzles, including a rejected concurrent publish followed by refresh, conflict resolution and a successful 8 MB delta upload.
+
+Search spotlights and Link ticket desk add four more scenarios. The search catalogue meets its targets with a two-wave refresh and seven units of refresh work. The alerts workload needs an immediate refresh. The link exercise preserves separate create operations targeting the same URL, replays a response by request key, and completes the partner lookups in two storage probes.
+
+Build `sha256:4b7d1b274e349a723e7c624013b7292b92583c2c99a5d4a356211835298e4cc3` passed 35 rule tests, the bilingual Chromium playthrough of all 11 arcade games, the asset manifest check and requirements lint. The coverage audit now marks 20 of 81 entries verified. Full curriculum, owner feedback and release packaging remain open.

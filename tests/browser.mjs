@@ -356,6 +356,46 @@ try {
   await page.locator('#seats-gate').selectOption('2');
   for (let step = 0; step < 11; step += 1) await page.locator('[data-seats-action="step"]').press('Enter');
   assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /開售達標/);
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="freight"]').press('Enter');
+  for (const route of ['proxy', 'direct', 'proxy', 'direct', 'proxy', 'idle', 'idle']) {
+    await page.locator(`[data-freight-route="${route}"]`).press('Enter');
+  }
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /所有檔案準時到達/);
+  await shot('media-freight-zh-HK');
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="sync"]').press('Enter');
+  await page.locator('#sync-case').selectOption('race');
+  await page.locator('[data-sync-action="publish"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /雲端版本已改/);
+  await page.locator('[data-sync-action="refresh"]').press('Enter');
+  await page.locator('[data-sync-resolve="2"][data-source="local"]').press('Enter');
+  await page.locator('[data-sync-upload="2"]').press('Enter');
+  await page.locator('[data-sync-upload="4"]').press('Enter');
+  await shot('chunk-relay-zh-HK');
+  await page.locator('[data-sync-action="publish"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /已發佈 v3 · 傳送 8 MB/);
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="search"]').press('Enter');
+  await page.locator('#search-case').selectOption('alerts');
+  await page.locator('#search-method').selectOption('index');
+  await page.locator('[data-search-action="step"]').press('Enter');
+  assert.equal(await page.locator('.search-wall [data-stale="true"]').count(), 1);
+  await shot('search-spotlights-zh-HK');
+  await page.locator('[data-search-action="reset"]').press('Enter');
+  await page.locator('#search-refresh').selectOption('1');
+  for (let step = 0; step < 6; step += 1) await page.locator('[data-search-action="step"]').press('Enter');
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /新鮮度同用量達標/);
+  await page.locator('[data-arcade-view="menu"]').press('Enter');
+  await page.locator('[data-arcade-view="contract"]').press('Enter');
+  await page.locator('#contract-case').selectOption('partners');
+  for (const [key, value] of [['createMethod', 'POST'], ['lookupMethod', 'GET'], ['retry', 'token'], ['keyBy', 'code']]) {
+    await page.locator(`[data-contract-setting="${key}"]`).selectOption(value);
+  }
+  for (let step = 0; step < 7; step += 1) await page.locator('[data-contract-action="step"]').press('Enter');
+  assert.equal(await page.locator('.contract-track [data-result="replay"]').count(), 1);
+  assert.match(await page.locator('#arcade-body [role="status"]').textContent(), /請求同重試全部達標/);
+  await shot('link-contract-zh-HK');
   await page.locator('#close-arcade').press('Enter');
   await page.locator('#locale').press('Enter');
   await page.locator('#campaign').click();
@@ -376,7 +416,8 @@ try {
     await reference.screenshot({ path: `${evidence}/target-tablet-${locale}.png`, fullPage: true });
   }
   for (const [mode, title] of [['archive', '封存貨倉'], ['quota', '流量閘口'], ['ring', '快取轉盤'], ['index', '索引衝刺'],
-    ['belt', '任務救援'], ['bridge', '訊號橋'], ['seats', '搶位開售']]) {
+    ['belt', '任務救援'], ['bridge', '訊號橋'], ['seats', '搶位開售'], ['freight', '媒體貨運'], ['sync', '分塊接力'],
+    ['search', '搜尋探射燈'], ['contract', '短連結票務枱']]) {
     await reference.goto(root + '?locale=zh-HK&mode=' + mode);
     await reference.locator('#arcade-dialog[open]').waitFor();
     assert.equal(await reference.locator('#arcade-title').textContent(), title);
@@ -437,7 +478,7 @@ try {
   assert.deepEqual(errors, []);
   console.log(`Browser flow passed. Launch p95 ${result.metrics.p95} ms, ${result.metrics.completed} completed, ${result.metrics.monthlyCost} USD/month.`);
   console.log(`Partner import passed with ${partnerResult.metrics.creates} creates and ${partnerResult.metrics.redirects} redirects at ${partnerResult.metrics.p95} ms p95, ${partnerResult.metrics.monthlyCost} USD/month.`);
-  console.log('Archive shelf, Batch window, Sandbox, Incident room, Interview and all seven arcade games passed their browser flows.');
+  console.log('Archive shelf, Batch window, Sandbox, Incident room, Interview and all eleven arcade games passed their browser flows.');
   console.log('On-call playthrough passed from warning through dispatch, report and the next shift.');
 } finally {
   await browser?.close();

@@ -162,6 +162,21 @@ export const terms = {
       '頭八秒讓 Cache 慢慢填入資料，報告評測第 8 至 30 秒到達嘅請求。'],
     aliases: 'warmup cache warming 預熱 暖機',
   },
+  signedUpload: {
+    en: ['Signed upload', 'A limited authorization for uploading a specific object.',
+      'In Media freight, the API grants permission and the client sends the file to object storage. File bytes avoid the API bandwidth budget.'],
+    'zh-HK': ['Signed upload · 簽署直傳', '只容許上載指定物件嘅授權。',
+      '媒體貨運入面，API 批出授權，客戶端再將檔案送去物件儲存。檔案內容唔會佔用 API 頻寬。'],
+    aliases: 'presigned object storage large blobs upload 上載 檔案 物件儲存 直傳',
+    source: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html',
+  },
+  fileRevision: {
+    en: ['File revision', 'An identifier for a particular published version of a file.',
+      'Chunk relay checks whether your revision is still current before accepting a publish. If it changed, fetch the latest copy and resolve overlapping edits.'],
+    'zh-HK': ['File revision · 檔案版本', '用來辨認一個已發佈檔案版本嘅識別碼。',
+      '分塊接力會先檢查你個版本仲係咪最新。版本改咗就要攞返雲端副本，再處理重疊嘅編輯。'],
+    aliases: 'revision conflict sync compare and set file chunk 版本 同步 衝突 分塊', source: 'https://docs.dropboxapi.com/dropbox-api/docs/file-access',
+  },
   cap: {
     en: ['CAP theorem', 'During a network partition, a distributed read/write service cannot guarantee both linearizable consistency and availability.',
       'In Signal bridge, the isolated region can reject operations that require a majority, or serve locally and risk stale reads.'],

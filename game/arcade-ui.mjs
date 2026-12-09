@@ -5,6 +5,10 @@ import { connectIndexRace } from './index-race-ui.mjs';
 import { connectJobBelt } from './job-belt-ui.mjs';
 import { connectBridge } from './bridge-ui.mjs';
 import { connectSeatRush } from './seat-rush-ui.mjs';
+import { connectFreight } from './freight-ui.mjs';
+import { connectChunkSync } from './chunk-sync-ui.mjs';
+import { connectSearchLab } from './search-lab-ui.mjs';
+import { connectLinkContract } from './link-contract-ui.mjs';
 
 export function connectArcade({ t, format, pause, launch }) {
   const modal = document.getElementById('arcade-dialog');
@@ -27,7 +31,8 @@ export function connectArcade({ t, format, pause, launch }) {
   let depth = 4;
 
   const titles = { menu: 'arcadeTitle', archive: 'packingTitle', quota: 'quotaTitle', ring: 'ringTitle', index: 'indexTitle',
-    belt: 'beltTitle', bridge: 'bridgeTitle', seats: 'seatsTitle' };
+    belt: 'beltTitle', bridge: 'bridgeTitle', seats: 'seatsTitle', freight: 'freightTitle', sync: 'syncTitle', search: 'searchTitle',
+    contract: 'contractTitle' };
   const choice = (value, label, current) => `<option value="${value}"${value === current ? ' selected' : ''}>${label}</option>`;
   const gameTile = (id, title, skill) => `<button type="button" class="arcade-tile" data-arcade-view="${id}">
     <span class="arcade-cover" aria-hidden="true"></span><span class="arcade-tile-caption">
@@ -40,6 +45,10 @@ export function connectArcade({ t, format, pause, launch }) {
   const renderBelt = connectJobBelt(labApi);
   const renderBridge = connectBridge(labApi);
   const renderSeats = connectSeatRush(labApi);
+  const renderFreight = connectFreight(labApi);
+  const renderSync = connectChunkSync(labApi);
+  const renderSearch = connectSearchLab(labApi);
+  const renderContract = connectLinkContract(labApi);
 
   function record(id) {
     if (completed.has(id)) return;
@@ -145,6 +154,10 @@ export function connectArcade({ t, format, pause, launch }) {
     else if (view === 'belt') renderBelt();
     else if (view === 'bridge') renderBridge();
     else if (view === 'seats') renderSeats();
+    else if (view === 'freight') renderFreight();
+    else if (view === 'sync') renderSync();
+    else if (view === 'search') renderSearch();
+    else if (view === 'contract') renderContract();
     else body.innerHTML = `<img class="arcade-hero" src="./assets/training-floor.webp" alt="" width="1440" height="480">
       <div class="arcade-grid">
         ${gameTile('archive', 'packingTitle', 'retentionSkill')}
@@ -154,6 +167,10 @@ export function connectArcade({ t, format, pause, launch }) {
         ${gameTile('belt', 'beltTitle', 'beltSkill')}
         ${gameTile('bridge', 'bridgeTitle', 'bridgeSkill')}
         ${gameTile('seats', 'seatsTitle', 'seatsSkill')}
+        ${gameTile('freight', 'freightTitle', 'freightSkill')}
+        ${gameTile('sync', 'syncTitle', 'syncSkill')}
+        ${gameTile('search', 'searchTitle', 'searchSkill')}
+        ${gameTile('contract', 'contractTitle', 'contractSkill')}
       </div>
       <div class="arcade-modes">${[['on-call', 'shiftTitle', '◷'], ['incident', 'incidentTitle', '⌁'],
         ['interview', 'interviewTitle', '◈'], ['sandbox', 'sandboxTitle', '⛭']].map(([id, label, icon]) =>
